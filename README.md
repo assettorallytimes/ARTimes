@@ -72,7 +72,8 @@ works without an account.
 Works without an account.
 
 - A **library** of rallies: every option of the game's Rally Weekend menus and the calendar stage
-  by stage. Each rally is a file to share; **Import…** adds a friend's.
+  by stage. Each rally is a file to share; **Import…** adds a friend's, and so does
+  putting it in the library's folder.
 - **Write** into the save: the offline or online Rally Weekend, or the Single Stage modes; the
   car too. Never while the game runs, a rally is under way in that weekend, or an anti-cheat sits
   beside the game.

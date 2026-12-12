@@ -2,6 +2,17 @@
   "schema": "artimes-news/1",
   "versions": [
     {
+      "version": "0.2.0",
+      "items": {
+        "en": [
+          "Rallies: the library lists its files again when one is added to or removed from its folder."
+        ],
+        "fr": [
+          "Rallyes : la bibliothèque relit ses fichiers quand un fichier est ajouté à son dossier ou en est retiré."
+        ]
+      }
+    },
+    {
       "version": "0.1.0",
       "items": {
         "en": [

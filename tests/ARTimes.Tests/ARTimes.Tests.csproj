@@ -19,6 +19,7 @@
     <Compile Include="..\..\src\ARTimes\DataFolder.cs" Link="Linked\DataFolder.cs" />
     <Compile Include="..\..\src\ARTimes\SingleInstance.cs" Link="Linked\SingleInstance.cs" />
     <Compile Include="..\..\src\ARTimes\UI\WheelAmount.cs" Link="Linked\WheelAmount.cs" />
+    <Compile Include="..\..\src\ARTimes\Rallies\FolderState.cs" Link="Linked\FolderState.cs" />
   </ItemGroup>
 
   <!-- The site client, and the catalog the application embeds: the tests of the

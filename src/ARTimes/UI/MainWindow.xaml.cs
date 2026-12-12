@@ -60,6 +60,11 @@ public partial class MainWindow : Window, IRallyHost
             await CarryOnLaunchAsync();
             await check;
         };
+        // back from the Explorer, maybe: after the click that brought the window back
+        Activated += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            if (_rallies is { IsVisible: true } rallies) rallies.ReloadIfChanged();
+        });
         Closing += OnClosing;
         Application.Current.SessionEnding += OnSessionEnding;
     }

@@ -36,6 +36,7 @@ public partial class RalliesView : UserControl
     private readonly GameCatalog _catalog = GameCatalog.Default;
     private readonly Random _random = new();
     private readonly string _library = DataFolder.File("rallies");
+    private string? _libraryState;     // the folder as last listed; null to list it again in any case
 
     private string _savePath = string.Empty;
     private readonly Dictionary<string, RallyWeekend> _saveWeekends = [];   // by event name, none under way
@@ -64,8 +65,9 @@ public partial class RalliesView : UserControl
         Editor.CalendarStarted += TakeCalendarName;
         IsVisibleChanged += (_, e) =>
         {
-            // the game may have rewritten the save meanwhile
-            if (e.NewValue is true) RefreshSave();
+            if (e.NewValue is not true) return;
+            RefreshSave();   // the game may have rewritten the save meanwhile
+            ReloadIfChanged();
         };
         Texts.Changed += ShowLanguage;
         RefreshLibrary();
@@ -94,6 +96,13 @@ public partial class RalliesView : UserControl
 
     /// <summary>The library is listed again: a rally was added from elsewhere (Home).</summary>
     public void Reload() => RefreshLibrary();
+
+    /// <summary>The user is back on this screen: rally files may have been put in the
+    /// folder, or taken away, by hand. The rally shown stays as it is.</summary>
+    public void ReloadIfChanged()
+    {
+        if (_libraryState is null || FolderState.Of(_library, "*" + RallyLibrary.Extension) != _libraryState) RefreshLibrary();
+    }
 
     /// <summary>
     /// Opens the creation page of assettorallytimes.com with the rally shown: the
@@ -466,6 +475,8 @@ public partial class RalliesView : UserControl
     {
         IReadOnlyList<RallyLibrary.Entry> entries;
         string empty = Texts.Get("Rallies.Library.Empty");
+        // before the files are read: a change meanwhile shows the next time
+        _libraryState = FolderState.Of(_library, "*" + RallyLibrary.Extension);
         try { entries = RallyLibrary.List(_library, _catalog); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -477,13 +488,25 @@ public partial class RalliesView : UserControl
             ? new RallyItem(rally.Name, Describe(rally.Weekend.Calendar, !RallyWeekendEdit.IsGameCalendar(rally.Weekend, _catalog),
                                                  rally.Weekend.Stages), Path: e.Path, Rally: rally)
             : new RallyItem(e.Name, Texts.Get("Rallies.Library.UnreadableFile"), Path: e.Path, Problem: e.Error)).ToList();
+        // a file still being copied, or held by another program, may read the next time; one
+        // that opens and is no rally stays so until it changes
+        if (entries.Any(e => e.Rally is null && !FolderState.Opens(e.Path))) _libraryState = null;
         TxtLibraryEmpty.Text = empty;
 
         _quiet = true;
         ListLibrary.ItemsSource = items;
-        ListLibrary.SelectedItem = _source == Source.Library ? items.FirstOrDefault(i => SamePath(i.Path, _sourcePath)) : null;
         _quiet = false;
+        SelectShownInLibrary();
         TxtLibraryEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Selects the rally shown, without loading anything; none when it is not of the library.</summary>
+    private void SelectShownInLibrary()
+    {
+        _quiet = true;
+        ListLibrary.SelectedItem = _source == Source.Library
+            ? ListLibrary.Items.OfType<RallyItem>().FirstOrDefault(i => SamePath(i.Path, _sourcePath)) : null;
+        _quiet = false;
     }
 
     private static bool SamePath(string? a, string? b) => RallyLibrary.SamePath(a, b);
@@ -665,10 +688,11 @@ public partial class RalliesView : UserControl
                 Dialogs.Warn(Texts.Get("Rallies.Library.NotARally", Path.GetFileName(item.Path), item.Problem),
                              Texts.Get("Rallies.Library.UnreadableFile"));
             }
-            Revert(ListLibrary, e);
+            SelectShownInLibrary();
             return;
         }
         Show(item.Rally, Source.Library, path: item.Path);
+        SelectShownInLibrary();   // the list may have been read again while a question was open
     }
 
     /// <summary>Puts a list's selection back where it was, without loading anything.</summary>

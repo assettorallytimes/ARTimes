@@ -99,7 +99,7 @@
   <sys:String x:Key="Rallies.Library.ImportDialog">Importation</sys:String>
   <sys:String x:Key="Rallies.Library.Imported.One" xml:space="preserve">✓  {0} rallye importé dans la bibliothèque.</sys:String>
   <sys:String x:Key="Rallies.Library.Imported.Many" xml:space="preserve">✓  {0} rallyes importés dans la bibliothèque.</sys:String>
-  <sys:String x:Key="Rallies.Library.OpenFolderTip">Le dossier de la bibliothèque, rallies, dans le dossier de données</sys:String>
+  <sys:String x:Key="Rallies.Library.OpenFolderTip">Le dossier de la bibliothèque, rallies, dans le dossier de données : un fichier de rallye posé là apparaît dans la liste quand tu reviens dans ARTimes</sys:String>
   <sys:String x:Key="Rallies.Library.SaveTo">Enregistrer dans la bibliothèque</sys:String>
   <sys:String x:Key="Rallies.Library.NoName">Donne d'abord un nom au rallye : c'est aussi le nom de son fichier.</sys:String>
   <sys:String x:Key="Rallies.Library.NoNameTitle">Aucun nom</sys:String>

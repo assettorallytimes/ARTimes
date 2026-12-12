@@ -80,7 +80,7 @@ Marche sans compte.
 
 - Une **bibliothèque** de rallyes : toutes les options des menus Week-end de rallye du jeu et le
   calendrier spéciale par spéciale. Chaque rallye est un fichier à partager ; **Importer…** ajoute
-  celui d'un ami.
+  celui d'un ami ; le poser dans le dossier de la bibliothèque marche aussi.
 - **Écrire** dans la sauvegarde : le week-end de rallye hors ligne ou en ligne, ou les modes
   Spéciale unique ; la voiture aussi. Jamais pendant que le jeu tourne, qu'un rallye est en cours
   dans ce week-end ou qu'un anti-triche est à côté du jeu.
