@@ -1,0 +1,101 @@
+<Window x:Class="ARTimes.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="ARTimes" Icon="/ARTimes;component/assets/ARTimes.ico" Height="820" Width="1320" MinHeight="560" MinWidth="820"
+        WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}"
+        FontFamily="Segoe UI" FontSize="13">
+  <shell:WindowChrome.WindowChrome>
+    <!-- CaptionHeight = the title row: Windows drags, maximises and restores the
+         window from it. The caption buttons opt out (IsHitTestVisibleInChrome). -->
+    <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" CornerRadius="0"
+                        GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+  </shell:WindowChrome.WindowChrome>
+
+  <Border BorderBrush="{DynamicResource Brush.WindowOutline}" BorderThickness="1">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="200"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="36"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- side column: name, then the menu -->
+      <Border Grid.Column="0" Grid.RowSpan="2" Background="{DynamicResource Brush.Side}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"/>
+      <StackPanel Grid.Column="0" Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+        <Image Source="{StaticResource BrandMark}" Width="21" Height="18" Margin="0,0,8,0"
+               VerticalAlignment="Center"/>
+        <TextBlock Text="ARTimes" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+      </StackPanel>
+      <DockPanel Grid.Column="0" Grid.Row="1" Margin="0,10,0,10">
+        <!-- Help at the bottom of the menu, apart from the screens -->
+        <RadioButton x:Name="NavHelp" DockPanel.Dock="Bottom" Style="{StaticResource NavItem}" GroupName="Nav"
+                     Content="{DynamicResource Nav.Help}" Tag="Help" Checked="Nav_Checked"/>
+        <StackPanel>
+        <RadioButton x:Name="NavHome" Style="{StaticResource NavItem}" GroupName="Nav"
+                     Content="{DynamicResource Nav.Home}" Tag="Home" Checked="Nav_Checked"/>
+        <RadioButton x:Name="NavLive" Style="{StaticResource NavItem}" GroupName="Nav"
+                     Content="{DynamicResource Nav.Live}" Tag="Live" Checked="Nav_Checked"/>
+        <RadioButton x:Name="NavRallies" Style="{StaticResource NavItem}" GroupName="Nav"
+                     Content="{DynamicResource Nav.Rallies}" Tag="Rallies" Checked="Nav_Checked"/>
+        <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" GroupName="Nav"
+                     Content="{DynamicResource Nav.Settings}" Tag="Settings" Checked="Nav_Checked"/>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- caption buttons -->
+      <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" FontFamily="Segoe MDL2 Assets"
+                Width="44" Height="35" Click="MinimizeBtn_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+        <Button x:Name="MaximizeBtn" Style="{StaticResource CaptionButton}" Content="&#xE922;" FontFamily="Segoe MDL2 Assets"
+                Width="44" Height="35" Click="MaximizeBtn_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+        <Button Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets"
+                Width="44" Height="35" Click="CloseBtn_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+      </StackPanel>
+
+      <!-- the screen shown; each screen is created once and kept, so the capture
+           goes on while another one is shown -->
+      <ContentControl x:Name="Screen" Grid.Column="1" Grid.Row="1" Focusable="False"/>
+
+      <!-- status bar: always the account, the game, the capture; the rally launched -->
+      <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Card}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="14,6">
+        <DockPanel>
+          <TextBlock x:Name="VersionText" DockPanel.Dock="Right" Foreground="{DynamicResource Brush.Faint}"
+                     FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+          <!-- a newer release: offered, then its download's progress -->
+          <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource StatusLink}"
+                  Margin="0,0,16,0" Visibility="Collapsed" Click="UpdateButton_Click"/>
+          <TextBlock x:Name="AdminText" DockPanel.Dock="Right" Text="{DynamicResource Status.Administrator}"
+                     Foreground="{DynamicResource Brush.Muted}" Margin="0,0,16,0" VerticalAlignment="Center"
+                     Visibility="Collapsed"/>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="AccountText" Text="{DynamicResource Status.NoAccount}" FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+            <TextBlock Text="·" Foreground="{DynamicResource Brush.Faint}" Margin="10,0" VerticalAlignment="Center"/>
+            <Ellipse x:Name="GameDot" Width="8" Height="8" Fill="{DynamicResource Brush.Faint}"
+                     Margin="0,0,6,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="GameText" Text="{DynamicResource Status.GameNotRunning}"
+                       Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center"/>
+            <TextBlock Text="·" Foreground="{DynamicResource Brush.Faint}" Margin="10,0" VerticalAlignment="Center"/>
+            <Ellipse x:Name="CaptureDot" Width="8" Height="8" Fill="{DynamicResource Brush.Faint}"
+                     Margin="0,0,6,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="CaptureText" Text="{DynamicResource Status.CaptureOff}"
+                       Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center"/>
+            <!-- the rally launched from Home, while it runs or has results to send -->
+            <TextBlock x:Name="RallySeparator" Text="·" Foreground="{DynamicResource Brush.Faint}" Margin="10,0"
+                       VerticalAlignment="Center" Visibility="Collapsed"/>
+            <TextBlock x:Name="RallyText" Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" MaxWidth="520" Visibility="Collapsed"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,116 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Texts of the Help screen (fr). Keys start with "Help.". Each point is a word
+       in bold (.Lead) followed by its text: HelpView lists them. -->
+  <sys:String x:Key="Help.Title">Aide</sys:String>
+  <sys:String x:Key="Help.Intro">Choisis un sujet, ou clique sur le ? à côté du titre d'un écran.</sys:String>
+  <sys:String x:Key="Help.OpenFolder">Ouvrir le dossier</sys:String>
+  <sys:String x:Key="Help.OpenLog">Ouvrir le journal</sys:String>
+  <sys:String x:Key="Help.Link">Aide sur cet écran</sys:String>
+
+  <sys:String x:Key="Help.Start">Pour commencer</sys:String>
+  <sys:String x:Key="Help.Start.Home.Lead">Accueil :</sys:String>
+  <sys:String x:Key="Help.Start.Home">tes rallyes d'assettorallytimes.com, ceux que tu héberges et ceux auxquels tu participes. Pour un rallye du site, tout se fait d'ici : Lancer ou Capturer en témoin démarre la capture de Live et envoie les résultats tout seul.</sys:String>
+  <sys:String x:Key="Help.Start.Live.Lead">Live :</sys:String>
+  <sys:String x:Key="Help.Start.Live">le classement en direct d'un rallye multijoueur.</sys:String>
+  <sys:String x:Key="Help.Start.Rallies.Lead">Rallyes :</sys:String>
+  <sys:String x:Key="Help.Start.Rallies">tes propres week-ends de rallye, écrits dans le jeu. Live et Rallyes marchent sans compte.</sys:String>
+  <sys:String x:Key="Help.Start.Key.Lead">Ta clé :</sys:String>
+  <sys:String x:Key="Help.Start.Key">elle se crée sur assettorallytimes.com, dans Mon compte › Compagnon › Générer une clé, et commence par acr_. Copie-la tout de suite : le site ne l'affiche qu'une fois. Une clé par PC ; la révoquer sur le site la coupe à tout moment.</sys:String>
+  <sys:String x:Key="Help.Start.Settings.Lead">Réglages :</sys:String>
+  <sys:String x:Key="Help.Start.Settings">dans Compte assettorallytimes, colle ta clé ; elle reste chiffrée sur ce PC et ne s'affiche jamais. C'est la même clé que celle du compagnon Assetto Rally Times : si le compagnon en a une sur ce PC, ARTimes la reprend d'un clic sur L'utiliser. Apparence règle le thème et la langue ; À propos donne la version et le dossier de données.</sys:String>
+  <sys:String x:Key="Help.Start.StatusBar.Lead">Barre du bas :</sys:String>
+  <sys:String x:Key="Help.Start.StatusBar">le compte, le jeu lancé ou non, et l'état de la capture.</sys:String>
+
+  <sys:String x:Key="Help.Hosting">Héberger un rallye</sys:String>
+  <sys:String x:Key="Help.Hosting.Create.Lead">Créer :</sys:String>
+  <sys:String x:Key="Help.Hosting.Create">sur assettorallytimes.com. Pour partir d'un rallye de l'onglet Rallyes, Créer sur assettorallytimes ouvre la page de création du site déjà remplie ; la date, la voiture et les pilotes se choisissent là-bas. Le rallye apparaît ensuite dans l'accueil, sous À héberger.</sys:String>
+  <sys:String x:Key="Help.Hosting.Launch.Lead">Lancer, jeu fermé :</sys:String>
+  <sys:String x:Key="Help.Hosting.Launch">ARTimes écrit le rallye dans le week-end en ligne de ta sauvegarde (après une copie de secours), et sa voiture ou une voiture de sa classe si celle sélectionnée ne convient pas, redémarre en administrateur si besoin et démarre la capture de Live ; tu restes sur l'accueil. Crée ensuite le salon multijoueur dans le jeu.</sys:String>
+  <sys:String x:Key="Help.Hosting.Before.Lead">Toujours avant le salon multijoueur :</sys:String>
+  <sys:String x:Key="Help.Hosting.Before">lance le rallye avant de créer le salon, jamais après. Le jeu n'envoie le SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée dans le salon : un pilote déjà là quand la capture démarre n'est pas reconnu par le site, et le parcours de la première spéciale manque.</sys:String>
+  <sys:String x:Key="Help.Hosting.Refused.Lead">Sauvegarde refusée :</sys:String>
+  <sys:String x:Key="Help.Hosting.Refused">ARTimes dit pourquoi (jeu lancé, anti-triche, rallye en cours). Réessayer une fois la cause réglée, ou règle le rallye toi-même dans le jeu et choisis Lancer quand même.</sys:String>
+  <sys:String x:Key="Help.Hosting.NoProgram.Lead">Rallye sans programme :</sys:String>
+  <sys:String x:Key="Help.Hosting.NoProgram">un rallye classique publié sans spéciales fixées ne s'écrit pas dans la sauvegarde : règle le week-end toi-même dans le jeu. Lancer démarre la capture et ouvre Live. Une fois le rallye fini, Envoyer à assettorallytimes, dans Live, envoie ses résultats pour ce rallye, après un aperçu ; ARTimes l'arrête ensuite. Une Ranked a toujours un programme.</sys:String>
+  <sys:String x:Key="Help.Hosting.During.Lead">Pendant le rallye :</sys:String>
+  <sys:String x:Key="Help.Hosting.During">chaque spéciale part au site dès que son résultat est connu. La page web prend le nom du rallye et démarre seule ; si le site ne l'affiche pas, ARTimes la publie.</sys:String>
+  <sys:String x:Key="Help.Hosting.Stop.Lead">Arrêter :</sys:String>
+  <sys:String x:Key="Help.Hosting.Stop">termine le rallye avant la fin. Fermer ARTimes l'arrête aussi, après confirmation.</sys:String>
+  <sys:String x:Key="Help.Hosting.Crash.Lead">Après un plantage :</sys:String>
+  <sys:String x:Key="Help.Hosting.Crash">au démarrage suivant, ARTimes propose de reprendre le rallye ou de l'arrêter. Les résultats qui n'ont pas pu partir sont renvoyés.</sys:String>
+
+  <sys:String x:Key="Help.Witness">Participer en témoin</sys:String>
+  <sys:String x:Key="Help.Witness.Capture.Lead">Capturer en témoin :</sys:String>
+  <sys:String x:Key="Help.Witness.Capture">depuis l'onglet J'y participe de l'accueil, où le rallye apparaît une fois que tu as répondu Je viens sur sa page du site. ARTimes lance la capture de Live tout seul ; tu restes sur l'accueil. Live envoie au site ce qu'il voit du salon multijoueur ; le site s'en sert pour vérifier les résultats de l'hôte.</sys:String>
+  <sys:String x:Key="Help.Witness.Before.Lead">Toujours avant le salon multijoueur :</sys:String>
+  <sys:String x:Key="Help.Witness.Before">clique sur Capturer en témoin avant de rejoindre le salon, jamais après. Sinon les pilotes déjà là n'ont ni SteamID ni nationalité ni voiture, et le site ne peut pas s'appuyer sur ta capture pour eux.</sys:String>
+  <sys:String x:Key="Help.Witness.Nothing.Lead">Rien d'écrit :</sys:String>
+  <sys:String x:Key="Help.Witness.Nothing">le salon multijoueur apporte le rallye, la sauvegarde n'est pas touchée. La page web reste sur ce PC et le réseau local.</sys:String>
+
+  <sys:String x:Key="Help.Live">Live</sys:String>
+  <sys:String x:Key="Help.Live.Admin.Lead">Administrateur :</sys:String>
+  <sys:String x:Key="Help.Live.Admin">Live lit le trafic réseau du jeu, ce que Windows réserve aux administrateurs. ARTimes s'ouvre sans ces droits ; l'écran Live le redémarre avec eux à la demande.</sys:String>
+  <sys:String x:Key="Help.Live.Before.Lead">Avant le salon multijoueur :</sys:String>
+  <sys:String x:Key="Help.Live.Before">ouvre Live avant de rejoindre le salon : le jeu n'envoie le parcours, les nationalités et les voitures qu'à l'arrivée. Le point passe au vert quand le serveur est trouvé.</sys:String>
+  <sys:String x:Key="Help.Live.Stages.Lead">Spéciales :</sys:String>
+  <sys:String x:Key="Help.Live.Stages">coche celles que la page affiche et regroupe-les en rallyes. En week-end de rallye du jeu, les spéciales se regroupent toutes seules, un rallye par week-end. Nouvelle session vide le classement ; Charger une session… en reprend une, après un plantage par exemple. Pendant un rallye du site, ni l'une ni l'autre, ni le regroupement : le résultat envoyé perdrait des spéciales.</sys:String>
+  <sys:String x:Key="Help.Live.Send.Lead">Week-end libre :</sys:String>
+  <sys:String x:Key="Help.Live.Send">Envoyer à assettorallytimes envoie les résultats d'un groupe de rallye couru sans rallye du site, après un aperçu. Ils attendent sur le site, dans À ranger, qu'on les ajoute à un de tes championnats, et ne comptent jamais pour la Ranked. Renvoyer le même groupe le remplace.</sys:String>
+  <sys:String x:Key="Help.Live.Page.Lead">Page web :</sys:String>
+  <sys:String x:Key="Help.Live.Page">Démarrer la sert sur ce PC et le réseau local ; Publier donne un lien public trycloudflare.com. Elle montre les noms des pilotes : ne donne le lien qu'à eux.</sys:String>
+  <sys:String x:Key="Help.Live.Overlays.Lead">Overlays :</sys:String>
+  <sys:String x:Key="Help.Live.Overlays">le classement et la progression s'ouvrent en fenêtres flottantes, à poser sur le jeu : garde-les au premier plan, verrouille-les pour que la souris passe au jeu, et règle l'opacité du fond. Pour un stream, Copier l'adresse pour OBS, puis ajoute-la dans OBS comme source Navigateur. Dans les deux cas, la page web doit être démarrée.</sys:String>
+  <sys:String x:Key="Help.Live.Discord.Lead">Discord :</sys:String>
+  <sys:String x:Key="Help.Live.Discord">colle l'adresse du webhook d'un salon Discord pour y poster le lien ou les résultats en un clic. Garde-la secrète : qui l'a peut poster dans le salon.</sys:String>
+  <sys:String x:Key="Help.Live.Advanced.Lead">Avancé :</sys:String>
+  <sys:String x:Key="Help.Live.Advanced">les serveurs de résultats (clés acrlt1:), le rejeu d'une session .pcap et le journal d'activité.</sys:String>
+
+  <sys:String x:Key="Help.Rallies">Rallyes</sys:String>
+  <sys:String x:Key="Help.Rallies.Rally.Lead">Un rallye :</sys:String>
+  <sys:String x:Key="Help.Rallies.Rally">toutes les options des menus Week-end de rallye du jeu, et son calendrier spéciale par spéciale. C'est un fichier à partager : Importer… ajoute celui d'un ami.</sys:String>
+  <sys:String x:Key="Help.Rallies.Write.Lead">Écrire dans le .sav :</sys:String>
+  <sys:String x:Key="Help.Rallies.Write">dans le week-end hors ligne ou en ligne, ou dans les modes Spéciale unique. Ferme le jeu avant, sinon il annule le changement. Rien ne s'écrit pendant un rallye en cours dans ce week-end, ni avec un anti-triche à côté du jeu.</sys:String>
+  <sys:String x:Key="Help.Rallies.Backups.Lead">Copies de secours :</sys:String>
+  <sys:String x:Key="Help.Rallies.Backups">une avant chaque écriture, dans SaveBackups à côté de la sauvegarde ; les 10 dernières sont gardées. Restaurer en remet une en place.</sys:String>
+
+  <sys:String x:Key="Help.Sent">Ce qu'ARTimes envoie</sys:String>
+  <sys:String x:Key="Help.Sent.Results.Lead">Rallye lancé ou capturé en témoin :</sys:String>
+  <sys:String x:Key="Help.Sent.Results">ARTimes envoie à assettorallytimes.com les résultats de chaque spéciale. Pour chaque pilote du salon multijoueur : pseudo, nationalité, voiture, temps, et identifiants SteamID et EOS, qui permettent au site de reconnaître les pilotes, même ceux qui n'ont pas de compte. Le site dit ce qu'il en garde dans sa politique de confidentialité.</sys:String>
+  <sys:String x:Key="Help.Sent.Page.Lead">Page en direct :</sys:String>
+  <sys:String x:Key="Help.Sent.Page">pseudos, temps et nationalités (sauf si tu les masques dans Live), sans aucun identifiant.</sys:String>
+  <sys:String x:Key="Help.Sent.Key.Lead">Ta clé :</sys:String>
+  <sys:String x:Key="Help.Sent.Key">elle ne part que vers assettorallytimes.com. Elle est chiffrée pour ton compte Windows et n'apparaît jamais dans un journal.</sys:String>
+  <sys:String x:Key="Help.Sent.Yours.Lead">Sans compte :</sys:String>
+  <sys:String x:Key="Help.Sent.Yours">rien ne part, sauf ce que tu publies toi-même depuis Live (page web, Discord, serveur de résultats).</sys:String>
+
+  <sys:String x:Key="Help.Files">Tes fichiers</sys:String>
+  <sys:String x:Key="Help.Files.Folder.Lead">Dossier de données :</sys:String>
+  <sys:String x:Key="Help.Files.Folder">réglages, bibliothèque de rallyes, sessions du Live, copie des résultats envoyés, et ARTimes.log, le journal de ce qu'ARTimes fait, à joindre à un signalement ; au-delà de 1 Mo, il passe dans ARTimes.1.log, et les quatre plus anciens sont gardés. Il est à côté de l'exe d'ARTimes, ou dans %LocalAppData%\ARTimes si ce dossier n'est pas modifiable (Program Files).</sys:String>
+
+  <sys:String x:Key="Help.Troubles">En cas de problème</sys:String>
+  <sys:String x:Key="Help.Troubles.KeyRefused.Lead">Clé refusée :</sys:String>
+  <sys:String x:Key="Help.Troubles.KeyRefused">elle a été révoquée, ou tu as changé de mot de passe sur le site. ARTimes l'oublie et la barre du bas affiche Pas de compte assettorallytimes : crée une nouvelle clé sur le site et colle-la dans les Réglages.</sys:String>
+  <sys:String x:Key="Help.Troubles.Unreachable.Lead">Site injoignable :</sys:String>
+  <sys:String x:Key="Help.Troubles.Unreachable">la barre du bas affiche Compte non vérifié. Pendant un rallye, les résultats attendent sur ce PC et ARTimes les renvoie tout seul, à intervalles de plus en plus longs. Si un envoi ne passe jamais une fois le rallye fini, Abandonner l'envoi, en haut de l'accueil, le supprime.</sys:String>
+  <sys:String x:Key="Help.Troubles.NoServer.Lead">Aucun serveur trouvé :</sys:String>
+  <sys:String x:Key="Help.Troubles.NoServer">Live doit tourner en administrateur et être ouvert avant d'entrer dans le salon multijoueur. Après une mise à jour du jeu, il peut falloir une nouvelle version d'ARTimes.</sys:String>
+  <sys:String x:Key="Help.Troubles.Refused.Lead">Écriture refusée :</sys:String>
+  <sys:String x:Key="Help.Troubles.Refused">ferme le jeu, ou termine ou abandonne le rallye en cours. Avec EasyAntiCheat ou BattlEye à côté du jeu, ARTimes n'écrit rien dans ses sauvegardes.</sys:String>
+  <sys:String x:Key="Help.Troubles.Account.Lead">Autre compte Windows :</sys:String>
+  <sys:String x:Key="Help.Troubles.Account">si Windows a demandé le mot de passe d'un autre compte, ARTimes garde tes réglages et ton dossier de données, mais ne peut lire ni ta clé, ni le rallye lancé, ni le webhook Discord, chiffrés pour ton compte. Lance-le depuis ton compte, en administrateur.</sys:String>
+
+  <sys:String x:Key="Help.More">Plus d'aide</sys:String>
+  <sys:String x:Key="Help.More.Site.Lead">Sur le site :</sys:String>
+  <sys:String x:Key="Help.More.Site">les guides d'assettorallytimes.com expliquent ce qui s'y passe : créer un rallye, répondre Je viens, lier Steam pour la Ranked, le Rally Rating, la vérification des résultats.</sys:String>
+  <sys:String x:Key="Help.More.Ask.Lead">Une question, un souci :</sys:String>
+  <sys:String x:Key="Help.More.Ask">pose-la dans le salon aide du Discord d'Assetto Rally Times. Dis ce qui ne marche pas, à quelle heure, et joins ARTimes.log (Ouvrir le journal, dans Tes fichiers). Il contient les pseudos des pilotes, mais jamais ta clé, un webhook ni un SteamID.</sys:String>
+  <sys:String x:Key="Help.More.GuideRallies">Guide des rallyes</sys:String>
+  <sys:String x:Key="Help.More.GuideRallies.Path">/aide/rallyes</sys:String>
+  <sys:String x:Key="Help.More.GuideRanked">Guide de la Ranked</sys:String>
+  <sys:String x:Key="Help.More.GuideRanked.Path">/aide/ranked</sys:String>
+  <sys:String x:Key="Help.More.Guides">Tous les guides</sys:String>
+  <sys:String x:Key="Help.More.Guides.Path">/aide</sys:String>
+  <sys:String x:Key="Help.More.Discord">Rejoindre le Discord</sys:String>
+</ResourceDictionary>

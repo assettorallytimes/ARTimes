@@ -1,0 +1,48 @@
+using ACRLiveTiming.Model;
+using ACRLiveTiming.Submission;
+
+namespace ARTimes.Site;
+
+/// <summary>One stage column of the capture: its rally group (0: none) and its place
+/// in its weekend's calendar (null: unknown).</summary>
+public sealed record CaptureStage(string ColumnId, int Group, int? CalendarIndex);
+
+/// <summary>One stage of a weekend's calendar, as the game sends it.</summary>
+public sealed record CaptureCalendarStage(string RouteId, int Day);
+
+/// <summary>The calendar of the rally weekend a rally group was run in.</summary>
+public sealed record CaptureCalendar(int Group, string PresetId, IReadOnlyList<CaptureCalendarStage> Stages);
+
+/// <summary>What the run reporter reads of the capture: the lobby's phase ("Results",
+/// "Closed"…), the stage columns in order, and the calendars of the rally groups.</summary>
+public sealed record CaptureView(string Phase, IReadOnlyList<CaptureStage> Stages, IReadOnlyList<CaptureCalendar> Calendars);
+
+/// <summary>The capture the run reporter follows: Live Timing's engine in the
+/// application, a script in the tests.</summary>
+public interface ICaptureSource
+{
+    CaptureView Read();
+
+    /// <summary>Every stage of a rally group, as Live Timing would send them.</summary>
+    ResultsSnapshot Results(int group);
+}
+
+/// <summary>
+/// The capture of Live Timing's engine. Live Timing decodes the lobby's phase, the
+/// rally weekend each stage was run in and its calendar, and makes one rally group
+/// of each weekend run: this only reads them.
+/// </summary>
+public sealed class EngineCaptureSource(Engine engine) : ICaptureSource
+{
+    public CaptureView Read()
+    {
+        var view = engine.Matrix.BuildView();
+        return new CaptureView(
+            view.Phase,
+            [.. view.AllStages.Select(s => new CaptureStage(s.Id, s.Group, s.CalendarIndex))],
+            [.. view.Calendars.Select(c => new CaptureCalendar(c.Group, c.PresetId,
+                [.. c.Stages.Select(s => new CaptureCalendarStage(s.RouteId, s.Day))]))]);
+    }
+
+    public ResultsSnapshot Results(int group) => engine.Matrix.BuildSubmission(group);
+}

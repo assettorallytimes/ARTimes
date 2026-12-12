@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything ARTimes does with assettorallytimes.com, without the interface:
+       the account key, the rallies to host or join, the rally written into the
+       game's save, and the run reported while it is raced. No WPF: it builds and
+       is tested on any system, but for DPAPI, which only Windows has. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ARTimes.Site</RootNamespace>
+    <AssemblyName>ARTimes.Site</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <!-- Unused usings fail the build, as in the application: see ARTimes.csproj. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyDocumentationFileToOutputDirectory>false</CopyDocumentationFileToOutputDirectory>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsPackable>false</IsPackable>
+    <Authors>Florent DESCHAMPS</Authors>
+    <Company>Florent DESCHAMPS</Company>
+    <Product>ARTimes</Product>
+    <AssemblyTitle>ARTimes site client</AssemblyTitle>
+    <Copyright>Copyright (C) 2026 Florent DESCHAMPS</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <!-- The site's address, fixed when ARTimes is built: never typed in, never carried
+       by a key. A test build points at another one, given on the command line
+       (dotnet build -p:SiteUrl=http://localhost:5199); no other address is written
+       here. Read at run time by SiteAddress. -->
+  <PropertyGroup>
+    <SiteUrl Condition="'$(SiteUrl)' == ''">https://assettorallytimes.com</SiteUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="SiteUrl" Value="$(SiteUrl)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ARTimes.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same implicit usings as the libraries and the WPF application: the sources
+         spell `using System.IO;` and `using System.Net.Http;` out. -->
+    <Using Remove="System.IO" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\lib\ACRLiveTiming.Core\ACRLiveTiming.Core.csproj" />
+    <ProjectReference Include="..\..\lib\ACRSaveManager.Core\ACRSaveManager.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DPAPI: part of the Windows desktop runtime, not of the base one. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

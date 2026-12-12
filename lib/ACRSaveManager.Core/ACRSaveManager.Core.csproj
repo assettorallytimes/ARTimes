@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything but the interface: reading and rewriting the saves, rallies, the
+       setup table, backups, and the checks that come before a write. No WPF. The
+       folder builds on its own: it holds its project and all its sources, and the
+       catalog comes from the application (CatalogSource). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ACRSaveManager.Services</RootNamespace>
+    <AssemblyName>ACRSaveManager.Core</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <!-- Unused usings fail the build, as in the app: see ACRSaveManager.csproj. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsPackable>false</IsPackable>
+    <Authors>Florent DESCHAMPS</Authors>
+    <Company>Florent DESCHAMPS</Company>
+    <Product>ACR Save Manager</Product>
+    <AssemblyTitle>ACR Save Manager Core</AssemblyTitle>
+    <Copyright>Copyright (C) 2026 Florent DESCHAMPS</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ACRSaveManager.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same implicit usings as a WPF project, which gets neither of these two:
+         the sources spell `using System.IO;` out. -->
+    <Using Remove="System.IO" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

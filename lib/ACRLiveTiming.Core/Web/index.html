@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- link-preview metadata (Discord / Facebook / Twitter …) injected server-side
+     from the operator-set title & description; crawlers don't run JS. -->
+<!--HEAD_META-->
+<title>{{page.title}}</title>
+<!-- favicon inlined as a data URI so the page stays a single self-contained file
+     (works offline / "Save page as" too); 32px PNG of Assets/icon.ico's artwork --><!--IF icon-->
+<link rel="icon" type="image/png" href="data:image/png;base64,{{icon}}"/><!--END icon-->
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --line: #263041; --txt: #e6edf3;
+    --dim: #8b949e; --accent: #a33a43; --accent-contrast: #fff;
+    --sub: #c96a72; --ok: #3fb950;
+    /* near-white grey for penalty (italic) times: readable, just off the main text */
+    --faint: #d9e0e8;
+    --gold: #f2b705; --silver: #94a3b8; --bronze: #e08b43;
+    --scroll-track: #111720; --scroll-thumb: #3a4657; --scroll-thumb-hover: #58677a;
+    /* pinned column widths (border-box, so offsets = cumulative widths) */
+    --w-pos: 46px; --w-name: 200px; --w-time: 116px;
+    /* overlay background opacity (0..1); set per-overlay via the ?bg= param / host JS */
+    --ov-alpha: 0.8;
+  }
+  /* System is the default. A viewer can pin either palette from Settings. */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f7f5f4; --panel: #fffdfc; --line: #ddd6d4; --txt: #251f20;
+      --dim: #6d6263; --accent: #a33a43; --accent-contrast: #fff;
+      --sub: #ad4f58; --ok: #217a4b; --faint: #665d5e;
+      --gold: #f2b705; --silver: #94a3b8; --bronze: #e08b43;
+      --scroll-track: #f0ebea; --scroll-thumb: #bbb1ae; --scroll-thumb-hover: #918684;
+    }
+  }
+  body[data-theme="dark"] {
+    --bg: #0e1116; --panel: #161b22; --line: #263041; --txt: #e6edf3;
+    --dim: #8b949e; --accent: #a33a43; --accent-contrast: #fff;
+    --sub: #c96a72; --ok: #3fb950; --faint: #d9e0e8;
+    --gold: #f2b705; --silver: #94a3b8; --bronze: #e08b43;
+    --scroll-track: #111720; --scroll-thumb: #3a4657; --scroll-thumb-hover: #58677a;
+  }
+  body[data-theme="light"] {
+    --bg: #f7f5f4; --panel: #fffdfc; --line: #ddd6d4; --txt: #251f20;
+    --dim: #6d6263; --accent: #a33a43; --accent-contrast: #fff;
+    --sub: #ad4f58; --ok: #217a4b; --faint: #665d5e;
+    --gold: #f2b705; --silver: #94a3b8; --bronze: #e08b43;
+    --scroll-track: #f0ebea; --scroll-thumb: #bbb1ae; --scroll-thumb-hover: #918684;
+  }
+  html { height: 100%; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+         font: 15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
+  /* The normal page is a full-height application shell. Its content pane scrolls
+     the page chrome away first; the footer stays outside it and therefore visible. */
+  body:not(.overlay) { height: 100vh; height: 100dvh; overflow: hidden;
+                       display: flex; flex-direction: column; }
+  body:not(.overlay) > .page-content { flex: 1 1 auto; min-height: 0;
+                                       overflow-y: auto; overflow-x: hidden;
+                                       scrollbar-width: none; }
+  /* This pane only carries the initial page-chrome travel. Hide its native rail so
+     the table's vertical scrollbar is the single visible scrolling control. */
+  body:not(.overlay) > .page-content::-webkit-scrollbar { display: none; }
+  body:not(.overlay) > footer { flex: none; }
+  header { padding: 16px 20px; border-bottom: 1px solid var(--line);
+           display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: .5px; }
+  /* app icon beside the title; the header row aligns on baselines, so the image
+     centers itself instead. Its src is the favicon's data URI, set from JS, so
+     the artwork is embedded once. Negative margin tightens the icon-title pair
+     against the header's uniform gap. */
+  #logo { align-self: center; display: block; margin-right: -6px; }
+  .meta { color: var(--dim); font-size: 13px; }
+  /* GitHub link: neutral pill fixed beside the gear button (same top/height, 8px
+     gap => right = 12 + 34 + 8). Lives inside <header>, so overlay mode hides it
+     with the rest for free (display:none on the parent beats position:fixed). */
+  .ghlink { position: fixed; top: 10px; right: 96px; z-index: 20; height: 34px;
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
+            background: var(--panel); color: var(--dim); font-size: 13px;
+            text-decoration: none; white-space: nowrap; }
+  .ghlink:hover { border-color: var(--accent); color: var(--txt); }
+  .ghlink svg { flex: none; }
+  /* operator-set page title + description: own full-width row inside the header,
+     just under the name / status line */
+  .pageinfo { flex-basis: 100%; margin-top: -8px; }
+  .pagetitle { font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+  .pagedesc { color: var(--dim); font-size: 13px; margin-top: 4px;
+              white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pagetitle a, .pagedesc a { color: var(--accent); text-decoration: underline; }
+  .pagetitle a { color: inherit; }
+  /* events of the results servers the host is paired with */
+  .pageevents { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pageevent { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
+               border-radius: 8px; background: var(--accent); color: var(--accent-contrast);
+               font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .pageevent .tag { font-size: 12px; font-weight: 700; letter-spacing: .5px;
+                    text-transform: uppercase; opacity: .85; }
+  /* current-stage bar: phase badge + stage name + start time / length.
+     Sits BELOW the header's separator line, as its own row. */
+  .stagebar { padding: 12px 20px 0; display: flex; align-items: center; gap: 22px;
+              flex-wrap: wrap; }
+  .phasebadge { font-size: 12px; font-weight: 700; letter-spacing: .5px;
+                text-transform: uppercase; padding: 2px 12px; border-radius: 10px;
+                background: var(--panel); border: 1px solid var(--line);
+                color: var(--dim); white-space: nowrap;
+                /* fixed width (fits the longest label, "LOADING NEXT STAGE") so the
+                   bar never shifts and the status always stays on one line */
+                width: 190px; text-align: center; box-sizing: border-box; }
+  .phasebadge.racing { background: var(--ok); border-color: var(--ok); color: #0e1116; }
+  .phasebadge.results { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+  @media (prefers-color-scheme: light) {
+    body:not([data-theme]) .phasebadge.racing { color: var(--accent-contrast); }
+  }
+  body[data-theme="light"] .phasebadge.racing { color: var(--accent-contrast); }
+  .curstage { font-weight: 600; font-size: 14px; }
+  /* live stage progression. Fixed mode (default): the window always spans the
+     configured range, right edge on the leader (km figure beside the track).
+     Auto-fit mode: the left edge is the last running car, so the range stretches
+     to fit the field, the configured value capping the span. Either way cars
+     further back than the window are hidden. Finished cars pin the right edge
+     (the stage end stops moving); only DNF/retired cars are kept off the edges. */
+  .progwrap { padding: 12px 20px 0; display: flex; align-items: center; gap: 12px; }
+  .progtrack { position: relative; flex: 1; height: 84px; background: var(--panel);
+               border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .progline { position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+              margin-top: -1px; background: var(--line); }
+  .progcar { position: absolute; top: 50%; width: 12px; height: 12px;
+             border-radius: 50%; transform: translate(-50%, -50%);
+             border: 2px solid var(--bg); box-sizing: border-box;
+             transition: left .9s linear; z-index: 1; }
+  .progcar.fin { border-radius: 2px; }          /* square = crossed the line */
+  .progcar.out { opacity: .35; }                /* retired / disqualified */
+  .progcar.anon { opacity: .55; }               /* unidentified car: dot only, no label */
+  .proglbl { position: absolute; transform: translateX(-50%); font-size: 10px;
+             line-height: 1.1; color: var(--txt); white-space: nowrap;
+             transition: left .9s linear; }
+  /* 4 label rows (2 above, 2 below the line) so clustered markers stay readable */
+  .proglbl.t1 { top: 5px; }  .proglbl.t2 { top: 19px; }
+  .proglbl.b1 { bottom: 5px; } .proglbl.b2 { bottom: 19px; }
+  .proglbl.ph { color: var(--dim); font-style: italic; }  /* unidentified car */
+  /* leader's absolute km, to the RIGHT of the track (= right edge of the window) */
+  .progkm { font-size: 13px; font-weight: 700; color: var(--txt);
+            min-width: 62px; white-space: nowrap; }
+  .progkm small { display: block; font-size: 9px; font-weight: 400;
+                  color: var(--dim); text-transform: uppercase; letter-spacing: .4px; }
+  /* current window span ("−2 km"), bottom-left corner of the track */
+  /* z-index over the labels (which are appended after it): the JS keeps the b1 row
+     clear of this corner, but on a layout it can't predict the figure still wins */
+  .proglo { position: absolute; left: 6px; bottom: 3px; font-size: 9px;
+            color: var(--dim); z-index: 2; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+         background: var(--dim); margin-right: 6px; vertical-align: middle; }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .wrap { padding: 16px 20px 0; }
+  /* The board bar reaches the top only after the page header/progression has
+     scrolled away; it then stays there while the table rows continue below it. */
+  body:not(.overlay) .boardbar { position: sticky; top: 0; z-index: 4;
+                                  margin-bottom: 0; padding-bottom: 10px; background: var(--bg); }
+  /* Mirror the table's bottom rail just above the always-visible footer. It stays
+     available while rows scroll, but appears only when the columns overflow. */
+  .table-hscroll { position: fixed; left: 20px; right: 20px; bottom: var(--footer-height, 0px); z-index: 10;
+                   height: 14px; margin: 0; overflow-x: scroll; overflow-y: hidden;
+                   scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+                   background: var(--scroll-track); border-radius: 4px; }
+  .table-hscroll-inner { height: 1px; }
+  .table-hscroll::-webkit-scrollbar { height: 8px; }
+  .table-hscroll::-webkit-scrollbar-track { background: var(--scroll-track); }
+  .table-hscroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 2px solid var(--scroll-track); border-radius: 999px; }
+  .table-hscroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+  /* The table gets a dedicated viewport: rows scroll vertically and the native
+     horizontal scrollbar remains attached to its bottom edge. */
+  .table-scroll { max-height: min(640px, 62vh); overflow: auto; scrollbar-gutter: stable;
+                  scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+  .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+  .table-scroll::-webkit-scrollbar-track { background: var(--scroll-track); }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 2px solid var(--scroll-track);
+                                            border-radius: 999px; }
+  .table-scroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+  .table-scroll::-webkit-scrollbar-corner { background: var(--scroll-track); }
+  body:not(.overlay) .table-scroll { height: var(--table-viewport-height, min(640px, 62vh)); max-height: none; }
+  table { border-collapse: collapse; }
+  th, td { padding: 8px 12px; text-align: right; white-space: nowrap;
+           border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--dim); font-weight: 600; font-size: 12px;
+       text-transform: uppercase; letter-spacing: .4px; line-height: 1.3;
+       vertical-align: middle;
+       position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  .sorthead { width: 100%; padding: 0; border: 0; background: transparent;
+              color: inherit; font: inherit; text-align: inherit;
+              text-transform: inherit; letter-spacing: inherit; cursor: pointer;
+              white-space: normal; }  /* a long rally name wraps instead of spilling */
+  .sorthead:hover { color: var(--txt); }
+  /* sort cue: faint ↕ on a sortable column, ↓ (best on top) on the sorted one. The
+     glyph is CSS content so copied text and exports keep the bare header. */
+  /* ↕ hangs ~.2em below the baseline: lift it to centre on the capitals (↓ doesn't) */
+  .sortarrow::before { content: "↕"; margin-left: 3px; opacity: .45; text-transform: none;
+                       position: relative; top: -.1em; }
+  .sorthead:hover .sortarrow::before { opacity: .8; }
+  .sorthead[aria-sort="ascending"] .sortarrow::before,
+  .sorthead[aria-sort="descending"] .sortarrow::before { content: "↓"; opacity: 1; color: var(--accent); top: 0; }
+
+  /* fixed-width time columns (stage cells + Total) */
+  .cell, .total { width: var(--w-time); min-width: var(--w-time);
+                  max-width: var(--w-time); }
+
+  /* left-pinned block: #, Driver, Total — stay put while stages scroll */
+  th.pos,  td.pos  { position: sticky; left: 0;
+                     width: var(--w-pos); min-width: var(--w-pos); max-width: var(--w-pos); }
+  th.name, td.name { position: sticky; left: var(--w-pos); text-align: left;
+                     width: var(--w-name); min-width: var(--w-name); max-width: var(--w-name);
+                     overflow: hidden; text-overflow: ellipsis; }
+  th.total, td.total { position: sticky; left: calc(var(--w-pos) + var(--w-name)); }
+  th.pos, td.pos, th.name, td.name, th.total, td.total {
+    background: var(--bg); z-index: 2; }
+  th.pos, th.name, th.total { z-index: 3; }
+  /* subtle divider between the pinned block and the scrolling stages */
+  td.total, th.total { border-right: 2px solid var(--line); }
+
+  /* The rank stays right-pinned in its fixed column; its right padding and the
+     Driver column's left padding keep a readable gap between the two. */
+  td.pos { color: var(--txt); text-align: right; padding-right: 10px; }
+  .rankchange { display: inline-block; width: 9px; margin: 0 5px 0 0; font-size: 11px;
+                font-weight: 700; line-height: 1; vertical-align: 1px; }
+  .rankchange.up { color: var(--ok); }
+  .rankchange.down { color: var(--sub); }
+  .rankchange.same { color: var(--txt); }
+  .stagename { display: block; color: var(--txt); text-transform: none;
+               font-weight: 500; font-size: 12px;
+               white-space: normal; overflow-wrap: anywhere; }
+  .flag { width: 18px; height: 13px; margin-right: 6px; vertical-align: middle;
+          border-radius: 2px; object-fit: cover; }
+  /* keeps pseudos aligned when a driver has no known flag yet */
+  .flag-ph { display: inline-block; width: 18px; height: 13px; margin-right: 6px;
+             vertical-align: middle; }
+  .car { display: block; font-size: 12px; font-weight: 400; color: var(--dim);
+         overflow: hidden; text-overflow: ellipsis; }
+  tbody tr:hover td { background: var(--panel); }
+  td.name { font-weight: 700; }
+  td.total { font-weight: 700; }
+  .rallypoints .t-diff { display: none; }
+  /* second line in a time cell: gap to the column leader, small + dim */
+  .t-diff { display: block; font-size: 12px; line-height: 1.1; min-height: 14px;
+            font-weight: 400; font-style: normal; color: var(--dim); }
+  /* a stage without a finish counts the DNF time (progress shown) -> grey italic */
+  td.pen { color: var(--faint); font-style: italic; }
+  td.ignored { color: var(--faint); font-style: italic; }
+  /* live cumulative split: visible for comparison, never counted as a finish */
+  td.split { color: var(--dim); }
+  /* a penalty the rally weekend's classification adds (a late service park) */
+  .t-diff.rallypen { color: var(--sub); }
+  /* a rally weekend's stages still to come */
+  th.upcoming, td.upcoming { color: var(--dim); background: transparent; }
+  th.upcoming .stagename { color: var(--dim); }
+  /* the next stage, once the last one is over */
+  .nextstage { padding: 8px 20px 0; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+  .nextstage .nexthead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .nextstage .nexttag { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+                        color: var(--dim); }
+  .nextstage .nextname { font-weight: 600; }
+  .nextstage .forecast { border-collapse: collapse; font-size: 12px; margin-top: 2px; align-self: flex-start; }
+  .nextstage .forecastbtn { font: inherit; font-size: 12px; color: var(--dim); background: none;
+                            border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; cursor: pointer; }
+  .nextstage .forecastbtn:hover, .nextstage .forecastbtn[aria-expanded="true"] { color: var(--txt); }
+  .nextstage .forecast th, .nextstage .forecast td { padding: 1px 10px 1px 0; text-align: left;
+                                                    position: static; background: none; border: 0;
+                                                    font-weight: 400; white-space: nowrap;
+                                                    text-transform: none; letter-spacing: normal; height: auto; }
+  .nextstage .forecast th { color: var(--dim); }
+  .nextstage .rallyweather tr.done td { color: var(--dim); }
+  .nextstage .rallyweather tr.next td { font-weight: 600; }
+  .nextstage .rallyweather tr.park td { color: var(--dim); font-style: italic; font-size: 11px; }
+  .nextstage .rallyweather tr.day td { font-weight: 600; padding-top: 4px; }
+  .nextstage .rallyweather tr.fc td { color: var(--dim); font-size: 11px; font-weight: 400; padding-bottom: 3px; }
+  /* started the stage but never crossed the line -> light grey italic, like a penalized time */
+  td.dnf { color: var(--faint); font-style: italic; letter-spacing: .5px; }
+  .gold { color: var(--gold); }
+  .silver { color: var(--silver); }
+  .bronze { color: var(--bronze); }
+  td.name.gold, td.name.silver, td.name.bronze { font-weight: 700; }
+  footer { padding: 6px 20px 12px; color: var(--dim); font-size: 12px; }
+  footer a { color: var(--dim); text-decoration: underline; }
+  footer a:hover { color: var(--accent); }
+  .empty-state { padding: 40px 20px; color: var(--dim); text-align: center; }
+
+  /* ---- streaming-overlay modes (?view=classification / ?view=progress) --------------
+     Transparent window canvas, only the requested widget visible. Used by the
+     embedded overlay windows (WebView2) so OBS / on-top capture shows one widget
+     on a see-through background. */
+  /* OBS overlays always use the dark palette: their translucent card/track
+     backgrounds are dark regardless of the viewer page's chosen theme. */
+  body.overlay {
+    --bg: #0e1116; --panel: #161b22; --line: #263041; --txt: #e6edf3;
+    --dim: #8b949e; --accent: #a33a43; --accent-contrast: #fff;
+    --sub: #c96a72; --ok: #3fb950; --faint: #d9e0e8;
+    --gold: #f2b705; --silver: #94a3b8; --bronze: #e08b43;
+    background: transparent; overflow: hidden;
+  }
+  /* overlays never scroll — content is clipped to the window (resize to reveal) */
+  body.overlay .table-scroll { max-height: none; overflow: hidden; }
+  body.overlay .table-hscroll { display: none !important; }
+  body.overlay header, body.overlay .stagebar, body.overlay .nextstage, body.overlay footer { display: none !important; }
+  body.view-classification .progwrap { display: none !important; }
+  body.view-classification .boardbar { display: none !important; }
+  body.view-classification .wrap { padding: 0; }
+  /* table keeps a solid dark card so the rows read against any background. Only
+     #/Driver/Total remain (no horizontal scroll) so sticky pinning is dropped;
+     the table stays its NATURAL width — the overlay window fits+zooms to it. */
+  /* semi-transparent fill so the game/desktop shows through the classification overlay
+     (opacity set per-overlay from the IHM via --ov-alpha) */
+  body.view-classification table { background: rgba(14, 17, 22, var(--ov-alpha)); border-radius: 8px; }
+  body.view-classification th, body.view-classification td { position: static; }
+  /* the header + pinned #/Driver/Total cells paint an opaque var(--bg) for scrolling;
+     clear it in the overlay so the table's translucent fill (--ov-alpha) shows through */
+  body.view-classification thead th,
+  body.view-classification th.pos, body.view-classification td.pos,
+  body.view-classification th.name, body.view-classification td.name,
+  body.view-classification th.total, body.view-classification td.total { background: transparent; }
+  /* the three columns keep a FIXED total width (34 + 178 + 100 = the old 46 + 150 +
+     116) so the overlay never resizes with the entry list: # and Total give up the
+     slack they never used, Driver gets it and fits longer names before the ellipsis. */
+  body.view-classification th.pos, body.view-classification td.pos {
+    --w-pos: 34px; padding-left: 2px; padding-right: 6px; }
+  body.view-classification th.name, body.view-classification td.name {
+    --w-name: 178px; padding-left: 8px; padding-right: 8px; }
+  /* 100px minus 14px of padding = 86px of text, and a full-hour "1:02:34.567" at
+     bold 15px measures 81px — the widest total the column ever has to hold. */
+  body.view-classification th.total, body.view-classification td.total {
+    --w-time: 100px; padding-left: 4px; padding-right: 10px; }
+  /* general classification only: drop the per-stage columns, keep #/Driver/Total */
+  body.view-classification th.cell, body.view-classification td.cell { display: none !important; }
+  /* During Racing, replace Total with the column driving the live ranking. */
+  body.view-classification.live-board.live-latest-ready th.total,
+  body.view-classification.live-board.live-latest-ready td.total { display: none !important; }
+  body.view-classification th.cell.live-latest,
+  body.view-classification td.cell.live-latest {
+    --w-time: 100px; display: table-cell !important;
+    width: var(--w-time); min-width: var(--w-time); max-width: var(--w-time);
+    padding-left: 4px; padding-right: 10px;
+  }
+  /* The compact overlay does not use the pinned-block divider. */
+  body.view-classification td.total, body.view-classification th.total { border-right: none; }
+  body.view-progress .wrap { display: none !important; }
+  /* progression floats flush to the window: no padding, only the track shows */
+  body.view-progress .progwrap { padding: 0; }
+  /* semi-transparent track fill (opacity set per-overlay from the IHM via --ov-alpha) */
+  body.view-progress .progtrack { background: rgba(22, 27, 34, var(--ov-alpha)); }
+
+  /* ---- viewer settings panel (normal page only; hidden in OBS overlay modes) ----
+     Mirrors the IHM's ranking/display controls locally: stage exclusion, DNF penalty,
+     progression window, hide nationalities, hide splits. Held in SESSION MEMORY
+     (no persistence) so a reload reverts; "Reset" restores the host's config. */
+  #cfgbtn { position: fixed; top: 10px; right: 12px; z-index: 20;
+            width: 34px; height: 34px; border-radius: 8px; cursor: pointer; padding: 0;
+            background: var(--panel); border: 1px solid var(--line); color: var(--dim);
+            font-size: 17px; line-height: 32px; text-align: center; }
+  #cfgbtn:hover { border-color: var(--accent); color: var(--txt); }
+  #cfgbtn.on { color: var(--accent); border-color: var(--accent); }  /* overrides live */
+  #themebtn { position: fixed; top: 10px; right: 54px; z-index: 20;
+              width: 34px; height: 34px; border-radius: 8px; cursor: pointer; padding: 0;
+              background: var(--panel); border: 1px solid var(--line); color: var(--dim);
+              font-size: 17px; line-height: 32px; text-align: center; }
+  #themebtn:hover, #themebtn.on { border-color: var(--accent); color: var(--accent); }
+  #cfgpanel { position: fixed; top: 52px; right: 12px; z-index: 20; width: 284px;
+              max-height: 82vh; overflow-y: auto; display: none;
+              background: var(--panel); border: 1px solid var(--line);
+              border-radius: 10px; padding: 12px 16px 16px;
+              box-shadow: 0 10px 34px rgba(0,0,0,.55); }
+  #cfgpanel.open { display: block; }
+  #cfgpanel h3 { margin: 10px 0 4px; font-size: 12px; letter-spacing: .4px;
+                 text-transform: uppercase; color: var(--dim); font-weight: 600; }
+  #cfgpanel .cfgnote { color: var(--dim); font-size: 11px; margin: 2px 0 4px;
+                       line-height: 1.35; }
+  .cfgsec { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+  .cfgsec.first { border-top: none; margin-top: 4px; }
+  .cfgrow { display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; margin: 8px 0; font-size: 13px; }
+  .cfgrow label { color: var(--txt); }
+  .cfgrow input[type=number] { width: 76px; background: var(--bg); color: var(--txt);
+            border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
+            font: inherit; text-align: right; }
+  .cfgrow input:disabled { opacity: .45; cursor: not-allowed; }
+  .cfgpair { display: flex; align-items: center; gap: 7px; }
+  .cfgpair .cfgfix { display: flex; align-items: center; gap: 4px; cursor: pointer;
+                     color: var(--dim); font-size: 11px; }
+  .cfgpair .cfgfix input { margin: 0; }
+  .cfgstages { display: flex; flex-direction: column; gap: 5px; max-height: 34vh;
+               overflow-y: auto; margin-top: 6px; }
+  .cfgstage { display: flex; align-items: center; gap: 8px; font-size: 12px;
+              color: var(--txt); cursor: pointer; }
+  .cfgstage input { flex: none; margin: 0; }
+  .cfgstage span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cfgactions { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+  .cfgactions button { padding: 4px 7px; cursor: pointer; background: var(--bg); color: var(--txt);
+                       border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 11px; }
+  .cfgactions button:hover { border-color: var(--accent); }
+  .cfggroup { width: 100%; padding: 3px 0; border: 0; background: transparent; color: var(--txt);
+              text-align: left; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+  .cfggroup:hover { color: var(--txt); text-decoration: underline; }
+  .groupfilter { display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+                 color: var(--dim); font-size: 12px; }
+  .groupfilter select { background: var(--bg); color: var(--txt); border: 1px solid var(--line);
+                        border-radius: 6px; padding: 4px 6px; font: inherit;
+                        min-width: 0; max-width: min(280px, calc(100vw - 90px)); text-overflow: ellipsis; }
+  .boardbar { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+              margin: 0 0 10px; flex-wrap: wrap; }
+  .boardbar .groupfilter { margin: 0; }
+  /* three tabs plus a stage or rally selector: wraps under the tabs on a phone */
+  .viewtools { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; min-width: 0; }
+  .exporttools { display: flex; align-items: center; gap: 6px; }
+  .viewtabs { display: flex; gap: 4px; }
+  .viewtab { padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px;
+             background: var(--bg); color: var(--dim); cursor: pointer; font: inherit; font-size: 12px; }
+  .viewtab:hover { color: var(--txt); border-color: var(--accent); }
+  .viewtab.active { color: var(--accent-contrast); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  /* Stages tab: the stage name under "SSn" opens that stage in the Sectors tab
+     (the "SSn" line above it keeps sorting the column) */
+  .stagelink { display: block; width: 100%; padding: 0; border: 0; background: transparent;
+               color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+  .stagelink .stagename { text-decoration: underline dotted; text-underline-offset: 3px; }
+  .stagelink:hover .stagename { color: var(--accent); }
+  .exportbtn { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px;
+               background: var(--bg); color: var(--dim); cursor: pointer; font: inherit; font-size: 15px; }
+  .exportbtn:hover:not(:disabled) { color: var(--txt); border-color: var(--accent); }
+  .exportbtn:disabled { opacity: .5; cursor: wait; }
+  .exportbtn.csv { width: 36px; font-size: 10px; font-weight: 700; }
+  #cfgreset { width: 100%; margin-top: 12px; padding: 8px; cursor: pointer;
+              background: var(--bg); color: var(--txt); border: 1px solid var(--line);
+              border-radius: 8px; font: inherit; }
+  #cfgreset:hover:not(:disabled) { border-color: var(--sub); color: var(--sub); }
+  #cfgreset:disabled { opacity: .45; cursor: default; color: var(--dim); }
+  #obssec { margin-top: 12px; }
+  .cfgurl { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--txt);
+            border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
+            font: inherit; font-size: 11px; }
+  body.overlay #cfgbtn, body.overlay #themebtn, body.overlay #cfgpanel { display: none !important; }
+  body.view-classification .groupfilter { display: none !important; }
+  /* A browser-saved page is a static final result: live status, current stage
+     and the live progression have no useful meaning once it is offline. */
+  body.saved-page #connectionstatus, body.saved-page .stagebar, body.saved-page .nextstage,
+  body.saved-page .progwrap { display: none !important; }
+  /* a saved page has no server behind it to load a widget from */
+  body.saved-page #obssec { display: none !important; }
+
+  /* narrow screens (phones): shrink columns, tighten spacing, drop Diff 1st so
+     the pinned block (#, Driver, Total) stays within the viewport. Scoped to the
+     NORMAL page only: an overlay window's CSS viewport is width/zoom, so zooming
+     it in would cross this breakpoint and flip the widget into phone layout
+     (smaller track / columns) — the overlay must keep desktop metrics. */
+  @media (max-width: 640px) {
+    body:not(.overlay) { --w-pos: 36px; --w-name: 108px; --w-time: 74px;
+                         font-size: 13px; }
+    body:not(.overlay) header { padding: 12px 14px; gap: 10px; }
+    body:not(.overlay) .ghlink .lbl { display: none; }
+    body:not(.overlay) .ghlink { padding: 0 8px; }
+    body:not(.overlay) #server, body:not(.overlay) #thresh,
+    body:not(.overlay) #state { display: none; }
+    body:not(.overlay) h1 { font-size: 16px; }
+    body:not(.overlay) .wrap { padding: 8px 4px 0; }
+    body:not(.overlay) .table-hscroll { left: 4px; right: 4px; }
+    body:not(.overlay) th, body:not(.overlay) td { padding: 5px 6px; }
+    body:not(.overlay) th.pos, body:not(.overlay) td.pos { padding-left: 1px; padding-right: 4px; }
+    body:not(.overlay) th { font-size: 10px; letter-spacing: .2px; }
+    body:not(.overlay) .stagename { font-size: 10px; }
+    body:not(.overlay) th.name, body:not(.overlay) td.name { left: var(--w-pos); }
+    body:not(.overlay) .t-diff, body:not(.overlay) .car { font-size: 9px; }
+    body:not(.overlay) footer { padding: 6px 14px 10px; font-size: 11px; }
+    body:not(.overlay) .stagebar { padding: 8px 14px 0; gap: 10px; }
+    body:not(.overlay) .progwrap { padding: 8px 10px 0; }
+    body:not(.overlay) .progtrack { height: 74px; }
+    body:not(.overlay) .proglbl { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+  <button id="cfgbtn" title="Display settings" aria-label="Display settings">⚙</button>
+  <button id="themebtn" title="Theme" aria-label="Toggle light and dark theme">☀</button>
+  <div id="cfgpanel" role="dialog" aria-label="Display settings">
+    <h3 style="margin-top:2px">Display settings</h3>
+    <p class="cfgnote">Local to your view · not saved (reload reverts).
+      <em>Reset</em> restores the host's setup.</p>
+    <div class="cfgsec first">
+      <div class="cfgrow" id="cfgPenaltyRow" title="A driver without a time on a stage (retired or absent) is counted at the slowest finish (without its penalty) plus this many seconds, the game's own rule (shown in grey italic). Not used for a rally weekend once a stage is over: its stages count as the game's classification counts them.">
+        <label for="cfgPenalty">DNF penalty (s)</label>
+        <input type="number" id="cfgPenalty" min="0" max="3600" step="30" /></div>
+      <div class="cfgrow" title="After a driver's first non-finished stage, keep later stage times visible but classify the driver DNF with no general-classification total.">
+        <label for="cfgDnfNoRejoin">DNF – No Rejoin</label>
+        <input type="checkbox" id="cfgDnfNoRejoin" /></div>
+      <div class="cfgrow" title="Span of the progression bar. Fixed on: the bar always spans this range, leader pinned on the right. Fixed off: the bar auto-fits the field (leader to last car), this value capping how wide it can stretch. Either way, cars further back than the range are hidden.">
+        <label for="cfgWin">Progression window km</label>
+        <span class="cfgpair"><input type="number" id="cfgWin" min="0.1" max="50" step="0.1" />
+          <label class="cfgfix" title="Freeze the bar at the full range instead of auto-fitting the field."><input type="checkbox" id="cfgWinFix" />fixed</label></span></div>
+      <div class="cfgrow" title="On: keep the usual stage columns while a stage is running and reveal only confirmed finish times. Off: show the live sector board, sorted by the latest split.">
+        <label for="cfgHideSplits">Hide split times</label>
+        <input type="checkbox" id="cfgHideSplits" /></div>
+      <div class="cfgrow" title="Remove driver nationality flags from your view.">
+        <label for="cfgNat">Hide nationalities</label>
+        <input type="checkbox" id="cfgNat" /></div>
+    </div>
+    <div class="cfgsec">
+      <h3>Stages</h3>
+      <div class="cfgstages" id="cfgStages"></div>
+      <div class="cfgactions">
+        <button type="button" id="cfgGroupToggle">Select all</button>
+    </div>
+    </div>
+    <button id="cfgreset" disabled>Reset to host config</button>
+    <div class="cfgsec" id="obssec">
+      <h3>Stream overlay (OBS)</h3>
+      <p class="cfgnote">Copy a widget's URL and paste it in an OBS <em>Browser</em> source.
+        It shows the host's setup, not the settings above. A new link from the host
+        means a new URL.</p>
+      <div class="cfgrow" title="Background opacity of the widget: 0 is fully transparent.">
+        <label for="obsBg">Background opacity %</label>
+        <input type="number" id="obsBg" min="0" max="100" step="5" value="80" /></div>
+      <div class="cfgactions">
+        <button type="button" id="obsCopyClassification">Copy classification URL</button>
+        <button type="button" id="obsCopyProgress">Copy progress URL</button>
+      </div>
+      <input type="text" id="obsUrl" class="cfgurl" readonly hidden aria-label="Overlay URL" />
+    </div>
+  </div>
+  <main class="page-content" id="pageContent">
+  <header><!--IF icon-->
+    <img id="logo" alt="" width="22" height="22"><!--END icon-->
+    <h1>{{name}}</h1>
+    <span class="meta" id="connectionstatus"><span id="dot" class="dot"></span><span id="state">connecting…</span></span>
+    <span class="meta" id="thresh"></span><!--IF headerLink-->
+    <a class="ghlink" href="{{repository}}"
+       target="_blank" rel="noopener"
+       title="{{headerLink.tooltip}}">
+      {{headerLink.icon}}
+      <span class="lbl">{{headerLink.text}}</span>
+    </a><!--END headerLink-->
+    <div class="pageinfo" id="pageinfo" style="display:none">
+      <div class="pagetitle" id="pagetitle"></div>
+      <div class="pagedesc" id="pagedesc"></div>
+      <div class="pageevents" id="pageevents"></div>
+    </div>
+  </header>
+  <div class="stagebar" id="stagebar" style="display:none">
+    <span class="phasebadge" id="phasebadge"></span>
+    <span class="curstage" id="curstage"></span>
+    <span class="meta" id="stagemeta"></span>
+  </div>
+  <div class="nextstage" id="nextstage" style="display:none"></div>
+  <div class="progwrap" id="progwrap" style="display:none">
+    <div class="progtrack" id="progtrack">
+      <div class="progline"></div>
+      <span class="proglo">−2 km</span>
+    </div>
+    <span class="progkm"><span id="progkm"></span><small>leader</small></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <div class="boardbar">
+      <div class="viewtools">
+        <div class="viewtabs" role="tablist" aria-label="Results view">
+          <button type="button" class="viewtab active" id="tabStages" role="tab" aria-selected="true">Stages</button>
+          <button type="button" class="viewtab" id="tabSectors" role="tab" aria-selected="false">Sectors</button>
+          <button type="button" class="viewtab" id="tabStandings" role="tab" aria-selected="false">Standings</button>
+        </div>
+        <div class="groupfilter" id="groupFilter" style="display:none">
+          <label for="groupSelect">Rally</label><select id="groupSelect"></select>
+        </div>
+        <div class="groupfilter" id="sectorFilter" style="display:none">
+          <label for="sectorSelect">Stage</label><select id="sectorSelect"></select>
+        </div>
+      </div>
+      <div class="exporttools">
+        <button type="button" class="exportbtn" id="copyTable" title="Copy table as text" aria-label="Copy table as text">&#128203;</button>
+        <button type="button" class="exportbtn csv" id="exportCsv" title="Export table as CSV for Excel" aria-label="Export table as CSV for Excel">CSV</button>
+        <button type="button" class="exportbtn" id="exportPng" title="Export table as PNG" aria-label="Export table as PNG">&#128247;</button>
+      </div>
+    </div>
+    <div class="table-hscroll" id="tableHScroll" hidden aria-label="Scroll table horizontally"><div class="table-hscroll-inner" id="tableHScrollInner"></div></div>
+    <div class="table-scroll">
+      <div class="empty-state" id="empty">Waiting for data…</div>
+      <table id="tbl" style="display:none">
+        <thead><tr id="head"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </div>
+  </main>
+  <footer>Updates automatically ·
+    <span class="gold">gold</span>/<span class="silver">silver</span>/<span class="bronze">bronze</span> = top 3 ·
+    small line = gap to fastest<!--IF footerLink--> ·
+    <a href="{{repository}}" target="_blank" rel="noopener">{{footerLink.text}}</a><!--END footerLink--><span id="ver"></span></footer>
+
+<!-- Latest /state payload. The server bakes the current state in here when serving
+     the page, and the page re-mirrors every later update, so BOTH "Save page as"
+     modes capture it: "HTML only" keeps the served (load-time) state, "Complete"
+     keeps the live serialized DOM (save-time state). Reopened offline (file://, no
+     server), the page renders from this and the viewer settings stay fully
+     functional — they recompute client-side. type=application/json: never runs. -->
+<script type="application/json" id="statecache"></script>
+
+<script>
+// header logo = the favicon artwork, reused so the data URI lives in the file once
+/*IF icon*/document.getElementById("logo").src = document.querySelector('link[rel="icon"]').href;/*END icon*/
+
+// overlay mode: ?view=classification / ?view=progress strips the page down to one widget
+// on a transparent canvas (streaming overlay windows load these).
+const VIEW = new URLSearchParams(location.search).get("view");
+if (location.protocol === "file:") document.body.classList.add("saved-page");
+if (VIEW === "classification" || VIEW === "progress") {
+  document.body.classList.add("overlay", "view-" + VIEW);
+  // per-overlay background opacity: ?bg=<0..100> from the host (may be re-set live
+  // via document.documentElement.style setProperty('--ov-alpha', …) from the IHM).
+  const bg = new URLSearchParams(location.search).get("bg");
+  if (bg !== null && bg !== "") {
+    const a = Math.max(0, Math.min(100, parseFloat(bg)));
+    if (!isNaN(a)) document.documentElement.style.setProperty("--ov-alpha", a / 100);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// fill an element with text where URLs become clickable anchors. Accepts an
+// explicit scheme (http/https), a "www." prefix, or a bare domain (example.com,
+// discord.gg/…) — the last two get an https:// href. Builds DOM nodes (no
+// innerHTML) so surrounding text is never interpreted as markup.
+function setLinkified(el, text) {
+  el.textContent = "";
+  // 1) http(s)://…   2) www.…   3) bare domain: label(.label)+/optional-path,
+  //    TLD ≥2 letters. Case-insensitive.
+  const re = /(https?:\/\/[^\s]+|www\.[^\s]+|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[^\s]*)?)/gi;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+    let url = m[0], trail = "";
+    // don't swallow trailing punctuation that's clearly sentence-level, not URL
+    const cut = url.match(/[.,;:!?)\]]+$/);
+    if (cut) { trail = cut[0]; url = url.slice(0, -trail.length); }
+    const a = document.createElement("a");
+    a.href = /^https?:\/\//i.test(url) ? url : "https://" + url;
+    a.textContent = url;
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    el.appendChild(a);
+    if (trail) el.appendChild(document.createTextNode(trail));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+}
+
+// Whole milliseconds of a time: the single place seconds become displayed digits.
+// A time the game holds as 152.672 travels as the float32 152.6719970703125;
+// rounding gives back the 152672 ms the game itself holds.
+function timeMs(sec) {
+  return Math.round(sec * 1000);
+}
+
+// ms -> "02:32.672". Built from whole milliseconds, so the seconds remainder can
+// never round 59.9996 up to "60.000" without carrying into the minutes.
+function fmtMs(ms) {
+  const m = Math.floor(ms / 60000);
+  const s = (ms - m * 60000) / 1000;
+  return String(m).padStart(2, "0") + ":" + s.toFixed(3).padStart(6, "0");
+}
+
+function fmt(sec) {
+  if (sec == null) return "—";
+  return fmtMs(timeMs(sec));
+}
+
+// gap to the column leader; blank when this cell IS the leader (or no value).
+// Taken between the two displayed times, so the gap always equals the subtraction
+// the reader can do on screen — rounding the raw difference can land one
+// millisecond off it.
+function fmtGap(sec, reference) {
+  if (sec == null || reference == null) return "";
+  const ms = timeMs(sec) - timeMs(reference);
+  return ms > 0 ? "+" + fmtMs(ms) : "";
+}
+
+// a time cell: main time on line 1, small gap-to-leader on line 2
+function setCell(td, mainText, diffText) {
+  td.appendChild(document.createTextNode(mainText));
+  const d = document.createElement("span");
+  d.className = "t-diff";
+  d.textContent = diffText || "";
+  td.appendChild(d);
+}
+
+function medalClass(n) {
+  return n === 1 ? "gold" : n === 2 ? "silver" : n === 3 ? "bronze" : "";
+}
+
+// Top 3 of a time column: index -> medal rank, null values left out. Ties are
+// common at the millisecond, so a medal goes by the displayed time: equal times
+// share it (1, 1, 3).
+function podiumRanks(values) {
+  const shown = values.filter(value => value != null).map(timeMs);
+  const ranks = new Map();
+  values.forEach((value, index) => {
+    if (value == null) return;
+    const rank = 1 + shown.filter(ms => ms < timeMs(value)).length;
+    if (rank <= 3) ranks.set(index, rank);
+  });
+  return ranks;
+}
+
+// Driver cell shared by every board: flag, name and the car line below it.
+function driverCell(r, car, medal) {
+  const td = document.createElement("td");
+  td.className = "name" + (medal ? " " + medal : "");
+  const fc = hideNatOn() ? null : flagCode(r);
+  if (fc) {
+    const img = document.createElement("img");
+    img.className = "flag";
+    img.src = "https://flagcdn.com/20x15/" + fc + ".png";
+    img.srcset = "https://flagcdn.com/40x30/" + fc + ".png 2x";
+    img.width = 20; img.height = 15; img.alt = r.nationName || r.nation; img.title = r.nationName || r.nation;
+    img.onerror = () => { const ph = document.createElement("span");
+                          ph.className = "flag-ph"; img.replaceWith(ph); };
+    td.appendChild(img);
+  } else {
+    // no known flag: reserve the same space so pseudos stay aligned
+    const ph = document.createElement("span");
+    ph.className = "flag-ph";
+    td.appendChild(ph);
+  }
+  td.appendChild(document.createTextNode(r.driver));
+  if (car) {
+    const c = document.createElement("span");
+    c.className = "car"; c.textContent = car; td.appendChild(c);
+  }
+  td.title = r.driver + (car ? " — " + car : "");
+  return td;
+}
+
+// The flag code (ISO 3166-1 alpha-2, or a gb-* subdivision) comes with the state:
+// the backend resolves the replicated nationality token through the content catalog.
+function flagCode(r) {
+  return r.nationFlag || null;
+}
+
+// raw CarId straight from the wire (e.g. "SkodaFabiaRSRally2") — no brand list, no
+// space-insertion. The backend already sends the exact token; show it verbatim.
+function carLabel(car) {
+  return car || "";
+}
+function carLabels(cars) {
+  return [...new Set((cars || []).map(carLabel).filter(Boolean))].join(" · ");
+}
+
+// "SS1 AlsaceS4Saverne" -> "SS1" over "AlsaceS4Saverne" (two lines)
+// Puts the sort cue right after the header's first line ("SS1", "Total"…), before a
+// stage name that wraps under it.
+function addSortArrow(button) {
+  const arrow = document.createElement("span");
+  arrow.className = "sortarrow";
+  arrow.setAttribute("aria-hidden", "true");
+  button.insertBefore(arrow, button.querySelector(".stagename"));
+}
+
+function stageHeaderHtml(label) {
+  const m = /^(SS\d+)\s+(.+)$/.exec(label);
+  if (m) return esc(m[1]) + '<span class="stagename">' + esc(m[2]) + "</span>";
+  return esc(label);
+}
+
+// distinct marker colors; a driver keeps their color (stable name hash)
+const CAR_COLORS = ["#e6194b","#3cb44b","#ffe119","#4363d8","#f58231","#911eb4",
+                    "#42d4f4","#f032e6","#bfef45","#fabed4","#469990","#dcbeff",
+                    "#9a6324","#fffac8","#800000","#aaffc3"];
+function carColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return CAR_COLORS[h % CAR_COLORS.length];
+}
+
+// live progression track: keyed DOM elements so the markers slide (CSS transition)
+const progEls = new Map();   // name -> { dot, lbl }
+function renderProgress(list, windowKm, fixed) {
+  const wrap = document.getElementById("progwrap");
+  const track = document.getElementById("progtrack");
+  list = list || [];
+  // the bar is ALWAYS shown now (even with no data): an empty track with its axis
+  // labels, so the overlay/page keeps a stable footprint before anyone is driving.
+  wrap.style.display = "";
+  // fixed (default): the window always spans windowKm, right edge on the leader —
+  // a stable scale. auto-fit: the range STRETCHES in real time between the leader
+  // (right edge) and the last car (left edge), windowKm being the MAX span (a
+  // cap). In both modes cars further back than the window are hidden. Finished
+  // cars DO define the edges — once the fastest crosses the line the right edge
+  // pins to the stage end and stops moving.
+  // Excluded from the edges: DNF/retired cars (frozen mid-track) and cars still on
+  // the start line (dist ~0 — a mid-stage joiner / not-yet-launched car that would
+  // otherwise peg the tail at 0 and the span at the cap for the whole stage).
+  const CAP = Math.max(100, (windowKm || 2) * 1000);
+  const setLo = s => document.querySelector(".proglo").textContent =
+    "−" + (s >= 1000 ? (s / 1000).toFixed(s % 1000 ? 1 : 0) + " km" : Math.round(s) + " m");
+  if (list.length === 0) {
+    for (const e of progEls.values()) { e.dot.remove(); e.lbl.remove(); }
+    progEls.clear();
+    setLo(CAP);
+    document.getElementById("progkm").textContent = "0.00 km";
+    return;
+  }
+  // edges over cars that have actually STARTED and are not DNF. A car still on the
+  // start line (dist ~0: a mid-stage joiner, a spectator, someone not yet launched)
+  // would otherwise pin the tail to 0 and peg the span at the cap for the whole
+  // stage; a DNF is frozen mid-track. Neither may define the leader/tail.
+  const edge = list.filter(p => !p.out && p.dist > 1);
+  const fit = edge.length ? edge : list;        // pre-start (all at the line) fallback
+  const maxd = Math.max(...fit.map(p => p.dist));
+  const mind = Math.min(...fit.map(p => p.dist));
+  // fixed (default): the span IS the configured range, leader right-pinned — the
+  // scale never moves. Auto-fit: the span fits the field [tail, leader] but never
+  // exceeds the configured cap, with a 100 m floor so a bunched grid (everyone
+  // near 0) doesn't collapse to /0.
+  const span = fixed ? CAP : Math.min(Math.max(maxd - mind, 100), CAP);
+  const left = maxd - span;
+  setLo(span);
+  document.getElementById("progkm").textContent = (maxd / 1000).toFixed(2) + " km";
+  const W = track.clientWidth;
+  const seen = new Set();
+  const rows = { t1: [], b1: [], t2: [], b2: [] };   // label rows, for de-overlap
+  const ROW = ["t1", "b1", "t2", "b2"];
+  // the span caption ("−2 km") owns the bottom-left corner and shares its band with
+  // the b1 row only. A label that would land on it is moved UP to b2 rather than
+  // pushed right: the name stays centred on its marker, which is what identifies it.
+  const lo = document.querySelector(".proglo");
+  const loFloor = lo.offsetLeft + lo.offsetWidth + 6;
+  list.forEach((p, i) => {
+    seen.add(p.name);
+    let e = progEls.get(p.name);
+    if (!e) {
+      e = { dot: document.createElement("span"), lbl: document.createElement("span") };
+      track.appendChild(e.dot); track.appendChild(e.lbl);
+      progEls.set(p.name, e);
+    }
+    const rel = (p.dist - left) / span;              // 1 = leader edge, 0 = tail edge
+    // cars further back than the window are hidden entirely (not clamped left)
+    if (rel < 0) { e.dot.style.display = "none"; e.lbl.style.display = "none"; e.lbl.textContent = ""; return; }
+    e.dot.style.display = "";
+    const x = W * (0.03 + 0.94 * Math.min(1, rel));
+    e.dot.className = "progcar" + (p.finished ? " fin" : "") + (p.out ? " out" : "")
+                    + (p.named ? "" : " anon");
+    // named cars keep a stable per-driver colour; an unnamed car is a neutral dot
+    e.dot.style.background = p.named ? carColor(p.name) : "var(--dim)";
+    e.dot.style.left = x.toFixed(1) + "px";
+    const gap = Math.round(maxd - p.dist);
+    const t = (p.named ? p.name : "Unknown car") + " — " + (p.dist / 1000).toFixed(2) + " km" +
+              (gap > 0 ? " (−" + gap + " m)" : "") +
+              (p.out ? " (out)" : p.finished ? " (finished)" : "");
+    e.dot.title = t;
+    // only IDENTIFIED cars get a text label (no "Car N" placeholders); the dot
+    // alone conveys an unknown car's position. Labels rotate over 4 rows (the list
+    // is distance-sorted, so neighbours land on different rows) then de-overlap.
+    if (p.named) {
+      let row = ROW[i % 4];
+      e.lbl.className = "proglbl " + row;
+      const short = p.name.length > 14 ? p.name.slice(0, 13) + "…" : p.name;
+      e.lbl.textContent = short + (p.out ? " ✕" : p.finished ? " ✓" : "");
+      // measured with the text in place: a bottom-row label that would sit over the
+      // span caption goes up one row instead of being nudged off its marker
+      if (row === "b1" && x - e.lbl.offsetWidth / 2 < loFloor) {
+        row = "b2";
+        e.lbl.className = "proglbl " + row;
+      }
+      e.lbl.title = t;
+      e.lbl.style.display = "";
+      rows[row].push({ lbl: e.lbl, x });
+    } else {
+      e.lbl.style.display = "none";
+      e.lbl.textContent = "";
+    }
+  });
+  for (const [name, e] of progEls)
+    if (!seen.has(name)) { e.dot.remove(); e.lbl.remove(); progEls.delete(name); }
+  // per row: keep labels centred on their marker but push colliding ones apart
+  // (finish pile-ups put several markers on the same pixel)
+  for (const row of ROW) {
+    const items = rows[row].sort((a, b) => a.x - b.x);
+    for (let i = 0; i < items.length; i++) {
+      const half = items[i].lbl.offsetWidth / 2 || 30;
+      items[i].min = items[i].x - half;       // left edge if centred on the marker
+      items[i].w = half * 2;
+    }
+    for (let i = 1; i < items.length; i++)   // forward: no overlap with the left
+      items[i].min = Math.max(items[i].min, items[i - 1].min + items[i - 1].w + 6);
+    if (items.length) {                       // backward: keep inside the track
+      const last = items.length - 1;
+      items[last].min = Math.min(items[last].min, W - items[last].w - 4);
+      for (let i = last - 1; i >= 0; i--)
+        items[i].min = Math.min(items[i].min, items[i + 1].min - items[i].w - 6);
+    }
+    for (const it of items)
+      it.lbl.style.left = (Math.max(2, it.min) + it.w / 2).toFixed(1) + "px";
+  }
+}
+
+// ---- viewer overrides (session memory; null on a field = follow the host) --------
+// The host publishes its config in /state; a viewer may locally diverge on any of
+// these. Only stage-exclusion / DNF penalty / hide-splits change the standings and
+// trigger a client-side recompute from the ungated `rawCells`; hide-nations and the
+// progression window are purely presentational. Nothing is persisted — a reload
+// (or Reset) drops back to the host's published config.
+const ov = { discarded: null, penalty: null, dnfNoRejoin: null, hideSplits: null, hideNations: null, theme: null, progKm: null,
+             progFixed: null, groupFilter: null };
+let lastServer = null;
+let lastRendered = null;
+let lastHostHideSplits = null;
+let lastHostDnfNoRejoin = null;
+let sortKey = "total";  // total by default; stage keys are stable stage ids
+let standingsSortKey = "total"; // points are naturally sorted from highest to lowest
+let activeTab = "stages";
+let sectorStageId = null;       // stage shown in the Sectors tab (null: the latest one over)
+let sectorSortKey = "stage";    // "stage" (stage classification) or a sector index
+let groupSelection = new Set();
+const seenStageIds = new Set();
+// Until the viewer picks a rally or stages, the board follows the rally being run.
+let groupAuto = true;
+let autoGroupKey = "";
+
+const hasOverride = () =>
+  (ov.discarded !== null && !groupAuto) || ov.penalty !== null || ov.dnfNoRejoin !== null || ov.hideSplits !== null ||
+  ov.hideNations !== null || ov.theme !== null || ov.progKm !== null ||
+  ov.progFixed !== null || (ov.groupFilter !== null && !groupAuto);
+
+const hostDiscarded = v => new Set((v.allStages || []).filter(s => s.discarded).map(s => s.id));
+const effDiscarded  = v => ov.discarded !== null ? ov.discarded : hostDiscarded(v);
+const hostGroups = v => new Map((v.allStages || []).filter(s => s.group > 0).map(s => [s.id, s.group]));
+const effGroups = hostGroups;  // rally definitions always come from the host
+// The Stages board shows one rally run in a game rally weekend: its totals follow
+// the game's classification; the DNF penalty only counts what it has not classified.
+const weekendShown = v => activeTab === "stages" && ov.groupFilter != null
+  && ((lastServer || v).calendars || []).some(c => c.group === ov.groupFilter);
+const penaltyOf     = v => ov.penalty !== null ? ov.penalty : v.penaltySeconds;
+const progKmOf      = v => ov.progKm !== null ? ov.progKm : v.progressWindowKm;
+// `!== false` so a cached payload from a host without the field defaults to fixed
+const progFixedOf   = v => ov.progFixed !== null ? ov.progFixed : v.progressFixed !== false;
+const hideSplitsOn  = v => ov.hideSplits !== null ? ov.hideSplits : !!v.hideSplits;
+const dnfNoRejoinOn = v => ov.dnfNoRejoin !== null ? ov.dnfNoRejoin : !!v.dnfNoRejoin;
+const hideNatOn     = () => ov.hideNations === true;
+function applyTheme(theme) {
+  // Remove the attribute entirely for "system": an EMPTY data-theme still counts
+  // as present for [data-theme] selectors, which would defeat the
+  // `body:not([data-theme])` prefers-color-scheme rules.
+  if (theme === "light" || theme === "dark") document.body.dataset.theme = theme;
+  else delete document.body.dataset.theme;
+}
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+const themeButton = document.getElementById("themebtn");
+function resolvedTheme() {
+  return ov.theme || (systemTheme.matches ? "dark" : "light");
+}
+function syncThemeButton() {
+  const current = resolvedTheme();
+  const next = current === "dark" ? "light" : "dark";
+  themeButton.textContent = current === "dark" ? "☾" : "☀";
+  themeButton.title = `Switch to ${next} theme`;
+  themeButton.setAttribute("aria-label", `Switch to ${next} theme`);
+  themeButton.classList.toggle("on", ov.theme !== null);
+}
+themeButton.addEventListener("click", () => {
+  ov.theme = resolvedTheme() === "dark" ? "light" : "dark";
+  applyTheme(ov.theme);
+  syncThemeButton();
+  if (lastServer) syncPanel(lastServer);
+});
+systemTheme.addEventListener("change", () => { if (ov.theme === null) syncThemeButton(); });
+
+// THE board computation — the single implementation. The host ships data, never a
+// rendered classification: reveal gating, penalty substitution, totals, ranking and
+// sort all happen here, from the ungated per-column `rawCells` (t=time, f=matched a
+// real finish peak, s=sectors), parameterised by cfg (excluded stage ids, penalty
+// fraction, hide-splits policy). A viewer override is just a different cfg.
+function computeView(v, cfg, withPositionChange = true) {
+  const all = v.allStages || [];
+  const N = all.length;
+  const currentCol = N > 0 ? all[N - 1].id : null;
+  const src = v.rows || [];
+
+  const incl = [];
+  for (let c = 0; c < N; c++) if (!cfg.discarded.has(all[c].id)) incl.push(c);
+
+  const maxSec = {}, confirmed = {}, slowest = {};
+  for (const c of incl) {
+    let ms = 0, conf = false;
+    for (const r of src) {
+      const rc = r.rawCells && r.rawCells[c];
+      if (!rc) continue;
+      if (rc.s > ms) ms = rc.s;
+      if (v.hasRaceState && rc.f) conf = true;
+    }
+    maxSec[c] = ms; confirmed[c] = conf;
+  }
+  // Completion is independent from display mode: a split must NEVER enter the
+  // aggregate total. With RaceState, the per-car finish event is the primary proof
+  // of a line crossing. Fallback for a LOST finish peak (passive sniffer — drops
+  // happen): sector count at the field max, a peer's confirmed finish, AND the host
+  // not having flagged the car as a non-finisher (rc.r covers retire/disqualify and
+  // vanished actors — exactly the cars whose last split would otherwise read as a
+  // final). Without RaceState, a complete sector chain is the only proxy.
+  const completed = (rc, c) => rc != null && rc.t != null && (v.hasRaceState
+    ? (rc.f || (confirmed[c] && rc.s === maxSec[c] && rc.s > 0 && !rc.r))
+    : rc.s === maxSec[c]);
+  // With gating off, show one comparable split level at a time: the furthest sector
+  // the field has reached. As soon as S2/S3/finish appears, older levels disappear.
+  const revealed = (rc, c) => rc != null &&
+    (cfg.hideSplits ? completed(rc, c) : rc.s === maxSec[c]);
+  for (const c of incl) {
+    let worst = -Infinity;
+    for (const r of src) {
+      const rc = r.rawCells && r.rawCells[c];
+      // penalty-free, as the game does: its stage penalty is the slowest driver's own
+      if (completed(rc, c) && rc.t - (rc.q || 0) > worst) worst = rc.t - (rc.q || 0);
+    }
+    if (worst > -Infinity) slowest[c] = worst;
+  }
+
+  const rows = src.map(r => {
+    const cells = [];
+    let total = 0, totalSubstituted = false;
+    let firstDnf = -1, completedBeforeDnf = 0, timeBeforeDnf = 0;
+    const participated = incl.some(c => r.rawCells && r.rawCells[c] != null);
+    for (const c of incl) {
+      const rc = r.rawCells ? r.rawCells[c] : null;
+      const has = rc != null;
+      const final = has && completed(rc, c);
+      const real = (has && revealed(rc, c)) ? rc.t : null;
+      const finalTime = final ? rc.t : null;
+      // In a rally weekend the game's own classification says what the stage
+      // counts (rc.c: a DNF or a missed stage gets the slowest finish plus its
+      // penalties) and replaces the board's rule, the DNF penalty included; rc.p is
+      // the part it adds to a finish (a late service park, say).
+      const gameTime = has && rc.c != null ? rc.c : null;
+      const rallyPen = final && rc.p ? rc.p : 0;
+      // A driver abandoned a stage they posted splits on: the host's direct per-cell
+      // flag (rc.r — retire/disqualify or vanished actor, live or snapshot at column
+      // close) is authoritative; the peer-finished inference remains as fallback for
+      // closed columns where no car-state signal was captured at all.
+      const settled = all[c].id !== currentCol || v.phase === "Results";
+      const dnf = !final && (
+        (has && (!!rc.r || (v.hasRaceState &&
+          (all[c].id !== currentCol ? confirmed[c] : !!r.retired)))) ||
+        // Under No Rejoin, missing a settled stage is also the first failure to
+        // finish. `participated` prevents drivers with no start in this rally from
+        // being promoted from DNS to DNF merely because other drivers finished.
+        (cfg.dnfNoRejoin && participated && settled));
+      if (cfg.dnfNoRejoin && firstDnf < 0 && dnf) firstDnf = cells.length;
+      const counted = !cfg.dnfNoRejoin || firstDnf < 0;
+      if (!(c in slowest)) {
+        const counts = gameTime != null && !cfg.dnfNoRejoin ? gameTime
+          : finalTime != null ? finalTime + rallyPen : 0;
+        cells.push({ real, effective: finalTime == null ? 0 : finalTime,
+                     substituted: false, empty: true, dnf, final, counted, rallyPen, counts });
+        if (counted) total += counts;
+        if (firstDnf < 0 && finalTime != null) {
+          completedBeforeDnf++; timeBeforeDnf += finalTime + rallyPen;
+        }
+        continue;
+      }
+      // the game's rule in a rally weekend: a stage without a time counts the
+      // slowest finish plus a fixed penalty; a finish always counts its own time,
+      // its penalties included, however slow
+      const threshold = slowest[c] + cfg.penalty;
+      let effective, substituted;
+      // No Rejoin is a complete alternative to penalty scoring: completed stages
+      // keep their real time, an unsettled absence adds nothing, and once settled
+      // that absence makes the driver DNF with no general total.
+      if (cfg.dnfNoRejoin) { effective = finalTime == null ? 0 : finalTime; substituted = false; }
+      else if (finalTime == null) { effective = threshold; substituted = true; }
+      else { effective = finalTime; substituted = false; }
+      const counts = gameTime != null && !cfg.dnfNoRejoin ? gameTime
+        : effective + (substituted ? 0 : rallyPen);
+      if (counted) {
+        total += counts;
+        if (substituted) totalSubstituted = true;
+      }
+      if (firstDnf < 0 && finalTime != null) {
+        completedBeforeDnf++; timeBeforeDnf += finalTime + rallyPen;
+      }
+      cells.push({ real, effective, substituted, empty: false, dnf, final, counted, rallyPen, counts });
+    }
+    // `timed` = has at least one completed stage time, so it is classified. Computed
+    // once here: the sort comparator would otherwise rescan every cell per comparison.
+    // Keep only cars from stages where this driver posted a split/result, then
+    // de-duplicate the selected stages' list. A viewer changing their stage
+    // selection therefore sees exactly the cars used in that selection.
+    const cars = [...new Set(incl.map(c => r.rawCells && r.rawCells[c] &&
+      ((r.carNames && r.carNames[c]) || (r.cars && r.cars[c]))).filter(Boolean))];
+    const timed = cells.some(c => c.final);
+    const status = cfg.dnfNoRejoin
+      ? (firstDnf >= 0 ? "dnf" : incl.length === 0 ? "pending"
+        : timed ? "finisher" : "pending")
+      : (timed ? "classified" : "unclassified");
+    return { driver: r.driver, participated, cells, total, totalSubstituted, timed,
+             classified: cfg.dnfNoRejoin ? status === "finisher" || status === "dnf" : timed,
+             pointEligible: cfg.dnfNoRejoin ? status === "finisher" || status === "dnf" : timed,
+             status, completedBeforeDnf, timeBeforeDnf,
+             nation: r.nation, nationFlag: r.nationFlag, nationName: r.nationName, cars };
+  }).filter(r => r.participated);   // a driver who started none of the stages is not listed
+
+  // Legacy mode keeps the capped-total order. No Rejoin puts every finisher before
+  // DNF, then orders DNF by stages completed before the first abandon and by the
+  // real cumulative time on those stages. The name only stabilises display order;
+  // it is deliberately excluded from the DNF rank-equivalence rule below.
+  rows.sort((a, b) => {
+    if (cfg.dnfNoRejoin) {
+      const category = row => row.status === "finisher" ? 0 : row.status === "dnf" ? 1
+        : row.status === "pending" ? 2 : 3;
+      const categoryDiff = category(a) - category(b);
+      if (categoryDiff) return categoryDiff;
+      if (a.status === "dnf") {
+        const dnfDiff = (b.completedBeforeDnf - a.completedBeforeDnf) ||
+          (a.timeBeforeDnf - b.timeBeforeDnf);
+        if (dnfDiff) return dnfDiff;
+      } else if (a.status === "finisher") {
+        const finishedDiff = b.cells.filter(c => c.final).length - a.cells.filter(c => c.final).length;
+        const finisherDiff = (a.total - b.total) || finishedDiff;
+        if (finisherDiff) return finisherDiff;
+      }
+      return a.driver < b.driver ? -1 : a.driver > b.driver ? 1 : 0;
+    }
+    if (a.timed !== b.timed) return a.timed ? -1 : 1;
+    const finishedDiff = b.cells.filter(c => c.final).length - a.cells.filter(c => c.final).length;
+    return (a.total - b.total) || finishedDiff ||
+      (a.driver < b.driver ? -1 : a.driver > b.driver ? 1 : 0);
+  });
+  rows.forEach((r, i) => {
+    const previous = i > 0 ? rows[i - 1] : null;
+    const tiedDnf = cfg.dnfNoRejoin && previous && r.status === "dnf" && previous.status === "dnf" &&
+      r.completedBeforeDnf === previous.completedBeforeDnf && r.timeBeforeDnf === previous.timeBeforeDnf;
+    r.rank = tiedDnf ? previous.rank : i + 1;
+  });
+
+  // General-classification movement since the previous selected stage. Re-run the
+  // exact same scoring rules without the newest selected column, so caps, DNF and
+  // viewer overrides remain consistent with the displayed ranking. A driver who was
+  // not classified yet has no prior rank and therefore no misleading arrow.
+  if (withPositionChange && incl.length > 1) {
+    const priorDiscarded = new Set(cfg.discarded);
+    priorDiscarded.add(all[incl[incl.length - 1]].id);
+    const priorRows = computeView(v, Object.assign({}, cfg, { discarded: priorDiscarded }), false).rows;
+    const priorRanks = new Map(priorRows.filter(r => r.classified).map(r => [r.driver, r.rank]));
+    rows.forEach(r => r.rankChange = r.classified && priorRanks.has(r.driver)
+      ? priorRanks.get(r.driver) - r.rank : null);
+  } else {
+    rows.forEach(r => r.rankChange = null);
+  }
+
+  return Object.assign({}, v, {
+    stages: incl.map(c => ({ id: all[c].id, name: all[c].name, group: cfg.groups.get(all[c].id) || 0 })),
+    rows, penaltySeconds: cfg.penalty, dnfNoRejoin: !!cfg.dnfNoRejoin
+  });
+}
+
+// the view actually rendered: always computed here, using the host's published
+// config unless the viewer has overridden a board-affecting field.
+function effectiveView(v) {
+  return computeView(v, {
+    discarded: effDiscarded(v),
+    groups: effGroups(v),
+    penalty: penaltyOf(v),
+    dnfNoRejoin: dnfNoRejoinOn(v),
+    hideSplits: hideSplitsOn(v)
+  });
+}
+
+// The standings board deliberately ignores the viewer's stage checkboxes: it always
+// ranks every configured rally from all of the stages assigned to that rally.
+function standingsView(v) {
+  const groups = effGroups(v);
+  const discarded = new Set((v.allStages || [])
+    .filter(s => !(groups.get(s.id) > 0)).map(s => s.id));
+  return computeView(v, {
+    discarded, groups,
+    penalty: penaltyOf(v),
+    dnfNoRejoin: dnfNoRejoinOn(v),
+    hideSplits: hideSplitsOn(v)
+  });
+}
+function displayedView(v) { return activeTab === "standings" ? standingsView(v) : effectiveView(v); }
+
+// Host-assigned group names travel with their stages.
+function rallyName(all, groups, group) {
+  const named = all.find(s => groups.get(s.id) === group && s.group === group && s.groupName);
+  return named ? named.groupName : "Rally " + group;
+}
+
+// ---- settings panel: build/sync from the latest host payload + current overrides --
+const cfgEls = {};
+let stageIdsKey = "";
+let scrollLayoutFrame = 0;
+function syncScrollLayout() {
+  scrollLayoutFrame = 0;
+  if (document.body.classList.contains("overlay")) return;
+  const page = document.getElementById("pageContent");
+  const board = document.querySelector(".boardbar");
+  const tableScroll = document.querySelector(".table-scroll");
+  const table = document.getElementById("tbl");
+  const hscroll = document.getElementById("tableHScroll");
+  const hscrollInner = document.getElementById("tableHScrollInner");
+  const wrap = document.getElementById("wrap");
+  const footer = document.querySelector("footer");
+  if (!page || !board || !tableScroll || !table || !hscroll || !hscrollInner || !wrap || !footer) return;
+  document.body.style.setProperty("--footer-height", footer.offsetHeight + "px");
+  // When the page chrome has scrolled away, the board bar and this viewport fill
+  // the page pane exactly. That leaves the footer outside the scrolling area.
+  const baseHeight = page.clientHeight - board.offsetHeight;
+  const overflows = table.style.display !== "none" && table.scrollWidth > tableScroll.clientWidth + 1;
+  hscroll.hidden = !overflows;
+  tableScroll.style.setProperty("--table-viewport-height", Math.max(120, baseHeight) + "px");
+  if (!overflows) { tableScroll.scrollLeft = 0; return; }
+  // Match the table's scroll range even when its vertical rail makes it a few
+  // pixels narrower than this separate horizontal rail.
+  hscrollInner.style.width = Math.max(hscroll.clientWidth,
+    table.scrollWidth + hscroll.clientWidth - tableScroll.clientWidth) + "px";
+  if (Math.abs(hscroll.scrollLeft - tableScroll.scrollLeft) > 1)
+    hscroll.scrollLeft = tableScroll.scrollLeft;
+}
+function scheduleScrollLayout() {
+  if (!scrollLayoutFrame) scrollLayoutFrame = requestAnimationFrame(syncScrollLayout);
+}
+function initScrollLayout() {
+  const page = document.getElementById("pageContent");
+  const tableScroll = document.querySelector(".table-scroll");
+  const hscroll = document.getElementById("tableHScroll");
+  if (!page || !tableScroll || !hscroll) return;
+  const scrollPageBeforeTable = deltaY => {
+    const pageMax = page.scrollHeight - page.clientHeight;
+    if (deltaY > 0 && page.scrollTop < pageMax - 1) {
+      page.scrollTop = Math.min(pageMax, page.scrollTop + deltaY);
+      return true;
+    }
+    if (deltaY < 0 && tableScroll.scrollTop <= 0 && page.scrollTop > 0) {
+      page.scrollTop = Math.max(0, page.scrollTop + deltaY);
+      return true;
+    }
+    return false;
+  };
+  // Wheel the page chrome out of view before moving table rows. Reversing at the
+  // first row brings the page chrome back, so the interaction is one continuous
+  // vertical journey even though the table owns its horizontal scrollbar.
+  tableScroll.addEventListener("wheel", event => {
+    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (scrollPageBeforeTable(event.deltaY)) event.preventDefault();
+  }, { passive: false });
+  // Touch input does not emit wheel events. Route vertical swipes in the table
+  // through the same hand-off, so a phone user can reveal the page chrome from
+  // any table row instead of having to start the gesture in the header.
+  let touch = null;
+  tableScroll.addEventListener("touchstart", event => {
+    const point = event.touches[0];
+    touch = point ? { x: point.clientX, y: point.clientY } : null;
+  }, { passive: true });
+  tableScroll.addEventListener("touchmove", event => {
+    const point = event.touches[0];
+    if (!point || !touch) return;
+    const deltaX = touch.x - point.clientX;
+    const deltaY = touch.y - point.clientY;
+    touch = { x: point.clientX, y: point.clientY };
+    if (Math.abs(deltaX) > Math.abs(deltaY)) return;
+    if (scrollPageBeforeTable(deltaY)) event.preventDefault();
+  }, { passive: false });
+  tableScroll.addEventListener("touchend", () => { touch = null; }, { passive: true });
+  tableScroll.addEventListener("touchcancel", () => { touch = null; }, { passive: true });
+  tableScroll.addEventListener("scroll", () => {
+    if (Math.abs(hscroll.scrollLeft - tableScroll.scrollLeft) > 1)
+      hscroll.scrollLeft = tableScroll.scrollLeft;
+  });
+  hscroll.addEventListener("scroll", () => {
+    if (Math.abs(tableScroll.scrollLeft - hscroll.scrollLeft) > 1)
+      tableScroll.scrollLeft = hscroll.scrollLeft;
+  });
+  window.addEventListener("resize", scheduleScrollLayout);
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(scheduleScrollLayout);
+    [page, document.querySelector("header"), document.getElementById("stagebar"),
+     document.getElementById("progwrap"), document.querySelector(".boardbar"), document.querySelector("footer")]
+      .filter(Boolean).forEach(element => observer.observe(element));
+  }
+  scheduleScrollLayout();
+}
+function initPanel() {
+  const $ = id => document.getElementById(id);
+  Object.assign(cfgEls, {
+    btn: $("cfgbtn"), panel: $("cfgpanel"), penalty: $("cfgPenalty"), dnfNoRejoin: $("cfgDnfNoRejoin"), win: $("cfgWin"),
+    winFix: $("cfgWinFix"),
+    hideSplits: $("cfgHideSplits"), nat: $("cfgNat"), stages: $("cfgStages"), reset: $("cfgreset"),
+    groupToggle: $("cfgGroupToggle"),
+    groupFilter: $("groupFilter"), groupSelect: $("groupSelect"),
+    tabStages: $("tabStages"), tabStandings: $("tabStandings"), tabSectors: $("tabSectors"),
+    sectorFilter: $("sectorFilter"), sectorSelect: $("sectorSelect"),
+    copyTable: $("copyTable"), exportCsv: $("exportCsv"), exportPng: $("exportPng")
+  });
+  cfgEls.btn.addEventListener("click", () => {
+    const open = cfgEls.panel.classList.toggle("open");
+    if (open && lastServer) syncPanel(lastServer);
+  });
+  // click anywhere outside the panel (and not on the gear) closes it. The gear's own
+  // handler runs first and is excluded here, so a gear click still just toggles.
+  document.addEventListener("click", e => {
+    if (!cfgEls.panel.classList.contains("open")) return;
+    if (cfgEls.panel.contains(e.target) || cfgEls.btn.contains(e.target)) return;
+    cfgEls.panel.classList.remove("open");
+  });
+  const reRender = () => { if (lastServer) { render(displayedView(lastServer)); syncPanel(lastServer); } };
+  const setTab = tab => {
+    activeTab = tab;
+    if (lastServer) { render(displayedView(lastServer)); syncPanel(lastServer); }
+  };
+  cfgEls.tabStages.addEventListener("click", () => setTab("stages"));
+  cfgEls.tabStandings.addEventListener("click", () => setTab("standings"));
+  cfgEls.tabSectors.addEventListener("click", () => setTab("sectors"));
+  cfgEls.sectorSelect.addEventListener("change", () => openSectors(cfgEls.sectorSelect.value));
+  cfgEls.copyTable.addEventListener("click", () => copyVisibleTable(cfgEls.copyTable));
+  cfgEls.exportCsv.addEventListener("click", () => exportVisibleTableCsv(cfgEls.exportCsv));
+  cfgEls.exportPng.addEventListener("click", () => exportVisibleTablePng(cfgEls.exportPng));
+  cfgEls.penalty.addEventListener("input", () => {
+    const n = parseFloat(cfgEls.penalty.value);
+    ov.penalty = isNaN(n) ? null : Math.min(3600, Math.max(0, n)); reRender();
+  });
+  cfgEls.dnfNoRejoin.addEventListener("change", () => {
+    ov.dnfNoRejoin = cfgEls.dnfNoRejoin.checked; reRender();
+  });
+  cfgEls.win.addEventListener("input", () => {
+    const n = parseFloat(cfgEls.win.value);
+    ov.progKm = isNaN(n) ? null : Math.max(0.1, n); reRender();
+  });
+  cfgEls.winFix.addEventListener("change", () => { ov.progFixed = cfgEls.winFix.checked; reRender(); });
+  cfgEls.hideSplits.addEventListener("change", () => { ov.hideSplits = cfgEls.hideSplits.checked; reRender(); });
+  cfgEls.nat.addEventListener("change", () => { ov.hideNations = cfgEls.nat.checked; reRender(); });
+  cfgEls.groupToggle.addEventListener("click", () => {
+    if (!lastServer) return;
+    const all = (lastServer.allStages || []).map(s => s.id);
+    groupSelection = all.some(id => !groupSelection.has(id)) ? new Set(all) : new Set();
+    groupAuto = false;
+    ov.groupFilter = null; applyStageSelection(lastServer);
+  });
+  cfgEls.groupSelect.addEventListener("change", () => {
+    groupAuto = false;
+    ov.groupFilter = cfgEls.groupSelect.value === "" ? null : Number(cfgEls.groupSelect.value);
+    sortKey = "total";
+    if (lastServer) {
+      const all = lastServer.allStages || [];
+      if (ov.groupFilter == null) {
+        // Back to "All stages" = back in sync with the HOST's published selection,
+        // not "every stage": re-seed the checkboxes from the host discards and
+        // drop the override entirely instead of pinning an all-visible set.
+        groupSelection = new Set(all.filter(s => !hostDiscarded(lastServer).has(s.id)).map(s => s.id));
+        seenStageIds.clear();
+        all.forEach(s => seenStageIds.add(s.id));
+        ov.discarded = null;
+        render(displayedView(lastServer)); syncPanel(lastServer);
+      } else {
+        groupSelection = new Set(all.filter(s => effGroups(lastServer).get(s.id) === ov.groupFilter).map(s => s.id));
+        applyStageSelection(lastServer);
+      }
+    }
+  });
+  cfgEls.reset.addEventListener("click", () => {
+    ov.discarded = ov.penalty = ov.dnfNoRejoin = ov.hideSplits = ov.hideNations = ov.theme = ov.progKm =
+      ov.progFixed = ov.groupFilter = null;
+    applyTheme("system");
+    syncThemeButton();
+    groupSelection.clear(); seenStageIds.clear(); sortKey = "total";
+    groupAuto = true; autoGroupKey = "";
+    if (lastServer) followCurrentGroup(lastServer);
+    reRender();
+  });
+  initObsLinks();
+}
+
+// Stream overlay URLs, built from the address this page was opened at: the public
+// link for a streamer who does not run the app, the LAN address on the network.
+// The URL stays shown and selected, to copy by hand where the clipboard is refused.
+function initObsLinks() {
+  const bg = document.getElementById("obsBg"), box = document.getElementById("obsUrl");
+  const flash = (button, text) => {
+    button.dataset.label ??= button.textContent;
+    button.textContent = text;
+    clearTimeout(button.flashTimer);
+    button.flashTimer = setTimeout(() => { button.textContent = button.dataset.label; }, 1400);
+  };
+  const copy = async (view, button) => {
+    const n = Math.round(parseFloat(bg.value));
+    const opacity = isNaN(n) ? 80 : Math.max(0, Math.min(100, n));
+    // the page's own address: it may be served under a folder (/{id}/), not only at /
+    const url = `${location.origin}${location.pathname}?view=${view}&bg=${opacity}`;
+    box.value = url; box.hidden = false;
+    try {
+      await copyText(url);
+      flash(button, "✓ Copied");
+    } catch {
+      box.focus(); box.select();
+      flash(button, "Press Ctrl+C");
+    }
+  };
+  document.getElementById("obsCopyClassification")
+    .addEventListener("click", e => copy("classification", e.currentTarget));
+  document.getElementById("obsCopyProgress")
+    .addEventListener("click", e => copy("progress", e.currentTarget));
+  box.addEventListener("focus", () => box.select());
+}
+const collapsedGroups = new Set();
+function buildStages(v) {
+  const all = v.allStages || [];
+  const discardedByHost = hostDiscarded(v);
+  for (const stage of all) {
+    if (seenStageIds.has(stage.id)) continue;
+    seenStageIds.add(stage.id);
+    if (!discardedByHost.has(stage.id)) groupSelection.add(stage.id);
+  }
+  const known = new Set(all.map(s => s.id));
+  groupSelection = new Set([...groupSelection].filter(id => known.has(id)));
+  const groups = effGroups(v);
+  const key = all.map(s => s.id + "=" + (groups.get(s.id) || 0) + "=" + (s.groupName || "")).join("|");
+  if (key !== stageIdsKey) {
+    stageIdsKey = key;
+    cfgEls.stages.innerHTML = "";
+    const addStage = (s, indent) => {
+      const lab = document.createElement("label");
+      lab.className = "cfgstage";
+      lab.style.marginLeft = indent + "px";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.dataset.id = s.id;
+      cb.addEventListener("change", () => {
+        if (cb.checked) groupSelection.add(s.id); else groupSelection.delete(s.id);
+        groupAuto = false;
+        ov.groupFilter = null; applyStageSelection(v);
+      });
+      const span = document.createElement("span");
+      span.textContent = s.name; span.title = s.name;
+      lab.append(cb, span); cfgEls.stages.appendChild(lab);
+    };
+    const grouped = new Map();
+    all.forEach(s => {
+      const group = groups.get(s.id) || 0;
+      if (group > 0) {
+        if (!grouped.has(group)) grouped.set(group, []);
+        grouped.get(group).push(s);
+      }
+    });
+    [...grouped.keys()].sort((a, b) => a - b).forEach(group => {
+      const collapsed = collapsedGroups.has(group);
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "cfggroup";
+      button.textContent = (collapsed ? "+ " : "- ") + rallyName(all, groups, group);
+      button.addEventListener("click", e => {
+        e.stopPropagation();
+        if (collapsedGroups.has(group)) collapsedGroups.delete(group); else collapsedGroups.add(group);
+        stageIdsKey = ""; buildStages(v);
+      });
+      cfgEls.stages.appendChild(button);
+      if (!collapsed) grouped.get(group).forEach(s => addStage(s, 14));
+    });
+    all.filter(s => !(groups.get(s.id) > 0)).forEach(s => addStage(s, 0));
+  }
+  cfgEls.stages.querySelectorAll("input").forEach(cb => { cb.checked = groupSelection.has(cb.dataset.id); });
+  updateGroupToggle(all);
+}
+function updateGroupToggle(all) {
+  cfgEls.groupToggle.textContent = all.some(s => !groupSelection.has(s.id)) ? "Select all" : "Unselect all";
+}
+// The rally being run, selected as if the viewer had picked it; back to the
+// host's selection when the latest stage belongs to no rally.
+function followCurrentGroup(v) {
+  if (!groupAuto) return;
+  const all = v.allStages || [];
+  const group = v.currentGroup || 0;
+  if (group > 0) {
+    const off = hostDiscarded(v);
+    const ids = all.filter(s => effGroups(v).get(s.id) === group && !off.has(s.id)).map(s => s.id);
+    const key = group + ":" + ids.join(",");
+    if (key === autoGroupKey) return;
+    autoGroupKey = key;
+    ov.groupFilter = group;
+    groupSelection = new Set(ids);
+    ov.discarded = new Set(all.filter(s => !groupSelection.has(s.id)).map(s => s.id));
+  } else if (autoGroupKey !== "") {
+    autoGroupKey = "";
+    ov.groupFilter = null;
+    ov.discarded = null;
+    groupSelection = new Set(all.filter(s => !hostDiscarded(v).has(s.id)).map(s => s.id));
+  }
+}
+// A rally run in a game's rally weekend: its stages still to come, as columns
+// numbered after the last stage of the session. Only the rally being run has
+// any: one left before its end keeps none.
+function upcomingStages(v, group) {
+  const cal = (v.calendars || []).find(c => c.group === group);
+  if (!cal) return [];
+  const run = cal.stages.filter(s => s.columnId).map(s => s.index);
+  if (!run.length) return [];   // the stages run could not be placed in the calendar
+  const after = Math.max(...run);
+  let n = Math.max(0, ...(v.allStages || []).map(s => {
+    const m = /^SS(\d+)\b/.exec(s.name);
+    return m ? Number(m[1]) : 0;
+  }));
+  return cal.stages.filter(s => !s.columnId && s.index > after).map(s => ({
+    upcoming: true, id: "upcoming-" + s.index, name: "SS" + (++n) + " " + s.name,
+    index: s.index, count: cal.stages.length
+  }));
+}
+function applyStageSelection(v) {
+  ov.discarded = new Set((v.allStages || []).filter(s => !groupSelection.has(s.id)).map(s => s.id));
+  if (lastServer) { render(displayedView(lastServer)); syncPanel(lastServer); }
+}
+function syncGroupFilter() {
+  const all = lastServer ? (lastServer.allStages || []) : [];
+  const groupMap = lastServer ? effGroups(lastServer) : new Map();
+  const groups = [...new Set(all.map(s => groupMap.get(s.id) || 0).filter(g => g > 0))].sort((a, b) => a - b);
+  cfgEls.groupFilter.style.display = "flex";
+  if (!groups.includes(ov.groupFilter)) ov.groupFilter = null;
+  const key = groups.map(g => g + "=" + rallyName(all, groupMap, g)).join("|");
+  if (cfgEls.groupSelect.dataset.key !== key) {
+    cfgEls.groupSelect.dataset.key = key;
+    cfgEls.groupSelect.innerHTML = "";
+    const allOption = document.createElement("option"); allOption.value = ""; allOption.textContent = "All stages";
+    cfgEls.groupSelect.appendChild(allOption);
+    groups.forEach(g => { const opt = document.createElement("option"); opt.value = g; opt.textContent = rallyName(all, groupMap, g); cfgEls.groupSelect.appendChild(opt); });
+  }
+  cfgEls.groupSelect.value = ov.groupFilter == null ? "" : String(ov.groupFilter);
+}
+function syncTabBar() {
+  [["stages", cfgEls.tabStages], ["standings", cfgEls.tabStandings], ["sectors", cfgEls.tabSectors]]
+    .forEach(([tab, button]) => {
+      button.classList.toggle("active", activeTab === tab);
+      button.setAttribute("aria-selected", String(activeTab === tab));
+    });
+  // The rally filter only applies to the Stages board: Standings shows every rally
+  // on purpose, Sectors shows one stage and has its own stage selector.
+  cfgEls.groupFilter.style.display = activeTab === "stages" ? "flex" : "none";
+  cfgEls.sectorFilter.style.display = activeTab === "sectors" ? "flex" : "none";
+}
+// refresh the controls from host defaults + overrides; never clobber an input the
+// user is actively editing (poll re-renders call this every second).
+function syncPanel(v) {
+  if (!cfgEls.btn) return;
+  const active = document.activeElement;
+  if (cfgEls.penalty !== active) cfgEls.penalty.value = Math.round(penaltyOf(v));
+  if (cfgEls.dnfNoRejoin !== active) cfgEls.dnfNoRejoin.checked = dnfNoRejoinOn(v);
+  // a rally weekend follows the game's classification, and this setting where
+  // the game has none yet (a stage being run, a driver it does not list)
+  cfgEls.penalty.disabled = dnfNoRejoinOn(v);
+  document.getElementById("cfgPenaltyRow").title = weekendShown(v)
+    ? "The rally shown is a game rally weekend: its stages count as the game's classification counts them, penalties included. This setting only counts a stage the game has not classified yet, or a driver it does not list."
+    : "A driver without a time on a stage (retired or absent) is counted at the slowest finish (without its penalty) plus this many seconds, the game's own rule (shown in grey italic). Not used for a rally weekend once a stage is over: its stages count as the game's classification counts them.";
+  if (cfgEls.win !== active) {
+    const w = progKmOf(v);
+    cfgEls.win.value = (w != null ? +(+w).toFixed(1) : "");
+  }
+  if (cfgEls.winFix !== active) cfgEls.winFix.checked = progFixedOf(v);
+  if (cfgEls.hideSplits !== active)
+    cfgEls.hideSplits.checked = hideSplitsOn(v);
+  if (cfgEls.nat !== active) cfgEls.nat.checked = hideNatOn();
+  buildStages(v);
+  cfgEls.reset.disabled = !hasOverride();
+  cfgEls.btn.classList.toggle("on", hasOverride());
+}
+
+// ---- offline "Save page as" support ---------------------------------------------
+// Mirror each state payload into the #statecache <script> so the browser's own
+// "Save page as" bakes it into the file. Reopened with no server, the page renders
+// from it and the settings panel keeps working (it recomputes client-side).
+const stateCacheEl = document.getElementById("statecache");
+function writeStateCache(v) {
+  // '<' -> < keeps a driver name from closing the <script> in the saved file;
+  // still valid JSON, so JSON.parse restores it verbatim.
+  const groups = effGroups(v);
+  const cached = Object.assign({}, v, {
+    allStages: (v.allStages || []).map(s => Object.assign({}, s, { group: groups.get(s.id) || 0 }))
+  });
+  if (stateCacheEl) stateCacheEl.textContent = JSON.stringify(cached).replaceAll("<", "\\u003c");
+}
+function readStateCache() {
+  const t = stateCacheEl && stateCacheEl.textContent.trim();
+  if (!t) return null;
+  try { return JSON.parse(t); } catch { return null; }
+}
+
+// host payload -> effective view -> render + refresh the panel
+function applyServer(v) {
+  // The desktop option is the shared live default. If the host changes it while
+  // this page is open, drop a stale per-viewer choice so the new policy is applied
+  // immediately here as well as in the streaming overlays. The viewer can still
+  // choose a different value afterwards from this page's settings panel.
+  const hostHideSplits = !!v.hideSplits;
+  if (lastHostHideSplits !== null && hostHideSplits !== lastHostHideSplits)
+    ov.hideSplits = null;
+  lastHostHideSplits = hostHideSplits;
+  const hostDnfNoRejoin = !!v.dnfNoRejoin;
+  if (lastHostDnfNoRejoin !== null && hostDnfNoRejoin !== lastHostDnfNoRejoin)
+    ov.dnfNoRejoin = null;
+  lastHostDnfNoRejoin = hostDnfNoRejoin;
+  lastServer = v;
+  // Browsers use document.title as the default name for "Save page as".
+  if (location.protocol !== "file:") {
+    const now = new Date();
+    const date = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, "0") +
+      String(now.getDate()).padStart(2, "0");
+    document.title = (v.title || "{{name.js}}") + " " + date;
+  }
+  writeStateCache(v);
+  followCurrentGroup(v);
+  render(displayedView(v));
+  syncPanel(v);
+}
+
+// The next stage once the last one is over: route, start time and weather
+// options from the race settings (a rally weekend's calendar knows them as soon
+// as the previous stage ends), then the game's forecast once it loads.
+let nextForecastOpen = false;
+// The weather options of a stage, in a few words; with its forecast, the
+// temperature at the start.
+function weatherFacts(w, pct, slots) {
+  const facts = [];
+  if (w.name) facts.push(w.name + (w.random ? " (random)" : ""));
+  if (slots && slots.length) facts.push(slots[0].temp.toFixed(1) + " °C");
+  if (w.targetType && w.targetType !== w.type)
+    facts.push(`may turn ${w.targetName}${w.randomTarget ? " (random)" : ""} (${(w.probability || "").toLowerCase()} probability)`);
+  if (w.dynamic) facts.push("dynamic weather");
+  if (w.grip) facts.push("grip " + w.grip.toLowerCase());
+  facts.push("wetness " + pct(w.wetness));
+  if (w.snow > 0) facts.push("snow " + pct(w.snow));
+  if (w.timeSpeed && w.timeSpeedId !== "WT_SPEEDREALISTIC") facts.push("time " + w.timeSpeed.toLowerCase());
+  return facts;
+}
+const pct = x => Math.round((x || 0) * 100) + "%";
+const dayText = day => "Day " + (day + 1);
+const parkText = stage => (stage.serviceParkMinutes ? stage.serviceParkMinutes + " min " : "") + "service park";
+const kmText = km => km ? km.toFixed(1).replace(/\.0$/, "") + " km" : "";
+// A stage's facts, for the next stage and the current one alike: its place in the
+// weekend, length, start time, service park, weather.
+function stageFacts(stage, withLength) {
+  const w = stage.weather || {};
+  const facts = [];
+  if (stage.count) facts.push(`Stage ${stage.index + 1}/${stage.count}`);
+  if (withLength && stage.lengthKm) facts.push(kmText(stage.lengthKm));
+  if (w.start) facts.push((stage.day != null ? dayText(stage.day) : "Start") + " " + w.start);
+  if (stage.servicePark) facts.push("after a " + parkText(stage));
+  facts.push(...weatherFacts(w, pct, stage.forecast));
+  return facts;
+}
+// One line per forecast slot: time, weather, temperature, and rain or snow if any.
+function forecastLine(slots) {
+  return slots.map(x => x.time + " " + x.name + " " + x.temp.toFixed(1) + " °C" +
+    (x.rain > 0.005 ? " rain " + pct(x.rain) : "") + (x.snow > 0.005 ? " snow " + pct(x.snow) : "")).join(" · ");
+}
+function renderNextStage(next) {
+  const box = document.getElementById("nextstage");
+  if (!next) { box.style.display = "none"; box.innerHTML = ""; box.dataset.html = ""; return; }
+  const facts = stageFacts(next, true);
+  const slots = next.forecast || [];
+  const rally = next.rally || [];
+  const label = rally.length ? "Rally weather" : "Forecast";
+  let html = '<div class="nexthead"><span class="nexttag">Next stage</span>' +
+    '<span class="nextname">' + esc(next.name || "Not known yet") + "</span>" +
+    '<span class="meta">' + esc(facts.join(" · ")) + "</span>" +
+    (rally.length || slots.length ? '<button type="button" class="forecastbtn" aria-expanded="' + nextForecastOpen +
+      '" aria-controls="nextforecast">' + label + " " + (nextForecastOpen ? "▴" : "▾") + "</button>" : "") + "</div>";
+  if (nextForecastOpen && rally.length) {
+    // every stage of the rally weekend: the ones run (dimmed), the next one, the
+    // ones to come, with the service parks between them
+    const all = (lastServer && lastServer.allStages) || [];
+    let n = Math.max(0, ...all.map(s => { const m = /^SS(\d+)\b/.exec(s.name); return m ? Number(m[1]) : 0; }));
+    // a weekend run over several days: each day heads its stages
+    const days = new Set(rally.map(stage => stage.day)).size > 1;
+    const rows = rally.map((stage, i) => {
+      const run = stage.columnId ? all.find(s => s.id === stage.columnId) : null;
+      const ss = run ? (/^(SS\d+)\b/.exec(run.name) || [""])[0] : stage.index >= next.index ? "SS" + (++n) : "";
+      const cls = stage.index === next.index ? "next" : stage.index < next.index ? "done" : "";
+      const sw = stage.weather || {};
+      const fc = stage.forecast || [];
+      const day = days && (i === 0 || rally[i - 1].day !== stage.day)
+        ? '<tr class="day"><td colspan="5">' + dayText(stage.day) + "</td></tr>" : "";
+      return day + (stage.servicePark ? '<tr class="park"><td></td><td colspan="4">' + esc(parkText(stage).replace(/^./, c => c.toUpperCase())) + "</td></tr>" : "") +
+        '<tr class="' + cls + '"><td>' + esc(ss) + "</td><td>" + esc(stage.name) + "</td><td>" +
+        esc(kmText(stage.lengthKm)) + "</td><td>" + esc(sw.start || "") + "</td><td>" +
+        esc(weatherFacts(sw, pct, fc).join(" · ")) + "</td></tr>" +
+        (fc.length ? '<tr class="fc ' + cls + '"><td></td><td colspan="4">Forecast ' + esc(forecastLine(fc)) + "</td></tr>" : "");
+    }).join("");
+    html += '<table class="forecast rallyweather" id="nextforecast" aria-label="Rally weather">' + rows + "</table>";
+  }
+  // a rally weekend gives each stage's forecast on its line; a lone stage, in full
+  if (nextForecastOpen && slots.length && !rally.length) {
+    const row = (title, f) => "<tr><th>" + title + "</th>" + slots.map(x => "<td>" + esc(f(x)) + "</td>").join("") + "</tr>";
+    html += '<table class="forecast" id="nextforecast" aria-label="Weather forecast">' +
+      row("Forecast", x => x.time) + row("Weather", x => x.name) +
+      row("Temperature", x => x.temp.toFixed(1) + " °C") + row("Clouds", x => pct(x.cloud)) +
+      row("Rain", x => pct(x.rain)) + (slots.some(x => x.snow > 0) ? row("Snow", x => pct(x.snow)) : "") +
+      row("Fog", x => pct(x.fog)) + row("Wind", x => pct(x.wind)) + "</table>";
+  }
+  if (box.dataset.html !== html) {
+    box.innerHTML = html;
+    box.dataset.html = html;
+    const button = box.querySelector(".forecastbtn");
+    if (button) button.addEventListener("click", () => {
+      nextForecastOpen = !nextForecastOpen;
+      renderNextStage(next);
+    });
+  }
+  box.style.display = "";
+}
+
+// While a stage is running (Racing through Spectating) the stage history is
+// replaced by a checkpoint board for the current run: cumulative sectors appear
+// as they are observed and the final column is always the complete stage time. Totals still come from computeView, so
+// live splits can never leak into the rally aggregate.
+function buildLiveSplitBoard(v) {
+  const source = lastServer || v;
+  const all = source.allStages || [];
+  const currentIndex = all.length - 1;
+  const currentId = currentIndex >= 0 ? all[currentIndex].id : null;
+  const computedIndex = (v.stages || []).findIndex(stage => stage.id === currentId);
+  const rawByDriver = new Map((source.rows || []).map(row => [row.driver, row]));
+  // Progress markers already carry each named car's race phase, ahead of the
+  // exact-time finish confirmation the cells wait for.
+  const finishedMarkers = new Set((source.progress || [])
+    .filter(car => car.named && car.finished).map(car => car.name));
+  let furthestSector = 0, finishSectors = 0;
+
+  const rows = (v.rows || []).map(row => {
+    const sourceRow = rawByDriver.get(row.driver);
+    const raw = sourceRow && sourceRow.rawCells && currentIndex >= 0
+      ? sourceRow.rawCells[currentIndex] : null;
+    const computed = computedIndex >= 0 && row.cells ? row.cells[computedIndex] : null;
+    // Only use computeView's lost-peak fallback when RaceState is present. Without
+    // that stream, its historical max-sector heuristic cannot distinguish the live
+    // field's newest split from the actual finish while the stage is still running.
+    const final = !!(raw && (raw.f || (source.hasRaceState && computed && computed.final)));
+    const splitCount = raw ? Math.max(raw.s || 0, Array.isArray(raw.splits) ? raw.splits.length : 0) : 0;
+    // A finished car's chain already ends with its stage time: while the
+    // exact-time match is still pending, keep that value out of the sector
+    // columns instead of opening a phantom "Sector N+1" for it.
+    const pendingFinish = !final && finishedMarkers.has(row.driver) && splitCount > 0;
+    furthestSector = Math.max(furthestSector, pendingFinish ? splitCount - 1 : splitCount);
+    if (final) finishSectors = Math.max(finishSectors, splitCount);
+    return { ...row, liveRaw: raw, liveComputed: computed, liveFinal: final };
+  });
+
+  // Once a finish establishes the full chain, its last record belongs in "Stage";
+  // until then every newly observed record is another cumulative sector split.
+  const sectorCount = finishSectors > 0 ? Math.max(0, finishSectors - 1) : furthestSector;
+  const columns = Array.from({ length: sectorCount }, (_, splitIndex) => ({
+    name: "Sector " + (splitIndex + 1), splitIndex, finish: false
+  }));
+  columns.push({ name: "Stage", splitIndex: null, finish: true });
+
+  rows.forEach(row => {
+    const raw = row.liveRaw;
+    const splits = raw && Array.isArray(raw.splits) ? raw.splits.slice() : [];
+    // Compatibility with cached pages/older hosts that only publish the latest
+    // cumulative value: place it at its known sector, without inventing earlier ones.
+    if (raw && splits.length === 0 && !row.liveFinal && raw.t != null && raw.s > 0)
+      splits[raw.s - 1] = raw.t;
+    row.liveValues = columns.map(column => {
+      if (!column.finish) {
+        const time = splits[column.splitIndex];
+        return { time: Number.isFinite(time) ? time : null, split: true, dnf: false,
+                 substituted: false };
+      }
+      if (row.liveFinal && raw && raw.t != null)
+        return { time: raw.t, split: false, dnf: false,
+                 substituted: !!(row.liveComputed && row.liveComputed.substituted) };
+      const dnf = !!(raw && raw.r) || !!(row.liveComputed && row.liveComputed.dnf);
+      return { time: null, split: false, dnf, substituted: false };
+    });
+  });
+
+  const latestIndex = finishSectors > 0 ? columns.length - 1
+    : sectorCount > 0 ? sectorCount - 1 : -1;
+  if (latestIndex >= 0) columns[latestIndex].latest = true;
+  // Each car ranks at the furthest checkpoint it has reached, so a car still
+  // between two split points keeps its place from the previous one instead of
+  // falling back to the overall standings. Retired cars go below every car still
+  // running; cars with no time yet keep the overall order.
+  rows.forEach(row => {
+    row.liveReached = -1;
+    for (let i = latestIndex; i >= 0 && row.liveReached < 0; i--)
+      if (row.liveValues[i].time != null) row.liveReached = i;
+    row.liveOut = row.liveValues[columns.length - 1].dnf;
+  });
+  rows.sort((a, b) => {
+    if (a.liveOut !== b.liveOut) return a.liveOut ? 1 : -1;
+    if (a.liveReached !== b.liveReached) return b.liveReached - a.liveReached;
+    if (a.liveReached < 0) return a.rank - b.rank;
+    return (a.liveValues[a.liveReached].time - b.liveValues[b.liveReached].time) || (a.rank - b.rank);
+  });
+  rows.forEach((row, index) => row.liveRank = index + 1);
+
+  // From Sector 2 onward (then at the finish), compare with the immediately
+  // preceding checkpoint. No arrow is inferred unless both times are available.
+  rows.forEach(row => row.liveRankChange = null);
+  if (latestIndex > 0) {
+    const ranksAt = columnIndex => new Map(rows
+      .filter(row => row.liveValues[columnIndex].time != null)
+      .sort((a, b) => (a.liveValues[columnIndex].time - b.liveValues[columnIndex].time)
+        || (a.rank - b.rank))
+      .map((row, index) => [row.driver, index + 1]));
+    const previousRanks = ranksAt(latestIndex - 1);
+    const currentRanks = ranksAt(latestIndex);
+    rows.forEach(row => {
+      if (previousRanks.has(row.driver) && currentRanks.has(row.driver))
+        row.liveRankChange = previousRanks.get(row.driver) - currentRanks.get(row.driver);
+    });
+  }
+
+  columns.forEach((column, columnIndex) => {
+    const times = rows.map(row => {
+      const value = row.liveValues[columnIndex];
+      return value.time != null && !value.dnf && !value.substituted ? value.time : null;
+    });
+    const timed = times.filter(time => time != null);
+    column.fastest = timed.length ? Math.min(...timed) : null;
+    column.medals = new Map([...podiumRanks(times)].map(([i, rank]) => [rows[i].driver, rank]));
+  });
+  return { rows, columns };
+}
+
+function render(v) {
+  lastRendered = v;
+  document.getElementById("state").textContent = v.state || "";
+  const thresh = document.getElementById("thresh");
+  thresh.textContent = v.dnfNoRejoin ? "DNF – No Rejoin"
+    : (weekendShown(v) ? "Game's classification, else slowest +" : "DNF penalty: slowest +")
+      + Math.round(penaltyOf(v)) + " s";
+  thresh.title = !v.dnfNoRejoin && weekendShown(v)
+    ? "This rally is a game rally weekend: each stage counts as the game's classification counts it, penalties included, once the stage is over. Until then, or for a driver the game does not list, a stage without a time counts the slowest finish plus the DNF penalty."
+    : "";
+  document.getElementById("dot").className = "dot" + (v.state === "Connected" ? " on" : "");
+  // host version: separator lives here so the whole thing vanishes when absent
+  document.getElementById("ver").textContent = v.version ? " · v" + v.version : "";
+
+  // operator-set title / description block (hidden entirely when both empty)
+  const title = v.title || "", desc = v.description || "";
+  const info = document.getElementById("pageinfo");
+  const dt = document.getElementById("pagetitle");
+  setLinkified(dt, title);
+  dt.style.display = title ? "" : "none";
+  const dd = document.getElementById("pagedesc");
+  setLinkified(dd, desc);
+  dd.style.display = desc ? "" : "none";
+  // official events: the results servers the host sends this session to
+  // ("server — event", plain text)
+  const events = v.events || [];
+  const de = document.getElementById("pageevents");
+  de.textContent = "";
+  for (const e of events) {
+    const chip = document.createElement("span");
+    chip.className = "pageevent";
+    chip.title = "The results of this session are sent to this event";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "🏆 Counts for";
+    const name = document.createElement("span");
+    name.textContent = (e.server || "") + " — " + (e.name || "");
+    chip.append(tag, name);
+    de.appendChild(chip);
+  }
+  de.style.display = events.length ? "" : "none";
+  info.style.display = (title || desc || events.length) ? "" : "none";
+
+  // current-stage bar: phase badge + stage + start time / length estimate
+  const bar = document.getElementById("stagebar");
+  if (v.phase || v.currentStage) {
+    bar.style.display = "";
+    const badge = document.getElementById("phasebadge");
+    badge.textContent = v.phase || "";
+    badge.style.display = v.phase ? "" : "none";
+    badge.className = "phasebadge" +
+      (v.phase === "Racing" ? " racing" :
+       v.phase === "Results" || v.phase === "Finishing" ? " results" : "");
+    document.getElementById("curstage").textContent = v.currentStageName || v.currentStage || "";
+    // route length (content catalog), then what the stage was run in, as the next
+    // stage line shows it; without its settings, the start time and forecast
+    // replicated while it runs
+    const meta = [];
+    if (v.currentConditions) meta.push(...stageFacts(v.currentConditions, true));
+    else {
+      if (v.currentStageLengthKm) meta.push(kmText(v.currentStageLengthKm));
+      // once the game loads the next stage, the start time and forecast are its own
+      const loaded = v.nextStage && v.nextStage.loaded;
+      if (v.stageStart && !loaded) meta.push("Start " + v.stageStart);
+      if (v.stageWeather && !loaded) meta.push(v.stageWeather);
+    }
+    document.getElementById("stagemeta").textContent = meta.join(" · ");
+  } else {
+    bar.style.display = "none";
+  }
+  renderNextStage(v.nextStage);
+
+  renderProgress(v.progress, progKmOf(v), progFixedOf(v));
+  syncTabBar();
+  // The live board covers the whole run: Racing, then the end sequence
+  // (Finishing / Post race) where the last cars' splits are still coming in, then
+  // Spectating, where finishers watch the cars still out on the stage. The
+  // historical board returns at Results, once the stage is settled.
+  const liveSplits = (v.phase === "Racing" || v.phase === "Finishing" || v.phase === "Post race"
+      || v.phase === "Spectating")
+    && !hideSplitsOn(v);
+  document.body.classList.toggle("live-board", liveSplits && activeTab === "stages");
+  document.body.classList.remove("live-latest-ready");
+  if (activeTab === "standings") {
+    renderStandings(v);
+    scheduleScrollLayout();
+    return;
+  }
+  if (activeTab === "sectors") {
+    renderSectors(v);
+    scheduleScrollLayout();
+    return;
+  }
+
+  const live = liveSplits;
+  const liveBoard = live ? buildLiveSplitBoard(v) : null;
+  const stages = v.stages || [];
+  const rankedRows = v.rows || [];
+  const rows = live ? liveBoard.rows : rankedRows.slice();
+  syncGroupFilter();
+  const stageCols = live
+    ? liveBoard.columns.map((column, cellIndex) => ({ ...column, cellIndex }))
+    : stages.map((stage, cellIndex) => ({ ...stage, cellIndex }))
+        .filter(stage => ov.groupFilter == null || stage.group === ov.groupFilter)
+        .concat(ov.groupFilter == null || ov.groupFilter !== (lastServer || v).currentGroup ? []
+          : upcomingStages(lastServer || v, ov.groupFilter));
+  document.body.classList.toggle("live-latest-ready", live && stageCols.some(stage => stage.latest));
+  if (!live && sortKey !== "total" && !stageCols.some(stage => stage.id === sortKey)) sortKey = "total";
+  const tbl = document.getElementById("tbl");
+  const empty = document.getElementById("empty");
+  empty.textContent = "Waiting for data…";
+
+  // build the header first so it can stay visible even with no rows (the stage
+  // columns carry class "cell" and are hidden in the classification overlay).
+  const head = document.getElementById("head");
+  head.innerHTML = "";
+  function addTh(html, cls, key) {
+    const th = document.createElement("th");
+    if (cls) th.className = cls;
+    if (key == null) th.innerHTML = html;
+    else {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sorthead";
+      button.innerHTML = html;
+      button.title = "Sort fastest to slowest (no time last)";
+      button.setAttribute("aria-sort", sortKey === key ? "ascending" : "none");
+      button.addEventListener("click", () => { sortKey = key; render(lastRendered); });
+      addSortArrow(button);
+      th.appendChild(button);
+    }
+    head.appendChild(th);
+  }
+  addTh("#", "pos");
+  addTh("Driver", "name");
+  addTh("Total", "total", live ? null : "total");
+  // A stage that is over gets its name as a link to its sector times; the "SSn"
+  // line above it keeps sorting the column.
+  const withSectors = live ? new Set() : new Set(sectorStages(lastServer || v).map(stage => stage.id));
+  stageCols.forEach(stage => {
+    if (stage.upcoming) {
+      addTh(stageHeaderHtml(stage.name), "cell upcoming", null);
+      head.lastChild.title = `Stage ${stage.index + 1} of ${stage.count} of the rally weekend — not run yet`;
+      return;
+    }
+    const m = /^(SS\d+)\s+(.+)$/.exec(stage.name);
+    if (live || !m || !withSectors.has(stage.id)) {
+      addTh(live ? esc(stage.name) : stageHeaderHtml(stage.name),
+        "cell" + (live && stage.latest ? " live-latest" : ""), live ? null : stage.id);
+      return;
+    }
+    addTh(esc(m[1]), "cell", stage.id);
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "stagelink";
+    link.title = "Show this stage's sector times";
+    link.innerHTML = '<span class="stagename">' + esc(m[2]) + "</span>";
+    link.addEventListener("click", () => openSectors(stage.id));
+    head.lastChild.appendChild(link);
+  });
+
+  if (rows.length === 0) {
+    document.getElementById("body").innerHTML = "";
+    // classification overlay keeps the header row (#, Driver, Total) on screen;
+    // the normal page shows the "waiting for data" placeholder instead.
+    const overlayTable = document.body.classList.contains("view-classification");
+    empty.style.display = overlayTable ? "none" : "block";
+    tbl.style.display = overlayTable ? "" : "none";
+    scheduleScrollLayout();
+    return;
+  }
+  empty.style.display = "none";
+  tbl.style.display = "";
+
+  const leaderRow = rankedRows.find(r => r.timed && (!v.dnfNoRejoin || r.status === "finisher"));
+  const leader = leaderRow ? leaderRow.total : 0;
+
+  // One ascending order only: a real/displayed time first, then DNF or no time.
+  // Keep the overall classification rank as a stable tiebreaker and in the # column.
+  const sortValue = r => {
+    if (sortKey === "total")
+      return r.timed && (!v.dnfNoRejoin || r.status === "finisher") ? r.total : null;
+    const cellIndex = stages.findIndex(stage => stage.id === sortKey);
+    const cell = cellIndex < 0 ? null : r.cells && r.cells[cellIndex];
+    return cell && !cell.dnf && cell.real != null ? cell.real : null;
+  };
+  if (!live)
+    rows.sort((a, b) => {
+      const av = sortValue(a), bv = sortValue(b);
+      if (av == null || bv == null) return av == null ? (bv == null ? a.rank - b.rank : 1) : -1;
+      return (av - bv) || (a.rank - b.rank);
+    });
+
+  // per stage column: the 3 fastest real times get gold/silver/bronze
+  const stageMedal = stageCols.map(({ cellIndex, medals, upcoming }) => {
+    if (live) return medals;
+    if (upcoming) return new Map();
+    // finish times only — an intermediate split never takes a podium slot
+    const finishes = rows.map(r => {
+      const c = r.cells ? r.cells[cellIndex] : null;
+      return c && c.final && !c.substituted && c.real != null ? c.real : null;
+    });
+    return new Map([...podiumRanks(finishes)].map(([i, rank]) => [rows[i].driver, rank]));
+  });
+
+  // per stage column: fastest real time (reference for the small gap line)
+  const stageFastest = stageCols.map(({ cellIndex, fastest, upcoming }) => {
+    if (live) return fastest;
+    if (upcoming) return null;
+    let best = Infinity;
+    rows.forEach(r => {
+      const c = r.cells && r.cells[cellIndex];
+      if (c && c.real != null && c.real < best) best = c.real;
+    });
+    return best === Infinity ? null : best;
+  });
+
+  const body = document.getElementById("body");
+  body.innerHTML = "";
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    const nmc = medalClass(r.rank);   // overall top-3 for name + total
+
+    const tdPos = document.createElement("td");
+    tdPos.className = "pos";
+    const mark = document.createElement("span");
+    const movement = live ? r.liveRankChange : r.rankChange;
+    if (movement != null) {
+      mark.className = "rankchange " + (movement > 0 ? "up" : movement < 0 ? "down" : "same");
+      mark.textContent = movement > 0 ? "▲" : movement < 0 ? "▼" : "=";
+      mark.title = movement > 0 ? `Gained ${movement} position${movement === 1 ? "" : "s"}`
+        : movement < 0 ? `Lost ${-movement} position${movement === -1 ? "" : "s"}`
+        : "Position unchanged";
+    } else {
+      mark.className = "rankchange";
+      mark.setAttribute("aria-hidden", "true");
+    }
+    tdPos.appendChild(mark);
+    tdPos.appendChild(document.createTextNode(live ? r.liveRank : r.rank));
+    tr.appendChild(tdPos);
+
+    tr.appendChild(driverCell(r, carLabels(r.cars), nmc));
+
+    const tdTot = document.createElement("td");
+    // The overall classification always shows the CAPPED ranking total. Real times
+    // in grey italic belong to individual stage cells only. Keep the aggregate blank
+    // until the driver has at least one completed stage time; after that, absent/DNF
+    // stages contribute their configured cap exactly as they do to the sort.
+    tdTot.className = "total" + (nmc ? " " + nmc : "");
+    if (v.dnfNoRejoin && r.status === "dnf") {
+      setCell(tdTot, "DNF", "");
+      tdTot.title = "Did not finish — no general-classification total";
+    } else if (!r.timed) {
+      setCell(tdTot, "", "");
+      tdTot.title = "No stage time yet";
+    } else {
+      setCell(tdTot, fmt(r.total), fmtGap(r.total, leader));
+      if (r.totalSubstituted)
+        tdTot.title = "Classification total including capped stage times";
+    }
+    tr.appendChild(tdTot);
+
+    stageCols.forEach(({ cellIndex, latest, upcoming }, s) => {
+      if (upcoming) {
+        const td = document.createElement("td");
+        td.className = "cell upcoming";
+        tr.appendChild(td);
+        return;
+      }
+      const cell = live ? r.liveValues[cellIndex] : r.cells && r.cells[cellIndex];
+      const td = document.createElement("td");
+      td.classList.add("cell");
+      if (live && latest) td.classList.add("live-latest");
+      const fastest = stageFastest[s];
+      const value = live ? cell.time : cell.real;
+      const gap = (value != null && fastest != null) ? fmtGap(value, fastest) : "";
+      if (cell.dnf) {
+        // started the stage (posted splits) but never crossed the line
+        td.classList.add("dnf");
+        setCell(td, "DNF", "");
+        td.title = v.dnfNoRejoin
+          ? "Did not finish — driver remains DNF, no general-classification total"
+          : "Did not finish — counted as " + (cell.counts != null ? fmt(cell.counts) : "a penalty") + " in the total";
+      } else if (!live && v.dnfNoRejoin && cell.counted === false) {
+        // A rejoin after the first abandon remains useful as a stage result, but is
+        // visually separated from times that contributed to the general result.
+        td.classList.add("ignored");
+        setCell(td, cell.real != null ? fmt(cell.real) : "", gap);
+        td.title = cell.real != null
+          ? "Stage time after DNF — not counted in the general classification"
+          : "After DNF — not counted in the general classification";
+        const mc = medalClass(stageMedal[s].get(r.driver));
+        if (mc) td.classList.add(mc);
+      } else if (live && cell.time != null) {
+        if (cell.substituted) td.classList.add("pen");
+        setCell(td, fmt(cell.time), gap);
+        td.title = cell.split ? "Cumulative sector split" :
+          cell.substituted ? "Stage time over the DNF penalty time" : "Stage time";
+        const mc = medalClass(stageMedal[s].get(r.driver));
+        if (mc) td.classList.add(mc);
+      } else if (live) {
+        setCell(td, "", "");
+      } else if (cell.real != null && !cell.final) {
+        // Latest cumulative split at the field's current sector level. Display-only:
+        // it is never used as a stage finish or added to the aggregate total.
+        td.classList.add("split");
+        setCell(td, fmt(cell.real), gap);
+        td.title = "Cumulative split time — not counted in total";
+      } else if (cell.empty || cell.substituted) {
+        // penalized in the total: real time (or blank if none), grey italic
+        td.classList.add("pen");
+        setCell(td, cell.real != null ? fmt(cell.real) : "", gap);
+        td.title = cell.real != null
+          ? "Real time " + fmt(cell.real) + " — counted as " + fmt(cell.counts) + " in the total"
+          : "No time — counted as " + fmt(cell.counts) + " in the total";
+      } else {
+        // a rally weekend's penalty on this stage counts in the total, not the stage time
+        const rallyPen = !cell.rallyPen ? "" : cell.rallyPen < 60 ? "+" + (+cell.rallyPen.toFixed(1)) + " s"
+          : "+" + Math.floor(cell.rallyPen / 60) + ":" + String(Math.round(cell.rallyPen % 60)).padStart(2, "0");
+        setCell(td, fmt(cell.effective), gap);
+        if (rallyPen) {
+          // its own line: the gap keeps the column's width
+          const pen = document.createElement("span");
+          pen.className = "t-diff rallypen";
+          pen.textContent = rallyPen + " pen.";
+          td.appendChild(pen);
+        }
+        if (rallyPen) td.title = `Rally weekend penalty ${rallyPen} (a late service park, say), added to the total`;
+        const mc = medalClass(stageMedal[s].get(r.driver));  // top 3 of this stage
+        if (mc) td.classList.add(mc);
+      }
+      tr.appendChild(td);
+    });
+
+    body.appendChild(tr);
+  });
+  scheduleScrollLayout();
+}
+
+const RALLY_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+function renderStandings(v) {
+  // Recompute each group from the original host payload. `v.rows` is already a
+  // derived result, whereas this needs an independent classification per rally.
+  const source = lastServer || v;
+  const all = source.allStages || [];
+  const groups = effGroups(source);
+  const rallies = [...new Set(all.map(s => groups.get(s.id) || 0).filter(g => g > 0))]
+    .sort((a, b) => a - b);
+  const tbl = document.getElementById("tbl");
+  const empty = document.getElementById("empty");
+  const head = document.getElementById("head");
+  const body = document.getElementById("body");
+  head.innerHTML = "";
+  body.innerHTML = "";
+
+  const addTh = (text, cls, key) => {
+    const th = document.createElement("th");
+    if (cls) th.className = cls;
+    if (key == null) th.textContent = text;
+    else {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sorthead";
+      button.textContent = text;
+      button.title = "Sort highest to lowest (no points last)";
+      button.setAttribute("aria-sort", standingsSortKey === key ? "descending" : "none");
+      button.addEventListener("click", () => { standingsSortKey = key; render(lastRendered); });
+      addSortArrow(button);
+      th.appendChild(button);
+    }
+    head.appendChild(th);
+  };
+  addTh("#", "pos");
+  addTh("Driver", "name");
+  addTh("Points", "total", "total");
+  rallies.forEach(group => addTh(rallyName(all, groups, group), "cell", String(group)));
+
+  if (!rallies.length) {
+    empty.textContent = "No rally groups configured yet.";
+    empty.style.display = "block";
+    tbl.style.display = "none";
+    return;
+  }
+
+  const scores = new Map((v.rows || []).map(row => [row.driver, { row, total: 0, byRally: new Map() }]));
+  rallies.forEach(group => {
+    const discarded = new Set(all.filter(s => groups.get(s.id) !== group).map(s => s.id));
+    const standing = computeView(source, {
+      discarded, groups,
+      penalty: penaltyOf(source),
+      dnfNoRejoin: dnfNoRejoinOn(source),
+      hideSplits: hideSplitsOn(source)
+    }).rows.filter(row => row.pointEligible);
+    standing.forEach(row => {
+      const score = RALLY_POINTS[row.rank - 1] || 0;
+      const item = scores.get(row.driver);
+      if (!item) return;
+      item.byRally.set(group, { score, rank: row.rank });
+      item.total += score;
+    });
+  });
+
+  const pointValue = item => {
+    if (standingsSortKey === "total") return item.total;
+    const result = item.byRally.get(Number(standingsSortKey));
+    return result ? result.score : null;
+  };
+  const rows = [...scores.values()].sort((a, b) => {
+    const av = pointValue(a), bv = pointValue(b);
+    if (av == null || bv == null) return av == null ? (bv == null ? a.row.rank - b.row.rank : 1) : -1;
+    return (bv - av) || (a.row.rank - b.row.rank);
+  });
+  if (!rows.length) {
+    empty.textContent = "Waiting for data…";
+    empty.style.display = "block";
+    tbl.style.display = "none";
+    return;
+  }
+  empty.style.display = "none";
+  tbl.style.display = "";
+
+  rows.forEach((item, index) => {
+    const r = item.row;
+    const tr = document.createElement("tr");
+    const mc = medalClass(index + 1);
+    const tdPos = document.createElement("td");
+    tdPos.className = "pos"; tdPos.textContent = index + 1; tr.appendChild(tdPos);
+
+    tr.appendChild(driverCell(r, carLabels(r.cars), mc));
+
+    const tdTotal = document.createElement("td");
+    tdTotal.className = "total rallypoints" + (mc ? " " + mc : "");
+    setCell(tdTotal, String(item.total), "");
+    tr.appendChild(tdTotal);
+    rallies.forEach(group => {
+      const td = document.createElement("td");
+      td.className = "cell rallypoints";
+      const result = item.byRally.get(group);
+      const mc = result ? medalClass(result.rank) : "";
+      if (mc) td.classList.add(mc);
+      setCell(td, result == null ? "" : String(result.score), "");
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+// ---- sectors -----------------------------------------------------------------
+// Phases in which the last stage may still be running.
+const RUN_PHASES = ["Start sequence", "Semaphore", "Racing", "Finishing", "Post race", "Spectating"];
+
+// Stages whose sector times can be shown: every stage with splits, except one still
+// being run — the live board covers it, and Hide split times must keep hiding its
+// intermediate times. The last stage counts as run once every driver on it has
+// finished or retired, or once the lobby has moved on to the results.
+function sectorStages(source) {
+  const all = source.allStages || [];
+  const rows = source.rows || [];
+  const last = all.length - 1;
+  const running = RUN_PHASES.includes(source.phase) && rows.some(row => {
+    const rc = row.rawCells && row.rawCells[last];
+    return rc && !rc.f && !rc.r;
+  });
+  return all.map((stage, index) => ({ id: stage.id, name: stage.name, index }))
+    .filter(stage => !(running && stage.index === last) && rows.some(row => {
+      const rc = row.rawCells && row.rawCells[stage.index];
+      return rc && Array.isArray(rc.splits) && rc.splits.length > 0;
+    }));
+}
+
+function openSectors(stageId) {
+  sectorStageId = stageId;
+  sectorSortKey = "stage";
+  activeTab = "sectors";
+  if (lastServer) { render(displayedView(lastServer)); syncPanel(lastServer); }
+}
+
+function syncSectorSelect(stages, shownId) {
+  const select = cfgEls.sectorSelect;
+  const key = stages.map(stage => stage.id + "=" + stage.name).join("|");
+  if (select.dataset.key !== key) {
+    select.dataset.key = key;
+    select.innerHTML = "";
+    stages.forEach(stage => {
+      const option = document.createElement("option");
+      option.value = stage.id; option.textContent = stage.name;
+      select.appendChild(option);
+    });
+  }
+  if (document.activeElement !== select) select.value = shownId || "";
+}
+
+// One stage, like the game's Sectors tab: each sector's own time (not cumulative),
+// then the penalty; the stage time sits in the pinned column. Always every driver of
+// the stage, whatever stages the viewer excluded from the totals.
+function renderSectors(v) {
+  const source = lastServer || v;
+  const stages = sectorStages(source);
+  const stage = stages.find(s => s.id === sectorStageId) || stages[stages.length - 1] || null;
+  syncSectorSelect(stages, stage && stage.id);
+  const tbl = document.getElementById("tbl");
+  const empty = document.getElementById("empty");
+  const head = document.getElementById("head");
+  const body = document.getElementById("body");
+  head.innerHTML = "";
+  body.innerHTML = "";
+  const showEmpty = text => {
+    empty.textContent = text;
+    empty.style.display = "block";
+    tbl.style.display = "none";
+  };
+  if (!stage) { showEmpty("Sector times appear here once a stage is over."); return; }
+
+  // finish / DNF per driver on this stage, from the same rules as the Stages board
+  const ci = stage.index;
+  const status = computeView(source, {
+    discarded: new Set(), groups: effGroups(source), penalty: 0, dnfNoRejoin: false, hideSplits: true
+  }, false);
+  const rawByDriver = new Map((source.rows || []).map(row => [row.driver, row]));
+  const entries = status.rows.map(row => {
+    const raw = rawByDriver.get(row.driver);
+    const rc = raw && raw.rawCells && raw.rawCells[ci];
+    const splits = rc && Array.isArray(rc.splits) ? rc.splits : [];
+    if (!splits.length) return null;
+    // the game's own sector times; a host without them: differences of the splits
+    const own = splits.map((t, i) => {
+      const sector = rc.sectors && rc.sectors[i];
+      return Number.isFinite(sector) ? sector : t - (i > 0 ? splits[i - 1] : 0);
+    });
+    const cell = row.cells[ci];
+    const final = !!(cell && cell.final);
+    return {
+      row, own, dnf: !!(cell && cell.dnf),
+      stageTime: final ? rc.t : null,
+      last: splits[splits.length - 1],
+      penaltyMs: final ? timeMs(rc.t) - timeMs(splits[splits.length - 1]) : 0,
+      car: (raw.carNames && raw.carNames[ci]) || (raw.cars && raw.cars[ci]) || ""
+    };
+  }).filter(Boolean);
+  if (!entries.length) { showEmpty("No sector times for this stage."); return; }
+
+  // stage classification: finishers by time, then the others by distance covered
+  entries.sort((a, b) => {
+    if ((a.stageTime == null) !== (b.stageTime == null)) return a.stageTime == null ? 1 : -1;
+    if (a.stageTime != null) return (a.stageTime - b.stageTime) || a.row.driver.localeCompare(b.row.driver);
+    return (b.own.length - a.own.length) || (a.last - b.last) || a.row.driver.localeCompare(b.row.driver);
+  });
+  entries.forEach((entry, index) => entry.pos = index + 1);
+
+  const sectorCount = Math.max(...entries.map(entry => entry.own.length));
+  if (sectorSortKey !== "stage" && sectorSortKey >= sectorCount) sectorSortKey = "stage";
+  const hasPenalty = entries.some(entry => entry.penaltyMs > 0);
+  const podium = values => {
+    const timed = values.filter(value => value != null);
+    return { best: timed.length ? Math.min(...timed) : null, medals: podiumRanks(values) };
+  };
+  const stagePodium = podium(entries.map(entry => entry.stageTime));
+  const sectorPodiums = Array.from({ length: sectorCount }, (_, k) =>
+    podium(entries.map(entry => k < entry.own.length ? entry.own[k] : null)));
+
+  const addTh = (text, cls, key) => {
+    const th = document.createElement("th");
+    if (cls) th.className = cls;
+    if (key == null) th.textContent = text;
+    else {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sorthead";
+      button.textContent = text;
+      button.title = "Sort fastest to slowest (no time last)";
+      button.setAttribute("aria-sort", sectorSortKey === key ? "ascending" : "none");
+      button.addEventListener("click", () => { sectorSortKey = key; render(lastRendered); });
+      addSortArrow(button);
+      th.appendChild(button);
+    }
+    head.appendChild(th);
+  };
+  addTh("#", "pos");
+  addTh("Driver", "name");
+  addTh("Stage", "total", "stage");
+  for (let k = 0; k < sectorCount; k++) addTh("Sector " + (k + 1), "cell", k);
+  if (hasPenalty) addTh("Penalty", "cell");
+
+  const order = entries.map((entry, index) => ({ entry, index }));
+  if (sectorSortKey !== "stage") {
+    const value = x => sectorSortKey < x.entry.own.length ? x.entry.own[sectorSortKey] : null;
+    order.sort((a, b) => {
+      const av = value(a), bv = value(b);
+      if (av == null || bv == null) return av == null ? (bv == null ? a.index - b.index : 1) : -1;
+      return (av - bv) || (a.index - b.index);
+    });
+  }
+
+  empty.style.display = "none";
+  tbl.style.display = "";
+  order.forEach(({ entry, index }) => {
+    const tr = document.createElement("tr");
+    const mc = medalClass(stagePodium.medals.get(index));
+    const tdPos = document.createElement("td");
+    tdPos.className = "pos"; tdPos.textContent = entry.pos; tr.appendChild(tdPos);
+    tr.appendChild(driverCell(entry.row, entry.car, mc));
+
+    const tdStage = document.createElement("td");
+    tdStage.className = "total" + (mc ? " " + mc : "");
+    if (entry.stageTime != null) {
+      setCell(tdStage, fmt(entry.stageTime), fmtGap(entry.stageTime, stagePodium.best));
+      tdStage.title = entry.penaltyMs > 0 ? "Stage time, penalty included" : "Stage time";
+    } else if (entry.dnf) {
+      tdStage.classList.add("dnf");
+      setCell(tdStage, "DNF", "");
+      tdStage.title = "Did not finish";
+    } else {
+      setCell(tdStage, "", "");
+      tdStage.title = "No finish time";
+    }
+    tr.appendChild(tdStage);
+
+    for (let k = 0; k < sectorCount; k++) {
+      const td = document.createElement("td");
+      td.className = "cell";
+      if (k < entry.own.length) {
+        setCell(td, fmt(entry.own[k]), fmtGap(entry.own[k], sectorPodiums[k].best));
+        const smc = medalClass(sectorPodiums[k].medals.get(index));
+        if (smc) td.classList.add(smc);
+        td.title = "Sector " + (k + 1) + " time";
+      } else {
+        setCell(td, "", "");
+      }
+      tr.appendChild(td);
+    }
+    if (hasPenalty) {
+      const td = document.createElement("td");
+      td.className = "cell";
+      setCell(td, entry.penaltyMs > 0 ? fmtMs(entry.penaltyMs) : "", "");
+      if (entry.penaltyMs > 0) td.title = "Time penalty, included in the stage time";
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  });
+}
+
+// ---- sharing -----------------------------------------------------------------
+// Export from the rendered DOM so the copied text and PNG exactly follow the
+// active tab, selected stages and current column sort.
+function visibleTableData() {
+  const headerCells = [...document.getElementById("head").children];
+  const headers = headerCells.map(th => {
+    const copy = th.cloneNode(true);
+    // the stage name is its own line on screen: keep it apart from "SSn" in text
+    copy.querySelectorAll(".stagename").forEach(name => name.before(" "));
+    return copy.textContent.trim().replace(/\s+/g, " ");
+  });
+  const cellData = td => {
+    const medal = td.classList.contains("gold") ? "gold" :
+      td.classList.contains("silver") ? "silver" : td.classList.contains("bronze") ? "bronze" : "";
+    if (td.classList.contains("name")) {
+      const primary = [...td.childNodes].filter(n => n.nodeType === 3)
+        .map(n => n.textContent).join("").trim();
+      const car = td.querySelector(".car");
+      const flag = td.querySelector("img.flag");
+      return { primary, secondary: car ? car.textContent.trim() : "", medal, flag: flag ? flag.src : "" };
+    }
+    const primary = [...td.childNodes].filter(n => n.nodeType === 3)
+      .map(n => n.textContent).join("").trim();
+    const diff = td.querySelector(".t-diff");
+    return { primary, secondary: diff ? diff.textContent.trim() : "", medal, flag: "" };
+  };
+  const rows = [...document.getElementById("body").rows]
+    .map(tr => [...tr.cells].map(cellData));
+  // A row without a classification total (or without points in the Standings
+  // board) is useful live, but does not belong in a shareable final result.
+  const exportedRows = activeTab === "standings"
+    ? rows.filter(row => Number(row[2] && row[2].primary) > 0)
+    : rows.filter(row => !!(row[2] && row[2].primary));
+  return { headers, rows: exportedRows };
+}
+
+function tableText(data) {
+  if (!data.rows.length) return "";
+  // Stage and sector deltas are a visual aid on the page; keep copied results to the
+  // actual times. Standings has no deltas today, but keeps the generic secondary support.
+  const includeSecondary = activeTab === "standings";
+  const values = [data.headers, ...data.rows.map(row => row.map((cell, index) =>
+    cell.primary + (includeSecondary && index !== 1 && cell.secondary ? " " + cell.secondary : "")))];
+  const widths = data.headers.map((_, i) => Math.max(...values.map(row => textDisplayWidth(row[i]))));
+  const line = row => row.map((value, i) => padTextDisplayWidth(value, widths[i])).join("  ").trimEnd();
+  return "```text\n" + line(values[0]) + "\n" + widths.map(w => "-".repeat(w)).join("  ") + "\n" +
+    values.slice(1).map(line).join("\n") + "\n```";
+}
+
+// Plain string.length counts UTF-16 code units, whereas CJK and emoji each take
+// two cells in the monospaced text renderers used for the copied table. Work in
+// grapheme clusters so accents and joined emoji stay with their base character.
+const textGraphemes = typeof Intl.Segmenter === "function"
+  ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+function isZeroWidthCodePoint(code) {
+  return (code >= 0x0000 && code <= 0x001f) || (code >= 0x007f && code <= 0x009f) ||
+    code === 0x200d || code === 0x200c || code === 0xfe0e || code === 0xfe0f ||
+    (code >= 0x0300 && code <= 0x036f) || (code >= 0x1ab0 && code <= 0x1aff) ||
+    (code >= 0x1dc0 && code <= 0x1dff) || (code >= 0x20d0 && code <= 0x20ff) ||
+    (code >= 0xfe20 && code <= 0xfe2f) || (code >= 0xe0100 && code <= 0xe01ef);
+}
+function isWideCodePoint(code) {
+  return code >= 0x1100 && (
+    code <= 0x115f || code === 0x2329 || code === 0x232a ||
+    (code >= 0x2e80 && code <= 0xa4cf && code !== 0x303f) ||
+    (code >= 0xac00 && code <= 0xd7a3) || (code >= 0xf900 && code <= 0xfaff) ||
+    (code >= 0xfe10 && code <= 0xfe19) || (code >= 0xfe30 && code <= 0xfe6f) ||
+    (code >= 0xff00 && code <= 0xff60) || (code >= 0xffe0 && code <= 0xffe6) ||
+    (code >= 0x1f000 && code <= 0x1faff) || (code >= 0x20000 && code <= 0x3fffd));
+}
+function textDisplayWidth(value) {
+  const text = String(value || "");
+  const clusters = textGraphemes
+    ? [...textGraphemes.segment(text)].map(part => part.segment) : [...text];
+  return clusters.reduce((width, cluster) => {
+    const codePoints = [...cluster].map(char => char.codePointAt(0));
+    const visible = codePoints.find(code => !isZeroWidthCodePoint(code));
+    // A keycap or variation-selector emoji starts with an ASCII character, but
+    // consumes two terminal cells just like a normal pictograph.
+    const emoji = codePoints.includes(0xfe0f) || codePoints.includes(0x20e3) ||
+      codePoints.some(code => code >= 0x1f000 && code <= 0x1faff);
+    return width + (visible == null ? 0 : emoji || isWideCodePoint(visible) ? 2 : 1);
+  }, 0);
+}
+function padTextDisplayWidth(value, width) {
+  const text = String(value || "");
+  return text + " ".repeat(Math.max(0, width - textDisplayWidth(text)));
+}
+
+// Excel normally expects the local list separator. Infer it from the browser's
+// decimal convention: decimal comma locales use semicolons; decimal point locales
+// use commas. The UTF-8 BOM preserves accented driver, stage and car names.
+function csvDelimiter(locale) {
+  const preferred = locale || (navigator.languages && navigator.languages[0]) || navigator.language;
+  const decimal = new Intl.NumberFormat(preferred).formatToParts(1.1)
+    .find(part => part.type === "decimal");
+  return decimal && decimal.value === "," ? ";" : ",";
+}
+function csvField(value, delimiter) {
+  const text = String(value == null ? "" : value);
+  const safe = /^[=+\-@]/.test(text) && !/^[+-]?[\d.,:\s]+$/.test(text) ? "'" + text : text;
+  return safe.includes(delimiter) || /["\r\n]/.test(safe)
+    ? '"' + safe.replaceAll('"', '""') + '"' : safe;
+}
+function tableCsv(data, delimiter = csvDelimiter()) {
+  if (!data.rows.length) return "";
+  const values = [
+    [data.headers[0], data.headers[1], "Car", ...data.headers.slice(2)],
+    ...data.rows.map(row => [row[0].primary, row[1].primary, row[1].secondary,
+      ...row.slice(2).map(cell => cell.primary)])
+  ];
+  return "\ufeff" + values.map(row => row.map(value => csvField(value, delimiter)).join(delimiter)).join("\r\n") + "\r\n";
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = document.createElement("textarea");
+  area.value = text; area.style.position = "fixed"; area.style.opacity = "0";
+  document.body.appendChild(area); area.select();
+  const copied = document.execCommand("copy");
+  area.remove();
+  if (!copied) throw new Error("Clipboard access is unavailable");
+}
+
+function flashExportButton(button, symbol, title) {
+  const original = button.innerHTML, originalTitle = button.title;
+  button.innerHTML = symbol; button.title = title;
+  setTimeout(() => { button.innerHTML = original; button.title = originalTitle; }, 1400);
+}
+
+async function copyVisibleTable(button) {
+  const text = tableText(visibleTableData());
+  if (!text) return;
+  try {
+    await copyText(text);
+    flashExportButton(button, "&#10003;", "Copied");
+  } catch (error) {
+    console.error("Could not copy results", error);
+    button.title = "Could not copy";
+  }
+}
+
+const exportFlagCache = new Map();
+function loadExportFlag(src) {
+  if (!src) return Promise.resolve(null);
+  if (!exportFlagCache.has(src)) exportFlagCache.set(src, new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null); // a missing flag must never block the PNG
+    img.src = src;
+  }));
+  return exportFlagCache.get(src);
+}
+function exportPalette() {
+  const css = getComputedStyle(document.body);
+  const value = name => css.getPropertyValue(name).trim();
+  return {
+    bg: value("--bg"), panel: value("--panel"), line: value("--line"),
+    txt: value("--txt"), dim: value("--dim"), gold: value("--gold"),
+    silver: value("--silver"), bronze: value("--bronze")
+  };
+}
+function exportColor(medal, palette) {
+  return medal === "gold" ? palette.gold : medal === "silver" ? palette.silver :
+    medal === "bronze" ? palette.bronze : palette.txt;
+}
+function fitCanvasText(ctx, value, maxWidth) {
+  value = String(value || "");
+  if (ctx.measureText(value).width <= maxWidth) return value;
+  let end = value.length;
+  while (end > 1 && ctx.measureText(value.slice(0, end) + "…").width > maxWidth) end--;
+  return value.slice(0, end) + "…";
+}
+// Canvas has no CSS overflow-wrap, so split at spaces when possible and otherwise
+// at any character (stage tokens such as AlsaceS4Saverne contain no spaces).
+function wrapCanvasText(ctx, value, maxWidth, maxLines = 3) {
+  let rest = String(value || "");
+  const lines = [];
+  while (rest && lines.length < maxLines) {
+    if (ctx.measureText(rest).width <= maxWidth) { lines.push(rest); break; }
+    if (lines.length === maxLines - 1) { lines.push(fitCanvasText(ctx, rest, maxWidth)); break; }
+    let end = rest.length;
+    while (end > 1 && ctx.measureText(rest.slice(0, end)).width > maxWidth) end--;
+    const space = rest.lastIndexOf(" ", end);
+    const cut = space > 0 ? space : end;
+    lines.push(rest.slice(0, cut));
+    rest = rest.slice(cut).trimStart();
+  }
+  return lines;
+}
+function pngHeaderLayout(data, widths, ctx) {
+  const paddingY = 10, stageLineHeight = 14, nameLineHeight = 13;
+  const cells = data.headers.map((header, i) => {
+    const stage = i > 2 && /^(SS\d+)\s*(.*)$/.exec(header);
+    const rally = activeTab === "standings" && i > 2;
+    ctx.font = "500 12px system-ui, Segoe UI, Roboto, sans-serif";
+    if (stage) return { header, stage, rally: false,
+      lines: stage[2] ? wrapCanvasText(ctx, stage[2], widths[i] - 24) : [] };
+    return { header, stage: null, rally,
+      lines: rally ? wrapCanvasText(ctx, header, widths[i] - 24) : [] };
+  });
+  const headerHeight = Math.max(40, ...cells.map(cell => cell.stage
+    ? paddingY * 2 + stageLineHeight + cell.lines.length * nameLineHeight
+    : cell.rally
+      ? paddingY * 2 + cell.lines.length * nameLineHeight
+    : paddingY * 2 + 14));
+  return { cells, headerHeight, paddingY, stageLineHeight, nameLineHeight };
+}
+// the stage the Sectors tab is showing (the select mirrors it)
+function shownSectorStageName() {
+  const select = cfgEls.sectorSelect;
+  return select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].textContent : "";
+}
+function pngExportScope() {
+  if (activeTab === "standings") return "Standings";
+  if (activeTab === "sectors") return shownSectorStageName() + " · Sectors";
+  if (ov.groupFilter == null || !lastServer) return "Stages";
+  const all = lastServer.allStages || [];
+  return rallyName(all, effGroups(lastServer), ov.groupFilter);
+}
+function drawResultsPng(data, flags, includeTitle = true) {
+  const palette = exportPalette();
+  // Keep the horizontal breathing room, but tighten the vertical title-to-table
+  // gap so the result board starts closer to its export title.
+  const paddingX = 20, paddingTop = includeTitle ? 16 : 12, paddingBottom = 20;
+  const titleHeight = includeTitle ? 30 : 0, rowHeight = 50;
+  // These are the same column widths and typography scale as the HTML board.
+  const widths = data.headers.map((_, i) => i === 0 ? 46 : i === 1 ? 200 : 116);
+  const width = paddingX * 2 + widths.reduce((sum, value) => sum + value, 0);
+  const measureContext = document.createElement("canvas").getContext("2d");
+  const headerLayout = pngHeaderLayout(data, widths, measureContext);
+  const { headerHeight } = headerLayout;
+  const height = paddingTop + paddingBottom + titleHeight + headerHeight + data.rows.length * rowHeight;
+  const scale = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(width * scale); canvas.height = Math.ceil(height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
+  if (includeTitle) {
+    ctx.fillStyle = palette.txt; ctx.font = "700 18px system-ui, Segoe UI, Roboto, sans-serif";
+    const pageTitle = document.getElementById("pagetitle").textContent.trim();
+    const now = new Date();
+    const date = String(now.getFullYear()) + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" +
+      String(now.getDate()).padStart(2, "0");
+    ctx.fillText((pageTitle || "{{name.js}}") + " · " + pngExportScope() + " · " + date,
+      paddingX, paddingTop + 16);
+  }
+
+  const top = paddingTop + titleHeight;
+  ctx.fillStyle = palette.bg; ctx.fillRect(paddingX, top, width - paddingX * 2, headerHeight);
+  let x = paddingX;
+  headerLayout.cells.forEach((cell, i) => {
+    const cellWidth = widths[i];
+    ctx.fillStyle = palette.dim; ctx.font = "600 12px system-ui, Segoe UI, Roboto, sans-serif";
+    if (cell.stage) {
+      ctx.textAlign = "right";
+      const textX = x + cellWidth - 12;
+      ctx.fillText(cell.stage[1], textX, top + headerLayout.paddingY + 11);
+      ctx.fillStyle = palette.txt; ctx.font = "500 12px system-ui, Segoe UI, Roboto, sans-serif";
+      cell.lines.forEach((line, lineIndex) =>
+        ctx.fillText(line, textX, top + headerLayout.paddingY + headerLayout.stageLineHeight + 11 + lineIndex * headerLayout.nameLineHeight));
+    } else if (cell.rally) {
+      ctx.textAlign = "right";
+      const textX = x + cellWidth - 12;
+      ctx.fillStyle = palette.txt; ctx.font = "500 12px system-ui, Segoe UI, Roboto, sans-serif";
+      cell.lines.forEach((line, lineIndex) =>
+        ctx.fillText(line, textX, top + headerLayout.paddingY + 11 + lineIndex * headerLayout.nameLineHeight));
+    } else {
+      ctx.textAlign = i === 1 ? "left" : i === 0 ? "center" : "right";
+      const textX = i === 1 ? x + 12 : i === 0 ? x + cellWidth / 2 : x + cellWidth - 12;
+      ctx.fillText(fitCanvasText(ctx, cell.header.toUpperCase(), cellWidth - 24), textX, top + (headerHeight + 12) / 2);
+    }
+    x += cellWidth;
+  });
+  ctx.strokeStyle = palette.line; ctx.beginPath(); ctx.moveTo(paddingX, top + headerHeight + .5);
+  ctx.lineTo(width - paddingX, top + headerHeight + .5); ctx.stroke();
+
+  data.rows.forEach((row, rowIndex) => {
+    const y = top + headerHeight + rowIndex * rowHeight;
+    let cellX = paddingX;
+    row.forEach((cell, colIndex) => {
+      const cellWidth = widths[colIndex];
+      ctx.fillStyle = exportColor(cell.medal, palette);
+      if (colIndex === 1) {
+        const flag = flags.get(cell.flag);
+        let textX = cellX + 12;
+        if (flag) { ctx.drawImage(flag, cellX + 12, y + 10, 18, 13); textX += 24; }
+        ctx.textAlign = "left"; ctx.font = "700 15px system-ui, Segoe UI, Roboto, sans-serif";
+        const primaryY = cell.secondary ? y + 22 : y + 30;
+        ctx.fillText(fitCanvasText(ctx, cell.primary, cellWidth - (textX - cellX) - 10), textX, primaryY);
+        if (cell.secondary) {
+          ctx.fillStyle = palette.dim; ctx.font = "12px system-ui, Segoe UI, Roboto, sans-serif";
+          ctx.fillText(fitCanvasText(ctx, cell.secondary, cellWidth - (textX - cellX) - 10), textX, y + 40);
+        }
+      } else {
+        ctx.textAlign = colIndex === 0 ? "center" : "right";
+        const textX = colIndex === 0 ? cellX + cellWidth / 2 : cellX + cellWidth - 12;
+        ctx.font = "15px system-ui, Segoe UI, Roboto, sans-serif";
+        const primaryY = cell.secondary ? y + 18 : y + 30;
+        ctx.fillText(fitCanvasText(ctx, cell.primary, cellWidth - 20), textX, primaryY);
+        if (cell.secondary) {
+          ctx.fillStyle = palette.dim; ctx.font = "12px system-ui, Segoe UI, Roboto, sans-serif";
+          ctx.fillText(fitCanvasText(ctx, cell.secondary, cellWidth - 20), textX, y + 37);
+        }
+      }
+      cellX += cellWidth;
+    });
+    ctx.strokeStyle = palette.line; ctx.beginPath(); ctx.moveTo(paddingX, y + rowHeight + .5);
+    ctx.lineTo(width - paddingX, y + rowHeight + .5); ctx.stroke();
+  });
+  return canvas;
+}
+function exportFilename(extension) {
+  const now = new Date();
+  const date = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, "0") +
+    String(now.getDate()).padStart(2, "0");
+  const title = (document.getElementById("pagetitle").textContent || "{{slug}}")
+    .trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+  let htmlStem = "";
+  try { htmlStem = decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, ""); }
+  catch (_) { /* malformed URL encoding: use the title fallback */ }
+  htmlStem = htmlStem.replace(/[\\/:*?"<>|]/g, "-").trim();
+  const base = htmlStem || title || "{{slug}}";
+  const datedBase = /\d{8}/.test(base) ? base : base + "-" + date;
+  const scope = activeTab === "stages"
+    ? "stages-" + (ov.groupFilter == null ? "all" : pngExportScope())
+    : activeTab === "sectors" ? "sectors-" + shownSectorStageName()
+    : "standings";
+  const safeScope = scope.replace(/[\\/:*?\"<>|]/g, "-").trim();
+  return datedBase + "-" + safeScope + "." + extension;
+}
+function downloadBlob(blob, extension) {
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.href = url; link.download = exportFilename(extension);
+  link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function downloadPng(blob) { downloadBlob(blob, "png"); }
+function exportVisibleTableCsv(button) {
+  const csv = tableCsv(visibleTableData());
+  if (!csv) return;
+  button.disabled = true;
+  try {
+    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "csv");
+    flashExportButton(button, "&#10003;", "CSV downloaded");
+  } catch (error) {
+    console.error("Could not export results CSV", error);
+    button.title = "CSV export failed";
+  } finally {
+    button.disabled = false;
+  }
+}
+async function exportVisibleTablePng(button) {
+  button.disabled = true;
+  try {
+    const blob = await buildVisibleTablePng();
+    if (!blob) return;
+    downloadPng(blob);
+    flashExportButton(button, "&#10003;", "PNG downloaded");
+  } catch (error) {
+    console.error("Could not export results PNG", error);
+    button.title = "PNG export failed";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// Shared PNG pipeline: the visible-page button downloads this blob, while the
+// host's hidden WebView2 asks for the same blob to attach it to a Discord embed.
+async function buildVisibleTablePng({ includeTitle = true } = {}) {
+  const data = visibleTableData();
+  if (!data.rows.length) return null;
+  const flagSources = [...new Set(data.rows.map(row => row[1] && row[1].flag).filter(Boolean))];
+  const loaded = await Promise.all(flagSources.map(async src => [src, await loadExportFlag(src)]));
+  const flags = new Map(loaded.filter(([, image]) => image));
+  const canvas = drawResultsPng(data, flags, includeTitle);
+  return new Promise((resolve, reject) => canvas.toBlob(value =>
+    value ? resolve(value) : reject(new Error("PNG encoding failed")), "image/png"));
+}
+
+// Deliberately small host bridge. It never receives the Discord webhook: it only
+// returns the exact standings PNG already used by the page export, in forced dark
+// mode so the Discord image is stable across the operator's local page settings.
+window.acrLiveTimingExport = {
+  async standingsPng() {
+    if (!lastServer) throw new Error("No live state is available");
+    activeTab = "standings";
+    ov.theme = "dark";
+    applyTheme("dark");
+    syncThemeButton();
+    render(displayedView(lastServer));
+    await new Promise(requestAnimationFrame);
+    const blob = await buildVisibleTablePng({ includeTitle: false });
+    if (!blob) throw new Error("No standings with points to export");
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read PNG"));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
+    });
+  },
+  async rallyPng(group) {
+    if (!lastServer) throw new Error("No live state is available");
+    if (!Number.isInteger(group) || group < 0) throw new Error("Invalid rally group");
+    const all = lastServer.allStages || [];
+    const groups = effGroups(lastServer);
+    // Group 0 exports every stage of the host's published selection, exactly like
+    // picking "All stages" in the page's rally selector.
+    const selected = group === 0
+      ? all.filter(stage => !hostDiscarded(lastServer).has(stage.id))
+      : all.filter(stage => groups.get(stage.id) === group);
+    if (!selected.length)
+      throw new Error(group === 0 ? "There are no stages to export" : "The selected rally has no stages");
+    // Match selecting this rally in the page: it becomes the visible stage set,
+    // then the shared canvas exporter renders that board without its PNG title.
+    activeTab = "stages";
+    ov.groupFilter = group === 0 ? null : group;
+    groupSelection = new Set(selected.map(stage => stage.id));
+    ov.discarded = group === 0 ? null
+      : new Set(all.filter(stage => !groupSelection.has(stage.id)).map(stage => stage.id));
+    sortKey = "total";
+    // Force the historical stage board: during Racing the page would otherwise
+    // swap in the live sector board, which ignores the rally selection above.
+    ov.hideSplits = true;
+    ov.theme = "dark";
+    applyTheme("dark");
+    syncThemeButton();
+    render(displayedView(lastServer));
+    await new Promise(requestAnimationFrame);
+    const blob = await buildVisibleTablePng({ includeTitle: false });
+    if (!blob) throw new Error("No completed results in the selected rally");
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read PNG"));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
+    });
+  }
+};
+
+// Poll /state on a short interval. Plain short GETs proxy reliably through
+// Cloudflare Tunnel, unlike a long-lived SSE stream (HTTP/2 stream resets).
+// Relative: a host that serves the page under a folder serves its state there too.
+let polling = false;
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    const r = await fetch("state", { cache: "no-store" });
+    if (r.ok) applyServer(await r.json());
+  } catch (_) { /* transient; retry next tick */ }
+  finally { polling = false; }
+}
+syncThemeButton();
+initPanel();
+initScrollLayout();
+// The server bakes the current state into #statecache, so first paint comes from it
+// with no /state round-trip. A copy saved via the browser's "Save page as" opens as
+// file:// with no server behind it: the baked state renders and the settings panel
+// stays functional (recomputes are client-side) — so only poll when actually served.
+const saved = readStateCache();
+if (saved) applyServer(saved);
+if (location.protocol !== "file:") {
+  poll();
+  setInterval(poll, 1000);
+}
+</script>
+</body>
+</html>

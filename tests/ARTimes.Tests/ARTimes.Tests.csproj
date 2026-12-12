@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Runs anywhere, Linux included: what it checks needs no WPF. The application's
+       sources it tests are linked one by one. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\ARTimes\Elevation.cs" Link="Linked\Elevation.cs" />
+    <Compile Include="..\..\src\ARTimes\DataFolder.cs" Link="Linked\DataFolder.cs" />
+    <Compile Include="..\..\src\ARTimes\SingleInstance.cs" Link="Linked\SingleInstance.cs" />
+    <Compile Include="..\..\src\ARTimes\UI\WheelAmount.cs" Link="Linked\WheelAmount.cs" />
+  </ItemGroup>
+
+  <!-- The site client, and the catalog the application embeds: the tests of the
+       rallies read the same ids the application does. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ARTimes.Site\ARTimes.Site.csproj" />
+    <EmbeddedResource Include="..\..\src\ARTimes\assets\catalog.json" LogicalName="catalog.json" Link="Linked\catalog.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+</Project>

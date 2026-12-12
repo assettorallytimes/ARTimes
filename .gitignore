@@ -1,0 +1,18 @@
+# Debug captures / inputs (local only)
+inputs/
+*.pcap
+*.pcapng
+
+# Python
+__pycache__/
+*.pyc
+
+# Local tooling / IDE (but .github must stay versioned: workflows)
+.*/
+!.github/
+
+# .NET build output
+bin/
+obj/
+*.user
+publish/

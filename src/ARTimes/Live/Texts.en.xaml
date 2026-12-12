@@ -1,0 +1,272 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Texts of the Live screen (en). Keys start with "Live.". {0}, {1}… are filled by
+       the code; a text with line breaks keeps them with xml:space="preserve". -->
+
+  <!-- layout -->
+  <sys:String x:Key="Live.Advanced">Advanced</sys:String>
+  <sys:String x:Key="Live.Advanced.Tip">Show the results servers, the capture files and the activity log.</sys:String>
+  <sys:String x:Key="Live.Panel.Classification">Classification settings</sys:String>
+  <sys:String x:Key="Live.Panel.Page">Web page</sys:String>
+  <sys:String x:Key="Live.Panel.Discord">Discord</sys:String>
+  <sys:String x:Key="Live.Panel.Overlays">Overlays (OBS / streaming)</sys:String>
+  <sys:String x:Key="Live.Disclaimer">Unofficial fan-made tool — not affiliated with or endorsed by Kunos Simulazioni, Supernova Games Studios or 505 Games. "Assetto Corsa" is a trademark of its respective owners, used here only to indicate compatibility. Reads cleartext traffic only; never decrypts.</sys:String>
+
+  <!-- state -->
+  <sys:String x:Key="Live.State.Tip">Green = connected to a game server and reading times. Grey = searching for the server (join an ACR lobby).</sys:String>
+  <sys:String x:Key="Live.State.Starting">Starting…</sys:String>
+  <sys:String x:Key="Live.State.Connected">Connected</sys:String>
+  <sys:String x:Key="Live.State.Searching">Searching server…</sys:String>
+  <sys:String x:Key="Live.State.Server">Server {0}:{1}</sys:String>
+  <sys:String x:Key="Live.Status.Connected">Connected to {0}:{1}</sys:String>
+
+  <!-- stages and session -->
+  <sys:String x:Key="Live.Stages.Header">Stages</sys:String>
+  <sys:String x:Key="Live.Stages.Hint">Checked stages are shown as columns and used for grouping into rallies.</sys:String>
+  <sys:String x:Key="Live.Stages.None">(no stage yet)</sys:String>
+  <sys:String x:Key="Live.Stages.SelectAll">Select all</sys:String>
+  <sys:String x:Key="Live.Stages.UnselectAll">Unselect all</sys:String>
+  <sys:String x:Key="Live.Stages.Group">Group</sys:String>
+  <sys:String x:Key="Live.Stages.Ungroup">Ungroup</sys:String>
+  <sys:String x:Key="Live.Stages.GroupSelect.Tip">Select or unselect every stage in this rally.</sys:String>
+  <sys:String x:Key="Live.Stages.GroupName.Tip">Rally name shown on the web page. Press Enter or click elsewhere to apply.</sys:String>
+  <sys:String x:Key="Live.Rally">Rally {0}</sys:String>
+  <sys:String x:Key="Live.AllStages">All stages</sys:String>
+  <sys:String x:Key="Live.Session.Load">Load session…</sys:String>
+  <sys:String x:Key="Live.Session.Load.Tip">Load a session saved in the sessions folder (or any .pcap): the board is rebuilt from its packets, with the stage ticks and rally groups saved beside it, and the session goes on from there.</sys:String>
+  <sys:String x:Key="Live.Session.Load.Title">Load a session</sys:String>
+  <sys:String x:Key="Live.Session.Load.Confirm">The board is replaced by the loaded session's. The current session stays in its file.</sys:String>
+  <sys:String x:Key="Live.Session.Load.Confirm.Title">Load a session?</sys:String>
+  <sys:String x:Key="Live.Session.Folder.Tip">Open the sessions folder: every session is recorded there as it is played.</sys:String>
+  <sys:String x:Key="Live.Session.Reset">New session</sys:String>
+  <sys:String x:Key="Live.Session.Reset.Tip">Clear the board and start a new session (all stages and times). The current one stays in the sessions folder.</sys:String>
+  <sys:String x:Key="Live.PcapFilter">pcap capture (*.pcap)|*.pcap|All files (*.*)|*.*</sys:String>
+
+  <!-- classification settings -->
+  <sys:String x:Key="Live.Config.Penalty">DNF penalty: slowest +</sys:String>
+  <sys:String x:Key="Live.Config.Penalty.Tip">A driver without a time on a stage (retired or absent) is counted at the slowest finish (without its penalty) plus this many seconds, the game's own rule (shown in grey italic on the page). Not used for a game rally weekend once a stage is over: its stages count as the game's classification counts them.</sys:String>
+  <sys:String x:Key="Live.Config.DnfNoRejoin">DNF – No Rejoin</sys:String>
+  <sys:String x:Key="Live.Config.DnfNoRejoin.Tip">On: a first non-finished stage makes the driver permanently DNF for the rally. Later stage times remain visible but do not count in the general classification.</sys:String>
+  <sys:String x:Key="Live.Config.ProgressRange">Max progression range:</sys:String>
+  <sys:String x:Key="Live.Config.ProgressRange.Tip">Maximum span of the progression bar at the top of the page. The bar auto-fits the field (leader on the right, last running car on the left); this caps how wide it can stretch. Once the field spreads past it, the leader stays right-pinned and cars further back are hidden.</sys:String>
+  <sys:String x:Key="Live.Config.Fixed">Fixed</sys:String>
+  <sys:String x:Key="Live.Config.Fixed.Tip">On: the progression bar always spans the full range above, leader pinned on the right. Off: the bar auto-fits the running field (leader to last car), using the range as a maximum.</sys:String>
+  <sys:String x:Key="Live.Config.HideSplits">Hide split times</sys:String>
+  <sys:String x:Key="Live.Config.HideSplits.Tip">On: keep the usual stage columns while a stage is running and reveal only confirmed finish times. Off: show the live sector board, sorted by the latest split.</sys:String>
+  <sys:String x:Key="Live.Config.HideNations">Hide nationalities</sys:String>
+  <sys:String x:Key="Live.Config.HideNations.Tip">Privacy: when on, driver nationality flags are removed from the shared web page (local and public). Names and times still show. Turn on if you publish the page and would rather not expose other players' nationalities.</sys:String>
+
+  <!-- web page: local server, publication, title and description -->
+  <sys:String x:Key="Live.Web.Header">Local web server</sys:String>
+  <sys:String x:Key="Live.Web.Header.Tip">Serves the live classification page on this PC (open on the same LAN).</sys:String>
+  <sys:String x:Key="Live.Web.Port">Port:</sys:String>
+  <sys:String x:Key="Live.Web.Port.Tip">TCP port for the local web server. Change it only if 8080 is already in use.</sys:String>
+  <sys:String x:Key="Live.Web.Start">Start</sys:String>
+  <sys:String x:Key="Live.Web.Stop">Stop</sys:String>
+  <sys:String x:Key="Live.Web.Start.Tip">Start the local web server. The URL can be opened by anyone on the same local network. Click again to stop it.</sys:String>
+  <sys:String x:Key="Live.Web.LocalUrl.Tip">Local URL (same Wi-Fi / LAN). Click to select, then copy.</sys:String>
+  <sys:String x:Key="Live.OpenUrl.Tip">Open this URL in your default browser.</sys:String>
+  <sys:String x:Key="Live.Publish.Header">Publish (Cloudflare Tunnel)</sys:String>
+  <sys:String x:Key="Live.Publish.Header.Tip">Public https:// link so people outside your network can watch. No account, no port forwarding.</sys:String>
+  <sys:String x:Key="Live.Publish.Publish">Publish</sys:String>
+  <sys:String x:Key="Live.Publish.Unpublish">Unpublish</sys:String>
+  <sys:String x:Key="Live.Publish.Publish.Tip">Start Cloudflare Tunnel and generate a public shareable URL. Start the web server first. Click again to take the link offline.</sys:String>
+  <sys:String x:Key="Live.Publish.Url.Tip">Public URL to share. Stays valid while this app runs.</sys:String>
+  <sys:String x:Key="Live.Publish.Copy.Tip">Copy this link to the clipboard.</sys:String>
+  <sys:String x:Key="Live.Publish.Confirm.Title">Publish a public link?</sys:String>
+  <sys:String x:Key="Live.Publish.Confirm" xml:space="preserve">Publishing creates a public link on the internet. Anyone who has the link can see the leaderboard — including other drivers' pseudonyms and nationalities — for as long as this app stays open.&#10;&#10;Only share it with people who should see it. Continue?</sys:String>
+  <sys:String x:Key="Live.Publish.Confirm.NoNations" xml:space="preserve">Publishing creates a public link on the internet. Anyone who has the link can see the leaderboard — including other drivers' pseudonyms — for as long as this app stays open.&#10;&#10;Only share it with people who should see it. Continue?</sys:String>
+  <sys:String x:Key="Live.PageText.Header">Web page title &amp; description</sys:String>
+  <sys:String x:Key="Live.PageText.Header.Tip">Optional heading and blurb shown at the top of the shared web page. Leave empty to hide.</sys:String>
+  <sys:String x:Key="Live.PageText.Title.Tip">Page title (e.g. the event or championship name). Empty = hidden.</sys:String>
+  <sys:String x:Key="Live.PageText.Description.Tip">Page description shown under the title. Empty = hidden.</sys:String>
+
+  <!-- Discord -->
+  <sys:String x:Key="Live.Discord.Webhook">Webhook URL</sys:String>
+  <sys:String x:Key="Live.Discord.Webhook.Tip">Discord channel webhook URL. Stored encrypted locally for this Windows user.</sys:String>
+  <sys:String x:Key="Live.Discord.Show">Show webhook URL</sys:String>
+  <sys:String x:Key="Live.Discord.Hide">Hide webhook URL</sys:String>
+  <sys:String x:Key="Live.Discord.Hint">Post alert and results messages to Discord.</sys:String>
+  <sys:String x:Key="Live.Discord.Alert">Alert</sys:String>
+  <sys:String x:Key="Live.Discord.Alert.Tip">Post the public live link to Discord: the page the site shows for a rally launched from Home, else the published tunnel.</sys:String>
+  <sys:String x:Key="Live.Discord.Rally">Rally</sys:String>
+  <sys:String x:Key="Live.Discord.Rally.Tip">Post the selected rally's stage results image to Discord.</sys:String>
+  <sys:String x:Key="Live.Discord.RallyBox.Tip">Select the rally whose stage results will be posted.</sys:String>
+  <sys:String x:Key="Live.Discord.Standings">Standings</sys:String>
+  <sys:String x:Key="Live.Discord.Standings.Tip">Post the standings image to Discord. Requires at least one stage group.</sys:String>
+  <sys:String x:Key="Live.Discord.What.Alert">live alert</sys:String>
+  <sys:String x:Key="Live.Discord.What.Standings">standings</sys:String>
+  <sys:String x:Key="Live.Discord.What.Rally">rally {0}</sys:String>
+
+  <!-- overlays -->
+  <sys:String x:Key="Live.Overlays.Tip">Independent, resizable windows showing a single widget on a transparent background. Start the web server first — overlays load from it.</sys:String>
+  <sys:String x:Key="Live.Overlays.Hint">Floating windows for capture. Drag by the top bar, resize by the edges. Each is configured independently below.</sys:String>
+  <sys:String x:Key="Live.Overlays.Classification">Classification</sys:String>
+  <sys:String x:Key="Live.Overlays.Classification.Tip">Open / close the general classification overlay.</sys:String>
+  <sys:String x:Key="Live.Overlays.Progress">Progress</sys:String>
+  <sys:String x:Key="Live.Overlays.Progress.Tip">Open / close the live progression overlay.</sys:String>
+  <sys:String x:Key="Live.Overlays.Show">Show</sys:String>
+  <sys:String x:Key="Live.Overlays.Topmost.Tip">Keep this overlay above other windows (needed over a fullscreen game).</sys:String>
+  <sys:String x:Key="Live.Overlays.Lock.Tip">Click-through: the mouse passes to the game behind. The bar hides while locked; unlock here.</sys:String>
+  <sys:String x:Key="Live.Overlays.Background">Background:</sys:String>
+  <sys:String x:Key="Live.Overlays.Background.Tip">Overlay background opacity in %, in steps of 10 (100 = solid, 0 = fully transparent).</sys:String>
+  <sys:String x:Key="Live.Overlays.CopyUrl">Copy OBS source URL</sys:String>
+  <sys:String x:Key="Live.Overlays.CopyUrl.Tip">Copy the URL for an OBS Browser Source (transparent). In OBS: Sources → + → Browser, paste, then set Width/Height.</sys:String>
+  <sys:String x:Key="Live.Overlay.NoWebView2" xml:space="preserve">The overlay could not start its embedded browser (WebView2).&#10;&#10;{0}&#10;&#10;If the WebView2 Runtime is not installed, get it from:&#10;{1}</sys:String>
+
+  <!-- servers (advanced) -->
+  <sys:String x:Key="Live.Servers.Header">Servers</sys:String>
+  <sys:String x:Key="Live.Servers.Header.Tip">Send the results to a league or championship server. Nothing is sent before you confirm a preview.</sys:String>
+  <sys:String x:Key="Live.Servers.None">No server paired. Paste the key a server gave you, then Pair.</sys:String>
+  <sys:String x:Key="Live.Servers.Key.Tip">The acrlt1: key the server gave you. Check the host shown below before pairing.</sys:String>
+  <sys:String x:Key="Live.Servers.Key.Placeholder">Pairing key (acrlt1:…)</sys:String>
+  <sys:String x:Key="Live.Servers.Pair">Pair</sys:String>
+  <sys:String x:Key="Live.Servers.Pair.Tip">Pair with the server shown below. This is the first request made to it.</sys:String>
+  <sys:String x:Key="Live.Servers.KeyServer">Server: {0}</sys:String>
+  <sys:String x:Key="Live.Servers.Pairing">Pairing with {0}…</sys:String>
+  <sys:String x:Key="Live.Servers.Kept">Existing association kept.</sys:String>
+  <sys:String x:Key="Live.Servers.Selection.Tip">The stages to send: every ticked stage, or one rally.</sys:String>
+  <sys:String x:Key="Live.Servers.Send">Send…</sys:String>
+  <sys:String x:Key="Live.Servers.Save">Save…</sys:String>
+  <sys:String x:Key="Live.Servers.Send.Tip">Send the selection to the servers set to ▶, or save it as a JSON file when none is. A preview opens first.</sys:String>
+  <sys:String x:Key="Live.Servers.Folder.Tip">Open the results folder: a copy of every send.</sys:String>
+  <sys:String x:Key="Live.Servers.State.Expired">Expired — a new key is needed</sys:String>
+  <sys:String x:Key="Live.Servers.State.Refused">Refused — a new key is needed</sys:String>
+  <sys:String x:Key="Live.Servers.State.EndedActive">Ended — corrections only</sys:String>
+  <sys:String x:Key="Live.Servers.State.Active">Active</sys:String>
+  <sys:String x:Key="Live.Servers.State.Ended">Ended</sys:String>
+  <sys:String x:Key="Live.Servers.State.Paused">Paused</sys:String>
+  <sys:String x:Key="Live.Servers.State.Sending">Sending…</sys:String>
+  <sys:String x:Key="Live.Servers.NoToken.Tip">This association has no token any more.</sys:String>
+  <sys:String x:Key="Live.Servers.Active.Tip">Send… sends to this server; the web page shows its event. Click to pause.</sys:String>
+  <sys:String x:Key="Live.Servers.EndedActive.Tip">Send… sends to this server. Click to pause.</sys:String>
+  <sys:String x:Key="Live.Servers.Ended.Tip">The server ended this event. Click to send it a correction.</sys:String>
+  <sys:String x:Key="Live.Servers.Paused.Tip">Not sent to, and not shown on the web page. Click to resume.</sys:String>
+  <sys:String x:Key="Live.Servers.Authorization">Authorization: {0}</sys:String>
+  <sys:String x:Key="Live.Servers.Event">Event: {0}</sys:String>
+  <sys:String x:Key="Live.Servers.Expires">Expires: {0}</sys:String>
+  <sys:String x:Key="Live.Servers.Remove.Tip">Remove: delete this association and its token. A new key is then needed.</sys:String>
+  <sys:String x:Key="Live.Servers.RemoveFromList.Tip">Remove from the list.</sys:String>
+  <sys:String x:Key="Live.Servers.Remove.Confirm" xml:space="preserve">Remove {0}?&#10;&#10;Its token is deleted: sending to this event again needs a new key.</sys:String>
+  <sys:String x:Key="Live.Servers.Remove.Confirm.Title">Remove association?</sys:String>
+  <sys:String x:Key="Live.Servers.SuggestsPenalty">{0} — {1} suggests {2} s.</sys:String>
+  <sys:String x:Key="Live.Servers.SuggestsDnfOn">{0} — {1} suggests DNF – No Rejoin on.</sys:String>
+  <sys:String x:Key="Live.Servers.SuggestsDnfOff">{0} — {1} suggests DNF – No Rejoin off.</sys:String>
+  <sys:String x:Key="Live.Servers.SaveFile.Title">Save results</sys:String>
+  <sys:String x:Key="Live.Servers.SaveFile.Filter">JSON results (*.json)|*.json</sys:String>
+
+  <!-- preview of a send -->
+  <sys:String x:Key="Live.Preview.SaveTitle">Save results</sys:String>
+  <sys:String x:Key="Live.Preview.SendTitle">Send results</sys:String>
+  <sys:String x:Key="Live.Preview.Cancel">Cancel</sys:String>
+  <sys:String x:Key="Live.Preview.Save">Save…</sys:String>
+  <sys:String x:Key="Live.Preview.Send">Send</sys:String>
+  <sys:String x:Key="Live.Preview.Counts">{0} stage(s), {1} driver(s).</sys:String>
+  <sys:String x:Key="Live.Preview.Blocked">Cannot be sent yet</sys:String>
+  <sys:String x:Key="Live.Preview.BlockedHint">Wait for the game's session result, or leave the stage out: untick it for All stages, ungroup it for a rally.</sys:String>
+  <sys:String x:Key="Live.Preview.BeforePairing">{0}: {1} stage(s) started before pairing ({2}).</sys:String>
+  <sys:String x:Key="Live.Preview.Warnings">Warnings</sys:String>
+  <sys:String x:Key="Live.Preview.File">File</sys:String>
+  <sys:String x:Key="Live.Preview.Destinations">Destinations</sys:String>
+  <sys:String x:Key="Live.Preview.IdsInFile">{0} driver(s): their SteamID/EOS IDs will be written in clear to the file you choose.</sys:String>
+  <sys:String x:Key="Live.Preview.IdsSent">{0} driver(s): their SteamID/EOS IDs will be sent to {1}.</sys:String>
+  <sys:String x:Key="Live.Preview.CopySaved">A copy of each send is saved in {0}.</sys:String>
+
+  <!-- debug (advanced) -->
+  <sys:String x:Key="Live.Debug.Header">Debug</sys:String>
+  <sys:String x:Key="Live.Debug.ReplayPause">Replay pause (s):</sys:String>
+  <sys:String x:Key="Live.Debug.ReplayPause.Tip">Seconds to wait after each classification change while replaying, so the evolution is visible on the page. 0 = replay as fast as possible.</sys:String>
+  <sys:String x:Key="Live.Debug.Replay">Replay a .pcap…</sys:String>
+  <sys:String x:Key="Live.Debug.StopReplay">Stop replay</sys:String>
+  <sys:String x:Key="Live.Debug.Replay.Tip">Load a recorded .pcap and replay it through the decoder to rebuild the classification offline (live capture is paused during replay). Click again while running to stop.</sys:String>
+  <sys:String x:Key="Live.Debug.Replay.Title">Replay a capture</sys:String>
+
+  <!-- activity log (advanced) -->
+  <sys:String x:Key="Live.Log.Header">Activity log</sys:String>
+  <sys:String x:Key="Live.Log.Tip">Live activity: server detection, finishers, connection state.</sys:String>
+  <sys:String x:Key="Live.Log.Ready">Ready. Join an ACR lobby — the server is detected automatically.</sys:String>
+  <sys:String x:Key="Live.Log.SettingsSetAside">Settings could not be read ({0}); defaults are used and the old file is kept as {1}.</sys:String>
+  <sys:String x:Key="Live.Log.SettingsKept">Settings could not be read ({0}); defaults are used and this session will not save over them.</sys:String>
+  <sys:String x:Key="Live.Log.NoInterface">No network interface found.</sys:String>
+  <sys:String x:Key="Live.Log.SniffError">Sniff error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.InvalidPort">Invalid port.</sys:String>
+  <sys:String x:Key="Live.Log.WebError">Web server error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.WebStopped">Web server stopped.</sys:String>
+  <sys:String x:Key="Live.Log.StartWebFirst">Start the web server first.</sys:String>
+  <sys:String x:Key="Live.Log.CloudflaredFailed">cloudflared not downloaded: {0}</sys:String>
+  <sys:String x:Key="Live.Log.CloudflaredNotReady">cloudflared not ready yet (downloading).</sys:String>
+  <sys:String x:Key="Live.Log.PublicUrl">Public URL: {0}  (wait for "link is now live" before opening)</sys:String>
+  <sys:String x:Key="Live.Log.TunnelReady">Tunnel connected — link is now live: {0}</sys:String>
+  <sys:String x:Key="Live.Log.TunnelEnded">Tunnel ended unexpectedly (exit code {0}) — publish again to create a new link.</sys:String>
+  <sys:String x:Key="Live.Log.TunnelError">Tunnel error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.RallyPageClosed">Rally over: the live page opened for it is stopped.</sys:String>
+  <sys:String x:Key="Live.Log.TunnelStopped">Tunnel stopped — the public link is now offline.</sys:String>
+  <sys:String x:Key="Live.Log.ObsUrlCopied">OBS source URL copied: {0}</sys:String>
+  <sys:String x:Key="Live.Log.ClipboardError">Clipboard error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.NoUrl">No URL yet.</sys:String>
+  <sys:String x:Key="Live.Log.LinkCopied">Link copied to the clipboard.</sys:String>
+  <sys:String x:Key="Live.Log.CopyError">Copy error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.OpenUrlError">Open URL error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.OpenFolderError">Open folder error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.DiscordNeedsUrl">Discord alert needs a published public URL.</sys:String>
+  <sys:String x:Key="Live.Log.DiscordStandingsNeedsWeb">Start the web server before exporting Discord standings.</sys:String>
+  <sys:String x:Key="Live.Log.DiscordSelectRally">Select a rally before exporting its Discord results.</sys:String>
+  <sys:String x:Key="Live.Log.DiscordRallyNeedsWeb">Start the web server before exporting a Discord rally.</sys:String>
+  <sys:String x:Key="Live.Log.DiscordInvalidWebhook">Enter a valid HTTPS Discord webhook URL first.</sys:String>
+  <sys:String x:Key="Live.Log.DiscordSent">Discord {0} sent.</sys:String>
+  <sys:String x:Key="Live.Log.DiscordError">Discord {0} error: {1}</sys:String>
+  <sys:String x:Key="Live.Log.SessionNotLoaded">Session not loaded: {0}</sys:String>
+  <sys:String x:Key="Live.Log.SessionLoading">Loading session {0} …</sys:String>
+  <sys:String x:Key="Live.Log.SessionLoaded">Session loaded: {0} packets, {1} stage(s).</sys:String>
+  <sys:String x:Key="Live.Log.SessionNoSettings">No .json of the same name beside it: stage ticks and rally groups start afresh.</sys:String>
+  <sys:String x:Key="Live.Log.HeldPackets">{0} live packets received while loading, applied after it.</sys:String>
+  <sys:String x:Key="Live.Log.Replaying">Replaying {0} … (pause {1}s per update)</sys:String>
+  <sys:String x:Key="Live.Log.ReplayStopped">Replay stopped ({0} UDP packets).</sys:String>
+  <sys:String x:Key="Live.Log.ReplayDone">Replay done ({0} UDP packets).</sys:String>
+  <sys:String x:Key="Live.Log.ReplayError">Replay error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.OverlayNeedsWeb">Start the web server first — overlays load from it.</sys:String>
+  <sys:String x:Key="Live.Log.OverlayError">Overlay error: {0}</sys:String>
+  <sys:String x:Key="Live.Log.SelectToGroup">Select at least one stage to group.</sys:String>
+  <sys:String x:Key="Live.Log.PairingError">Pairing: {0}</sys:String>
+  <sys:String x:Key="Live.Log.AlreadyPaired">Already paired: {0}</sys:String>
+  <sys:String x:Key="Live.Log.Paired">Paired: {0}.</sys:String>
+  <sys:String x:Key="Live.Log.IgnoredSettings">Invalid event setting(s) from {0} ignored: {1}.</sys:String>
+  <sys:String x:Key="Live.Log.PairingFailed">Pairing with {0} failed: {1}</sys:String>
+  <sys:String x:Key="Live.Log.PenaltySetBy">DNF penalty set to {0} s by {1}.</sys:String>
+  <sys:String x:Key="Live.Log.DnfOnBy">DNF – No Rejoin turned on by {0}.</sys:String>
+  <sys:String x:Key="Live.Log.DnfOffBy">DNF – No Rejoin turned off by {0}.</sys:String>
+  <sys:String x:Key="Live.Log.Removed">Removed: {0}.</sys:String>
+  <sys:String x:Key="Live.Log.ResultsSaved">Results saved: {0}</sys:String>
+  <sys:String x:Key="Live.Log.ResultsNotSaved">Results not saved: {0}</sys:String>
+  <sys:String x:Key="Live.Log.CopyNotSaved">Copy of the send to {0} not saved: {1}</sys:String>
+  <sys:String x:Key="Live.Log.ResultsSent">Results ({0}) to {1}: {2}</sys:String>
+
+  <sys:String x:Key="Live.Panel.Site">assettorallytimes</sys:String>
+  <sys:String x:Key="Live.Site.Hint">A free weekend, not launched from Home: send the results of a rally group to your account on assettorallytimes.com, after a preview.</sys:String>
+  <sys:String x:Key="Live.Site.Hint.Rally">You are hosting {0}, a rally of the site without a program: once it is over, send the results of its rally group here, after a preview. They go for this rally, then ARTimes ends it.</sys:String>
+  <sys:String x:Key="Live.Site.Group.Tip">The rally group to send (Stages: group the stages of a weekend into a rally).</sys:String>
+  <sys:String x:Key="Live.Site.Send">Send to assettorallytimes</sys:String>
+  <sys:String x:Key="Live.Site.NoKey">Paste your assettorallytimes key in Settings to send results.</sys:String>
+  <sys:String x:Key="Live.Site.DuringRally">A rally launched from Home is being captured: its results go to the site by themselves.</sys:String>
+  <sys:String x:Key="Live.Site.NoGroup">No rally group yet: group the stages of the weekend into a rally first.</sys:String>
+  <sys:String x:Key="Live.Site.Sending">Sending {0}…</sys:String>
+  <sys:String x:Key="Live.Site.Sent">{0} sent to {1}.</sys:String>
+  <sys:String x:Key="Live.Site.SentRally">{0} sent to {1} for {2}: the rally is over.</sys:String>
+  <sys:String x:Key="Live.Site.NotSent">{0} not sent: {1}</sys:String>
+  <sys:String x:Key="Live.Preview.SiteTitle">Send to assettorallytimes</sys:String>
+  <sys:String x:Key="Live.Preview.SiteFree">Sent as a free weekend of your account. Sending the same group again replaces it.</sys:String>
+  <sys:String x:Key="Live.Preview.ForRally">{0}, for the rally {1}</sys:String>
+  <sys:String x:Key="Live.Preview.SiteRally">Sent for the rally {0}, as its host: the site files it with that rally, and in its championship if it has one. Once the site has taken it, ARTimes ends the rally.</sys:String>
+  <sys:String x:Key="Live.SiteRally.Host">Rally of the site: {0}</sys:String>
+  <sys:String x:Key="Live.SiteRally.Witness">Witness capture: {0}</sys:String>
+  <sys:String x:Key="Live.SiteRally.LivePage">Live page on the site: {0}</sys:String>
+  <sys:String x:Key="Live.SiteRally.LivePage.Tip">The site shows this page to spectators: no tunnel to publish, and they do not load your connection.</sys:String>
+  <sys:String x:Key="Live.SiteRally.LivePageLost">The site no longer shows the live page: publish it (Cloudflare Tunnel) to share it.</sys:String>
+  <sys:String x:Key="Live.SiteRally.Page.Championship">Championship: {0}</sys:String>
+  <sys:String x:Key="Live.SiteRally.Page.Link">The rally on Assetto Rally Times: {0}</sys:String>
+  <sys:String x:Key="Live.Log.PublishForRally">The site does not show the live page of this rally: publishing it (Cloudflare Tunnel).</sys:String>
+  <sys:String x:Key="Live.SiteRally.Locked">During a rally of the site, the board classifies as the game does: the penalty and DNF – No Rejoin settings are put back afterwards.</sys:String>
+  <sys:String x:Key="Live.Log.BoardLockedDuringRally">No new session, loaded session or change of the groups while a rally of the site is captured: the results sent would lose stages.</sys:String>
+  <sys:String x:Key="Live.Log.NoReplayDuringRally">No replay while a rally of the site is captured: it would be sent with it.</sys:String>
+</ResourceDictionary>

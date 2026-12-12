@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything but the interface: capture, decoding, session, web page, publication.
+       No WPF. The folder is self-contained (sources and embedded data), and the host
+       application supplies the content catalog and its own identity at startup:
+       see CatalogSource and AppInfo. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ACRLiveTiming</RootNamespace>
+    <AssemblyName>ACRLiveTiming.Core</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <!-- [LibraryImport] generates its P/Invoke marshalling as unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Code-style rules run in the build, as in the application's project (the XML
+         documentation file makes the compiler report unused usings). It stays out of
+         the output folder: nothing but the dll goes to the host. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyDocumentationFileToOutputDirectory>false</CopyDocumentationFileToOutputDirectory>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsPackable>false</IsPackable>
+    <Copyright>Copyright (C) 2026 Florent DESCHAMPS</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <Authors>Florent DESCHAMPS</Authors>
+    <Company>Florent DESCHAMPS</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Not in the WPF SDK's implicit usings either: the sources name them. -->
+    <Using Remove="System.IO" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Web UI served over HTTP. -->
+    <EmbeddedResource Include="Web\index.html" />
+    <!-- Property layouts: they go with the decoder. The content catalog does not:
+         the application supplies it. -->
+    <EmbeddedResource Include="Content\acr-replayout.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DPAPI; part of the Windows desktop runtime, not of the base one. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

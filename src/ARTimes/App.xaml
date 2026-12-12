@@ -1,0 +1,13 @@
+<Application x:Class="ARTimes.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Theme/Theme.xaml"/>
+        <!-- English texts; Texts.Use swaps this dictionary for another language. -->
+        <ResourceDictionary Source="Languages/en.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

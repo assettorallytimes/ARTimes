@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ARTimes</RootNamespace>
+    <AssemblyName>ARTimes</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The logo of Assetto Rally Times, used with its permission (not under the GPL). -->
+    <ApplicationIcon>assets\ARTimes.ico</ApplicationIcon>
+    <LangVersion>latest</LangVersion>
+    <!-- [LibraryImport] generates its P/Invoke marshalling as unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Unused usings fail the build: the compiler reports them only when it also
+         writes the XML documentation file, which is neither required for every
+         member (CS1591) nor published. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <!-- x64 only: the overlay windows P/Invoke Get/SetWindowLongPtr, which 32-bit
+         user32.dll does not export. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <Copyright>Copyright (C) 2026 Florent DESCHAMPS</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <!-- Fallback outside a Git checkout. A development build in a checkout takes the
+         latest version tag instead (below); a release passes -p:Version=x.y.z. -->
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix>dev</VersionSuffix>
+    <Authors>Florent DESCHAMPS</Authors>
+    <Company>Florent DESCHAMPS</Company>
+    <Product>ARTimes</Product>
+    <AssemblyTitle>ARTimes</AssemblyTitle>
+    <Description>Companion of Assetto Rally Times for Assetto Corsa Rally: live timing of multiplayer rallies, rally weekends written into the game's save, results sent to assettorallytimes.com.</Description>
+  </PropertyGroup>
+
+  <!-- A development build reports the latest release it is based on (v1.2.3 gives
+       1.2.3-dev). An explicit release Version bypasses this target. -->
+  <Target Name="SetDevelopmentVersionFromGitTag"
+          BeforeTargets="GetAssemblyVersion"
+          Condition="'$(Version)' == '$(VersionPrefix)-$(VersionSuffix)'">
+    <PropertyGroup>
+      <_NullDevice Condition="$([MSBuild]::IsOSPlatform('Windows'))">NUL</_NullDevice>
+      <_NullDevice Condition="!$([MSBuild]::IsOSPlatform('Windows'))">/dev/null</_NullDevice>
+      <_GitSafeDirectory>$([System.String]::Copy('$(MSBuildProjectDirectory)').Replace('\', '/'))</_GitSafeDirectory>
+    </PropertyGroup>
+    <Exec Command="git -c safe.directory=$(_GitSafeDirectory) describe --tags --abbrev=0 2&gt;$(_NullDevice)"
+          ConsoleToMSBuild="true"
+          IgnoreExitCode="true"
+          StandardOutputImportance="Low"
+          StandardErrorImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_LatestGitTagOutput" />
+    </Exec>
+    <PropertyGroup Condition="'$(_LatestGitTagOutput)' != ''">
+      <_LatestGitTag>$([System.String]::Copy('$(_LatestGitTagOutput)').Trim())</_LatestGitTag>
+      <_LatestGitTag>$([System.Text.RegularExpressions.Regex]::Replace('$(_LatestGitTag)', '^v', ''))</_LatestGitTag>
+      <Version>$(_LatestGitTag)-$(VersionSuffix)</Version>
+    </PropertyGroup>
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\lib\ACRLiveTiming.Core\ACRLiveTiming.Core.csproj" />
+    <ProjectReference Include="..\..\lib\ACRSaveManager.Core\ACRSaveManager.Core.csproj" />
+    <ProjectReference Include="..\ARTimes.Site\ARTimes.Site.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The community catalog (CC BY 4.0), one copy for both libraries: names of
+         stages, cars, calendars and race options. App hands it to them at startup. -->
+    <EmbeddedResource Include="assets\catalog.json" LogicalName="catalog.json" />
+    <EmbeddedResource Include="assets\ARTimes.png" LogicalName="ARTimes.png" />
+    <Resource Include="assets\ARTimes.ico" />
+    <AssemblyMetadata Include="DiscordAvatarUrl" Value="$(DiscordAvatarUrl)"
+                      Condition="'$(DiscordAvatarUrl)' != ''" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Streaming overlay windows host the local page in an embedded browser. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+</Project>

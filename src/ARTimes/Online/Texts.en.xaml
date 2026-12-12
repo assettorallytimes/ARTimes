@@ -1,0 +1,116 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Texts of the account of assettorallytimes.com and of a rally launched (en):
+       the account key, the site's refusals, the launch, the run's progress. -->
+  <sys:String x:Key="Dialog.Ok">OK</sys:String>
+
+  <sys:String x:Key="Account.NotAKey">This is not an assettorallytimes key: it starts with acr_ and is pasted whole, as the site showed it.</sys:String>
+  <sys:String x:Key="Account.KeyRefused">The site does not know this key: it may have been revoked. Generate a new key on the site (My account › Companion) and paste it in Settings.</sys:String>
+  <sys:String x:Key="Account.NotSaved">The key is right, but ARTimes could not keep it: {0}</sys:String>
+  <sys:String x:Key="Account.CompanionGone">The companion's key is no longer there.</sys:String>
+  <sys:String x:Key="Account.Connected">Connected as {0}.</sys:String>
+  <sys:String x:Key="Account.Companion.Text">The Assetto Rally Times companion on this PC already has a key. ARTimes can use the same one.</sys:String>
+  <sys:String x:Key="Account.Companion.Use">Use it</sys:String>
+  <sys:String x:Key="Account.Shared">ARTimes and the companion can share the same key. Revoking it on the site cuts both: paste the new key into each.</sys:String>
+  <sys:String x:Key="Account.State.Checking">Checking the key with the site…</sys:String>
+  <sys:String x:Key="Account.State.Unreachable">The key is kept, but the site could not be reached: {0}</sys:String>
+  <sys:String x:Key="Account.State.OtherAccount">ARTimes runs as administrator under another Windows account than yours: your key is encrypted for your account and cannot be read here. It stays as it is; to change it, start ARTimes again from your account.</sys:String>
+  <sys:String x:Key="Account.State.Unreadable">The key kept here cannot be read by this Windows account (it was saved by another one). Paste your key again, or remove it.</sys:String>
+  <sys:String x:Key="Account.State.Refused">The site refused the key in use: it was removed. Generate a new key on the site (My account › Companion) and paste it in Settings.</sys:String>
+
+  <sys:String x:Key="Site.Error.Network">The site could not be reached. Check the connection; ARTimes tries again.</sys:String>
+  <sys:String x:Key="Site.Error.Server">The site is having trouble. ARTimes tries again later.</sys:String>
+  <sys:String x:Key="Site.Error.RateLimited">The site asks to slow down. ARTimes tries again in a moment.</sys:String>
+  <sys:String x:Key="Site.Error.KeyRefused">The site refused the key: generate a new key on the site (My account › Companion) and paste it in Settings.</sys:String>
+  <sys:String x:Key="Site.Error.NotHost">Your account is not a host of this rally.</sys:String>
+  <sys:String x:Key="Site.Error.NotParticipant">Your account is neither a host nor a participant of this rally.</sys:String>
+  <sys:String x:Key="Site.Error.Forbidden">The site does not allow it.</sys:String>
+  <sys:String x:Key="Site.Error.NotFound">The site no longer knows this rally.</sys:String>
+  <sys:String x:Key="Site.Error.Cancelled">The rally was cancelled on the site.</sys:String>
+  <sys:String x:Key="Site.Error.Closed">The rally is closed on the site: it takes nothing more.</sys:String>
+  <sys:String x:Key="Site.Error.TooLarge">The results are too large for the site.</sys:String>
+  <sys:String x:Key="Site.Error.Invalid">The site refused the content.</sys:String>
+  <sys:String x:Key="Site.Error.Outdated">This version of ARTimes is too old for the site: update ARTimes.</sys:String>
+  <sys:String x:Key="Site.Error.Unexpected">The site gave an unexpected answer.</sys:String>
+  <sys:String x:Key="Site.Error.SiteSays">The site says: {0}</sys:String>
+
+  <sys:String x:Key="Run.Waiting">waiting for the first stage</sys:String>
+  <sys:String x:Key="Run.ByHand">results to send from Live</sys:String>
+  <sys:String x:Key="Run.OtherCalendar">the lobby runs another rally than this one</sys:String>
+  <sys:String x:Key="Run.Sent">{0}/{1} stages sent</sys:String>
+  <sys:String x:Key="Run.Shrunk">{0}/{1} stages sent; the Live board lost some, nothing more goes</sys:String>
+  <sys:String x:Key="Run.Closing">{0}/{1} stages sent, waiting for the last drivers</sys:String>
+  <sys:String x:Key="Run.FinishedPending">finished, results being sent</sys:String>
+  <sys:String x:Key="Run.Finished">finished, results sent</sys:String>
+  <sys:String x:Key="Run.FinishedShrunk">finished with {0}/{1} stages on the site: the Live board lost some, the last results did not go</sys:String>
+  <sys:String x:Key="Run.StoppedPending">stopped, a send still waiting</sys:String>
+  <sys:String x:Key="Run.Stopped">stopped</sys:String>
+  <sys:String x:Key="Run.OtherAccount">waiting: the key in use is another account's than the one that launched the rally</sys:String>
+  <sys:String x:Key="Run.Faulted">error reading Live, nothing new goes (details in ARTimes.log)</sys:String>
+  <sys:String x:Key="Run.Halted">sending halted</sys:String>
+  <sys:String x:Key="Run.Retrying">a send failed, trying again</sys:String>
+  <sys:String x:Key="Run.Adopted">another weekend than the program</sys:String>
+  <sys:String x:Key="Adopt.Title">Send this weekend for {0}?</sys:String>
+  <sys:String x:Key="Adopt.Text">The multiplayer lobby runs another weekend than this rally's. ARTimes can send it as its results all the same: it then follows it stage by stage instead of the program, to the end. This choice holds for the whole rally.</sys:String>
+  <sys:String x:Key="Adopt.Ranked">Ranked rally: the site will see that the stages are not the program's and put the results in review. An admin will validate or cancel them; nothing counts for the RR before.</sys:String>
+  <sys:String x:Key="Adopt.Classic">Classic rally: the site does not compare the stages and will publish these results as they are for this rally. Check that this is the weekend played for it.</sys:String>
+  <sys:String x:Key="Adopt.Gone">Nothing was sent: the multiplayer lobby no longer runs the weekend you accepted, or the rally is over. If it runs another one, Home offers it.</sys:String>
+  <sys:String x:Key="Adopt.Played">Run in the multiplayer lobby</sys:String>
+  <sys:String x:Key="Adopt.Planned">The rally's program</sys:String>
+  <sys:String x:Key="Adopt.Stage">SS{0} (day {1}): {2}</sys:String>
+  <sys:String x:Key="Adopt.Send">Send for this rally</sys:String>
+  <sys:String x:Key="Adopt.Wait">Wait for its weekend</sys:String>
+  <sys:String x:Key="Run.Stop">Stop</sys:String>
+  <sys:String x:Key="Run.Stop.Tip">Stop the rally before its end: the capture stops sending, and the site marks the rally stopped.</sys:String>
+
+  <sys:String x:Key="Launch.Title">Launch {0}</sys:String>
+  <sys:String x:Key="Launch.Retry">Retry</sys:String>
+  <sys:String x:Key="Launch.Anyway">Launch anyway</sys:String>
+  <sys:String x:Key="Launch.Cancel">Cancel</sys:String>
+  <sys:String x:Key="Launch.AnywayHint">Launch anyway writes nothing: use it once you have set the rally and its car up yourself in the game's online Rally Weekend. The site is told so.</sys:String>
+  <sys:String x:Key="Launch.Why.GameRunning">The game is running and its online Rally Weekend, or the car selected, is not this rally's. Close the game and retry, or set them up in the game yourself.</sys:String>
+  <sys:String x:Key="Launch.Why.AntiCheat">An anti-cheat sits beside the game ({0}): ARTimes writes nothing to its saves. Set the rally up in the game yourself.</sys:String>
+  <sys:String x:Key="Launch.Why.RallyInProgress">A rally is under way in the save: finish it or retire from it in the game, then retry.</sys:String>
+  <sys:String x:Key="Launch.Why.NoWeekend">The save holds no online Rally Weekend yet: set one up once in the game, close it, then retry.</sys:String>
+  <sys:String x:Key="Launch.Why.Unknown">The rally names stages or options this ARTimes does not know: update ARTimes.</sys:String>
+  <sys:String x:Key="Launch.Why.Invalid">The game would refuse this rally: it has to be corrected on the site.</sys:String>
+  <sys:String x:Key="Launch.Why.Differs">The online Rally Weekend of the save is not this rally.</sys:String>
+  <sys:String x:Key="Launch.Why.Error">The save could not be written: {0}</sys:String>
+  <sys:String x:Key="Launch.NotKept">The launch could not be kept in the data folder: {0}</sys:String>
+  <sys:String x:Key="Launch.Declined">Windows did not restart ARTimes as administrator: the prompt was declined. Nothing was launched.</sys:String>
+  <sys:String x:Key="Launch.UnreadableAsAdmin">The rally launched kept on this PC cannot be read under this Windows account: it stays as it is for the account that launched it. Start ARTimes from that account to carry it on.</sys:String>
+  <sys:String x:Key="Launch.OtherAccount">Windows restarted ARTimes as administrator under another Windows account, which can read neither the rally launched nor the assettorallytimes key. Nothing was launched: launch the rally from a Windows account that is administrator.</sys:String>
+  <sys:String x:Key="Launch.Unreadable">The rally launched last time could not be read back: its file was changed, damaged or comes from another Windows account. It is forgotten, with the results that were waiting to be sent; the site will show the rally to its admins.</sys:String>
+
+  <sys:String x:Key="Again.Title.Host">Launch {0} again?</sys:String>
+  <sys:String x:Key="Again.Title.Witness">Capture {0} as witness again?</sys:String>
+  <sys:String x:Key="Again.Text.Host">The whole results of this rally went to the site on {0}. Launching it again starts a new race, whose results replace the ones the site has from the first send.</sys:String>
+  <sys:String x:Key="Again.Text.Witness">Your witness capture of this rally went to the site on {0}. Capturing again sends another one beside it; the site takes two at most per account for a rally.</sys:String>
+  <sys:String x:Key="Again.Ranked">Ranked rally: the site marks it as run again, and an admin decides whether the new result counts.</sys:String>
+  <sys:String x:Key="Again.Launch">Launch again</sys:String>
+  <sys:String x:Key="Again.Witness">Capture again</sys:String>
+
+  <sys:String x:Key="Resume.Title">Resume the rally?</sys:String>
+  <sys:String x:Key="Resume.Text.Host">ARTimes closed while it hosted {0} (launched {1}).</sys:String>
+  <sys:String x:Key="Resume.Text.Witness">ARTimes closed while it captured {0} as a witness (launched {1}).</sys:String>
+  <sys:String x:Key="Resume.Hint">Resume: the capture goes on, with the session left on disk. Stop: the site marks the rally stopped.</sys:String>
+  <sys:String x:Key="Resume.Resume">Resume</sys:String>
+  <sys:String x:Key="Resume.Stop">Stop the rally</sys:String>
+  <sys:String x:Key="Resume.NoSession">The session of this rally was not found on disk: Live starts again from an empty board. The site keeps the {0} stages it already has; the next ones will not go, since the results would hold fewer.</sys:String>
+  <sys:String x:Key="Resume.BeforeLaunch">Answer for this rally first, then click again to launch the new one.</sys:String>
+  <sys:String x:Key="Resume.Declined">Windows did not restart ARTimes as administrator: the prompt was declined. The rally will be offered again at the next start.</sys:String>
+
+  <sys:String x:Key="Run.GiveUp">Give up the send…</sys:String>
+  <sys:String x:Key="Run.GiveUp.Tip">Delete what waits to be sent to the site for this rally, after you confirm.</sys:String>
+  <sys:String x:Key="GiveUp.Title">Give up the send of {0}?</sys:String>
+  <sys:String x:Key="GiveUp.Text">ARTimes cannot send the site what is left of this rally, and tries again until you give it up. Giving up deletes it for good: the site keeps only what it already has, and will not know the rally is over. If the site is only down, rather wait.</sys:String>
+  <sys:String x:Key="GiveUp.Confirm">Give up the send</sys:String>
+  <sys:String x:Key="GiveUp.Keep">Keep trying</sys:String>
+  <sys:String x:Key="Stop.Title">Stop {0}?</sys:String>
+  <sys:String x:Key="Stop.Text.Host">The rally is not over. The stages already sent stay on the site; it marks the rally stopped, ARTimes sends nothing more and stops the live page opened for the rally.</sys:String>
+  <sys:String x:Key="Stop.Text.Witness">The rally is not over. Stopping ends your witness capture; the host's goes on.</sys:String>
+  <sys:String x:Key="Stop.Text.ByHand">No results have gone for this rally yet. Stopping marks it stopped on the site and stops the live page opened for it; the board's results can then only go as a free weekend.</sys:String>
+  <sys:String x:Key="Stop.Text.Over">Every stage is over: ARTimes is waiting two minutes for late corrections. Stopping now sends the result as it is, complete.</sys:String>
+  <sys:String x:Key="Stop.Keep">Keep capturing</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,219 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Texts of the Rallies screen (en). Keys start with "Rallies.". Texts with
+       line breaks or double spaces keep them with xml:space="preserve". -->
+  <sys:String x:Key="Rallies.Title">Rallies</sys:String>
+  <sys:String x:Key="Rallies.Status.Ready">Ready.</sys:String>
+  <sys:String x:Key="Rallies.Save.Header">Player data save file (.sav)</sys:String>
+  <sys:String x:Key="Rallies.Save.VersionTip">Engine build of this save — the game version is not stored in it</sys:String>
+  <sys:String x:Key="Rallies.Save.Select">Select…</sys:String>
+  <sys:String x:Key="Rallies.Save.OpenFolder">Open folder</sys:String>
+  <sys:String x:Key="Rallies.Save.Restore">Restore</sys:String>
+  <sys:String x:Key="Rallies.Save.Backup">Backup</sys:String>
+  <sys:String x:Key="Rallies.Save.ExportJson">Export JSON</sys:String>
+  <sys:String x:Key="Rallies.Save.ExportJsonTip">The whole save, decoded, as a JSON file to read</sys:String>
+  <sys:String x:Key="Rallies.Save.Car">Car</sys:String>
+  <sys:String x:Key="Rallies.Save.CarTip">The car the game's menus show for every mode, until another is picked there</sys:String>
+  <sys:String x:Key="Rallies.Save.WriteCar">Write car</sys:String>
+  <sys:String x:Key="Rallies.Save.WriteCarTip">Write this car to the save, and nothing else</sys:String>
+  <sys:String x:Key="Rallies.Save.BrowseTitle">Select player data save file</sys:String>
+  <sys:String x:Key="Rallies.Save.BrowseFilter">Save files (*.sav)|*.sav|All files (*.*)|*.*</sys:String>
+  <sys:String x:Key="Rallies.Save.Selected">File selected: {0}</sys:String>
+  <sys:String x:Key="Rallies.Save.BackupError">Backup error</sys:String>
+  <sys:String x:Key="Rallies.Save.RestoreError">Restore error</sys:String>
+  <sys:String x:Key="Rallies.Save.ExportTitle">Export player save as JSON</sys:String>
+  <sys:String x:Key="Rallies.Save.ExportFilter">JSON files (*.json)|*.json|All files (*.*)|*.*</sys:String>
+  <sys:String x:Key="Rallies.Save.Exported" xml:space="preserve">✓  JSON exported: {0}  ({1} bytes parsed)</sys:String>
+  <sys:String x:Key="Rallies.Save.ExportError">Export error</sys:String>
+  <sys:String x:Key="Rallies.Save.NonePicked">No save picked.</sys:String>
+  <sys:String x:Key="Rallies.Save.UnderWayTip">A rally is under way in this save: finish or retire from it in the game first.</sys:String>
+  <sys:String x:Key="Rallies.Save.FileRequired">Please select a .sav save file first.</sys:String>
+  <sys:String x:Key="Rallies.Save.FileRequiredTitle">File required</sys:String>
+  <sys:String x:Key="Rallies.Save.NotFound" xml:space="preserve">File not found:&#10;{0}</sys:String>
+  <sys:String x:Key="Rallies.Save.NotFoundTitle">File not found</sys:String>
+  <sys:String x:Key="Rallies.Offline">Offline Rally Weekend</sys:String>
+  <sys:String x:Key="Rallies.Online">Online Rally Weekend</sys:String>
+  <sys:String x:Key="Rallies.SingleStage">Single Stage</sys:String>
+  <sys:String x:Key="Rallies.OnlineSingleStage">Online Single Stage</sys:String>
+  <sys:String x:Key="Rallies.FreePractice">Free Practice</sys:String>
+  <sys:String x:Key="Rallies.SingleTip">The rally's first stage in Single Stage, offline and online, and in Free Practice: the rally's rules and that stage's weather, and the stage selection they share. The car stays.</sys:String>
+  <sys:String x:Key="Rallies.Weekend.UnderWay">Rally under way · {0}</sys:String>
+  <sys:String x:Key="Rallies.Weekend.Unreadable">Does not read</sys:String>
+  <sys:String x:Key="Rallies.Weekend.NotSetUp">Not set up in the game yet</sys:String>
+  <sys:String x:Key="Rallies.Weekend.SetUpFirst">Set this Rally Weekend up once in the game first.</sys:String>
+  <sys:String x:Key="Rallies.Weekend.UnderWayTip">A rally is under way in this weekend: finish or retire from it in the game first.</sys:String>
+  <sys:String x:Key="Rallies.Weekend.UnreadableTip">This weekend of the save does not read.</sys:String>
+  <sys:String x:Key="Rallies.Weekend.MissingTip">The save holds no such weekend: set it up once in the game first.</sys:String>
+  <sys:String x:Key="Rallies.Changed">{0}, changed</sys:String>
+  <sys:String x:Key="Rallies.Days.One">{0} day</sys:String>
+  <sys:String x:Key="Rallies.Days.Many">{0} days</sys:String>
+  <sys:String x:Key="Rallies.Stages.One">{0} stage</sys:String>
+  <sys:String x:Key="Rallies.Stages.Many">{0} stages</sys:String>
+  <sys:String x:Key="Rallies.Car.Same">The save already has the {0} selected: nothing to write.</sys:String>
+  <sys:String x:Key="Rallies.Car.SameTitle">Nothing changed</sys:String>
+  <sys:String x:Key="Rallies.Car.Summary" xml:space="preserve">Select the {0} in:&#10;  {1}&#10;&#10;  Car : {2} → {0}&#10;&#10;  size_field_1 : {3} → {4}&#10;&#10;⚠  This will permanently modify the file.</sys:String>
+  <sys:String x:Key="Rallies.Car.Written" xml:space="preserve">✓  Car written: {0}.</sys:String>
+  <sys:String x:Key="Rallies.Write.ConfirmTitle">Confirm write</sys:String>
+  <sys:String x:Key="Rallies.Write.NothingWritten" xml:space="preserve">{0}&#10;&#10;Nothing was written.</sys:String>
+  <sys:String x:Key="Rallies.Write.Refused">Write refused</sys:String>
+  <sys:String x:Key="Rallies.Write.Error">Write error</sys:String>
+  <sys:String x:Key="Rallies.Write.BackupCreated">Backup created: {0}</sys:String>
+  <sys:String x:Key="Rallies.Write.SaveChanged" xml:space="preserve">The save changed on disk while this write waited: nothing was written.&#10;&#10;Look at it again, then write again.</sys:String>
+  <sys:String x:Key="Rallies.Write.SaveChangedTitle">Save changed</sys:String>
+  <sys:String x:Key="Rallies.Write.GameRunning" xml:space="preserve">Assetto Corsa Rally is running. It keeps its settings in memory and rewrites the save as soon as a menu setting changes, which would undo this change.&#10;&#10;Close the game, then write again.</sys:String>
+  <sys:String x:Key="Rallies.Write.GameRunningTitle">Close the game first</sys:String>
+  <sys:String x:Key="Rallies.Write.NoTarget">Tick where to write the rally: the offline or online Rally Weekend, the Single Stage, or several.</sys:String>
+  <sys:String x:Key="Rallies.Write.NoTargetTitle">Nothing to write into</sys:String>
+  <sys:String x:Key="Rallies.Write.NotTaken" xml:space="preserve">The game would not take this rally:&#10;&#10;• {0}</sys:String>
+  <sys:String x:Key="Rallies.Write.NotWritten">Not written</sys:String>
+  <sys:String x:Key="Rallies.Write.IntoWeekend" xml:space="preserve">  • {0}</sys:String>
+  <sys:String x:Key="Rallies.Write.IntoStage" xml:space="preserve">  • the stage selection: {0}</sys:String>
+  <sys:String x:Key="Rallies.Write.IntoModesStage" xml:space="preserve">  • {0}, and the stage selection: {1}</sys:String>
+  <sys:String x:Key="Rallies.Write.Summary" xml:space="preserve">Write “{0}” into:&#10;{1}&#10;&#10;of:&#10;  {2}&#10;&#10;  {3}&#10;&#10;  size_field_1 : {4} → {5}&#10;&#10;⚠  This will permanently modify the file.</sys:String>
+  <sys:String x:Key="Rallies.Write.Done" xml:space="preserve">✓  Rally written. New file size: {0} bytes.</sys:String>
+  <sys:String x:Key="Rallies.Rallies">Rallies</sys:String>
+  <sys:String x:Key="Rallies.InSave">In the save</sys:String>
+  <sys:String x:Key="Rallies.Library">Library</sys:String>
+  <sys:String x:Key="Rallies.Library.Empty">No rally saved yet: pick one of the save's, then Save to library.</sys:String>
+  <sys:String x:Key="Rallies.Library.Unreadable">The library's folder does not read: {0}</sys:String>
+  <sys:String x:Key="Rallies.Library.UnreadableFile">Unreadable file</sys:String>
+  <sys:String x:Key="Rallies.Library.NotARally" xml:space="preserve">{0} does not read as a rally:&#10;&#10;{1}</sys:String>
+  <sys:String x:Key="Rallies.Library.New">New</sys:String>
+  <sys:String x:Key="Rallies.Library.NewTip">A new rally, on the first of the game's calendars</sys:String>
+  <sys:String x:Key="Rallies.Library.NewName">New rally</sys:String>
+  <sys:String x:Key="Rallies.Library.DefaultName">Rally</sys:String>
+  <sys:String x:Key="Rallies.Library.Duplicate">Duplicate</sys:String>
+  <sys:String x:Key="Rallies.Library.DuplicateTip">A copy of the rally shown, to save under another name</sys:String>
+  <sys:String x:Key="Rallies.Library.Delete">Delete</sys:String>
+  <sys:String x:Key="Rallies.Library.DeleteTip">Send the library's file to the Recycle Bin</sys:String>
+  <sys:String x:Key="Rallies.Library.DeleteConfirm">Send “{0}” to the Recycle Bin?</sys:String>
+  <sys:String x:Key="Rallies.Library.DeleteTitle">Delete rally</sys:String>
+  <sys:String x:Key="Rallies.Library.DeleteError">Delete error</sys:String>
+  <sys:String x:Key="Rallies.Library.Deleted">Rally deleted: {0}</sys:String>
+  <sys:String x:Key="Rallies.Library.Import">Import…</sys:String>
+  <sys:String x:Key="Rallies.Library.ImportTip">Copy rally files into the library</sys:String>
+  <sys:String x:Key="Rallies.Library.ImportTitle">Import rallies into the library</sys:String>
+  <sys:String x:Key="Rallies.Library.ImportFilter">Rally files (*.json)|*.json|All files (*.*)|*.*</sys:String>
+  <sys:String x:Key="Rallies.Library.NotImported" xml:space="preserve">Not imported:&#10;&#10;• {0}</sys:String>
+  <sys:String x:Key="Rallies.Library.ImportDialog">Import</sys:String>
+  <sys:String x:Key="Rallies.Library.Imported.One" xml:space="preserve">✓  {0} rally imported into the library.</sys:String>
+  <sys:String x:Key="Rallies.Library.Imported.Many" xml:space="preserve">✓  {0} rallies imported into the library.</sys:String>
+  <sys:String x:Key="Rallies.Library.OpenFolderTip">The library's folder, rallies, in the data folder</sys:String>
+  <sys:String x:Key="Rallies.Library.SaveTo">Save to library</sys:String>
+  <sys:String x:Key="Rallies.Library.NoName">Give the rally a name first: it names its file too.</sys:String>
+  <sys:String x:Key="Rallies.Library.NoNameTitle">No name</sys:String>
+  <sys:String x:Key="Rallies.Library.Replace">The library already holds “{0}”. Replace it?</sys:String>
+  <sys:String x:Key="Rallies.Library.Renamed">The rally is renamed: it is saved as “{0}”, and “{1}” goes to the Recycle Bin.</sys:String>
+  <sys:String x:Key="Rallies.Library.SaveAnyway" xml:space="preserve">The game would not take this rally as it is:&#10;&#10;• {0}&#10;&#10;Save it to the library anyway?</sys:String>
+  <sys:String x:Key="Rallies.Library.Saved" xml:space="preserve">✓  Rally saved: {0}</sys:String>
+  <sys:String x:Key="Rallies.Library.SaveError">Save error</sys:String>
+  <sys:String x:Key="Rallies.Rally">Rally</sys:String>
+  <sys:String x:Key="Rallies.Rally.Name">Name</sys:String>
+  <sys:String x:Key="Rallies.Rally.NameTip">The name of the rally, and of its file in the library</sys:String>
+  <sys:String x:Key="Rallies.Source.Online">The save's online Rally Weekend. The opponents and the running order, which it does not hold, come from the offline one.</sys:String>
+  <sys:String x:Key="Rallies.Source.Offline">The save's offline Rally Weekend. The lobby, which it does not hold, comes from the online one.</sys:String>
+  <sys:String x:Key="Rallies.Source.Library">In the library: {0}</sys:String>
+  <sys:String x:Key="Rallies.Source.New">Not saved yet.</sys:String>
+  <sys:String x:Key="Rallies.Source.None">Pick a rally on the left, or make a new one.</sys:String>
+  <sys:String x:Key="Rallies.Leave">The changes to “{0}” are not saved. Leave them?</sys:String>
+  <sys:String x:Key="Rallies.LeaveTitle">Changes not saved</sys:String>
+  <sys:String x:Key="Rallies.Problem.NoName">The rally has no name.</sys:String>
+  <sys:String x:Key="Rallies.WriteTo">Write to:</sys:String>
+  <sys:String x:Key="Rallies.WriteSav">Write to .sav</sys:String>
+  <sys:String x:Key="Rallies.Verify.Failed" xml:space="preserve">{0}&#10;&#10;Nothing was written: the save file is untouched.&#10;&#10;This usually means the game's save format changed. Please report it with your game version.</sys:String>
+  <sys:String x:Key="Rallies.Verify.FailedTitle">Write aborted — integrity check failed</sys:String>
+  <sys:String x:Key="Rallies.AntiCheat.Refused" xml:space="preserve">⚠  An anti-cheat folder sits beside Assetto Corsa Rally:&#10;&#10;  {0}&#10;&#10;Editing the saves of a game an anti-cheat watches could pass for cheating, so {1} writes nothing to them while that folder is there. Reading, viewing, exporting and backing up still work.&#10;&#10;Nothing was written.</sys:String>
+  <sys:String x:Key="Rallies.AntiCheat.RefusedTitle">Write refused — anti-cheat found</sys:String>
+  <sys:String x:Key="Rallies.AntiCheat.Notice" xml:space="preserve">⚠  Anti-cheat folder found beside the game — nothing will be written to its saves: {0}</sys:String>
+  <sys:String x:Key="Rallies.RecycleBin.Failed">{0} was not moved to the Recycle Bin (code {1}).</sys:String>
+  <sys:String x:Key="Rallies.Backup.Created" xml:space="preserve">✓  Backup created: {0}</sys:String>
+  <sys:String x:Key="Rallies.Backup.Unchanged" xml:space="preserve">✓  Already backed up, unchanged since: {0}</sys:String>
+  <sys:String x:Key="Rallies.Backup.SelectTitle">Select a backup (.bak)</sys:String>
+  <sys:String x:Key="Rallies.Backup.Filter">Backup files (*.bak)|*.bak|All files (*.*)|*.*</sys:String>
+  <sys:String x:Key="Rallies.Kind.PlayerData">player save</sys:String>
+  <sys:String x:Key="Rallies.Kind.CarSetups">car setups save</sys:String>
+  <sys:String x:Key="Rallies.Kind.Neither">neither a player save nor a car setups save</sys:String>
+  <sys:String x:Key="Rallies.Kind.A">a {0} ({1})</sys:String>
+  <sys:String x:Key="Rallies.Backup.WrongFile" xml:space="preserve">The selected file is {0}, but this screen restores the {1} ({2}).&#10;&#10;Nothing was written.</sys:String>
+  <sys:String x:Key="Rallies.Backup.WrongFileTitle">Wrong backup file</sys:String>
+  <sys:String x:Key="Rallies.Backup.AskFirst" xml:space="preserve">Back up the current {0} before restoring?&#10;&#10;  {1}&#10;&#10;It is about to be overwritten, along with anything the game saved in it since the backup you picked.</sys:String>
+  <sys:String x:Key="Rallies.Backup.AskFirstTitle">Restore — back up first?</sys:String>
+  <sys:String x:Key="Rallies.Backup.Confirm" xml:space="preserve">Restore:&#10;  {0}&#10;&#10;from:&#10;  {1}&#10;&#10;{2}&#10;&#10;Proceed?</sys:String>
+  <sys:String x:Key="Rallies.Backup.ConfirmWithBackup">The current .sav will be backed up, then overwritten.</sys:String>
+  <sys:String x:Key="Rallies.Backup.ConfirmNoBackup" xml:space="preserve">⚠  The current .sav will be overwritten, with NO backup.</sys:String>
+  <sys:String x:Key="Rallies.Backup.ConfirmTitle">Confirm restore</sys:String>
+  <sys:String x:Key="Rallies.Backup.Restored" xml:space="preserve">✓  Restored from {0}.</sys:String>
+  <sys:String x:Key="Rallies.Backup.RestoredWithBackup" xml:space="preserve">✓  Restored from {0}.  Backup: {1}</sys:String>
+  <sys:String x:Key="Rallies.Editor.Calendar">Calendar</sys:String>
+  <sys:String x:Key="Rallies.Editor.Location">Location</sys:String>
+  <sys:String x:Key="Rallies.Editor.Preset">One of the game's calendars</sys:String>
+  <sys:String x:Key="Rallies.Editor.StartFrom">Start from it</sys:String>
+  <sys:String x:Key="Rallies.Editor.StartFromTip">Replace the stages with this calendar's, as the game's menu loads it. The rules are kept.</sys:String>
+  <sys:String x:Key="Rallies.Editor.StartedFrom">Started from {0}: {1} over {2}</sys:String>
+  <sys:String x:Key="Rallies.Editor.ReplaceStages" xml:space="preserve">Replace the {0} stages with those of {1}?&#10;&#10;The rules are kept.</sys:String>
+  <sys:String x:Key="Rallies.Editor.ReplaceStagesTitle">Start from a calendar of the game</sys:String>
+  <sys:String x:Key="Rallies.Editor.Rules">Rules</sys:String>
+  <sys:String x:Key="Rallies.Editor.HardCoreTip">As in the game: car damage, graphical damage and the realistic penalty, and the respawn setting locked</sys:String>
+  <sys:String x:Key="Rallies.Editor.OfflineOnly">Offline only: opponents and running order</sys:String>
+  <sys:String x:Key="Rallies.Editor.Opponents">Number of opponents</sys:String>
+  <sys:String x:Key="Rallies.Editor.Skill">Opponents skill (50 to 120)</sys:String>
+  <sys:String x:Key="Rallies.Editor.Position">Start position</sys:String>
+  <sys:String x:Key="Rallies.Editor.OnlineOnly">Online only: lobby</sys:String>
+  <sys:String x:Key="Rallies.Editor.MaxPlayers">Max players (2 to 16)</sys:String>
+  <sys:String x:Key="Rallies.Editor.Stages">Stages</sys:String>
+  <sys:String x:Key="Rallies.Editor.AddStage">Add stage</sys:String>
+  <sys:String x:Key="Rallies.Editor.AddStageTip">A stage after the one picked, on the same day</sys:String>
+  <sys:String x:Key="Rallies.Editor.AddDay">Add day</sys:String>
+  <sys:String x:Key="Rallies.Editor.AddDayTip">A new day at the end, starting with a service park</sys:String>
+  <sys:String x:Key="Rallies.Editor.Remove">Remove</sys:String>
+  <sys:String x:Key="Rallies.Editor.Up">Up</sys:String>
+  <sys:String x:Key="Rallies.Editor.UpTip">Earlier: swaps with the stage ahead on the same day, or moves to the day before</sys:String>
+  <sys:String x:Key="Rallies.Editor.Down">Down</sys:String>
+  <sys:String x:Key="Rallies.Editor.DownTip">Later: swaps with the stage after on the same day, or moves to the day after</sys:String>
+  <sys:String x:Key="Rallies.Editor.Stage">Stage</sys:String>
+  <sys:String x:Key="Rallies.Editor.Zone">Service park before</sys:String>
+  <sys:String x:Key="Rallies.Editor.Start">Start time (HH:MM)</sys:String>
+  <sys:String x:Key="Rallies.Editor.Wetness">Road wetness (0 to 100 %)</sys:String>
+  <sys:String x:Key="Rallies.Editor.Snow">Snow level (0 to 100 %)</sys:String>
+  <sys:String x:Key="Rallies.Editor.Random">Random</sys:String>
+  <sys:String x:Key="Rallies.Editor.NoZone">None</sys:String>
+  <sys:String x:Key="Rallies.Editor.StageLine" xml:space="preserve">Day {0}  ·  {1}  ·  SS{2} {3}</sys:String>
+  <sys:String x:Key="Rallies.Editor.StageLineService" xml:space="preserve">Day {0}  ·  {1}  ·  SS{2} {3}  · service park before</sys:String>
+  <sys:String x:Key="Rallies.Editor.MaxDays">A rally lasts {0} days at most.</sys:String>
+  <sys:String x:Key="Rallies.Editor.MaxDaysTitle">No more days</sys:String>
+  <sys:String x:Key="Rallies.Problem.StartTime">SS{0}: the start time &quot;{1}&quot; is not a time of day (HH:MM).</sys:String>
+  <sys:String x:Key="Rallies.Problem.Wetness">SS{0}: the road wetness &quot;{1}&quot; is not a whole number from 0 to 100.</sys:String>
+  <sys:String x:Key="Rallies.Problem.Snow">SS{0}: the snow level &quot;{1}&quot; is not a whole number from 0 to 100.</sys:String>
+  <sys:String x:Key="Rallies.Problem.Players">The number of players is not a whole number.</sys:String>
+  <sys:String x:Key="Rallies.Problem.Opponents">The number of opponents is not a whole number.</sys:String>
+  <sys:String x:Key="Rallies.Problem.Skill">The opponents' skill is not a whole number.</sys:String>
+  <sys:String x:Key="Rallies.Problem.Position">The start position is not a whole number.</sys:String>
+  <sys:String x:Key="Rallies.Option.Consistency">Opponents consistency</sys:String>
+  <sys:String x:Key="Rallies.Option.Spread">Opponents skill spread</sys:String>
+  <sys:String x:Key="Rallies.Option.AiCars">Opponents vehicles</sys:String>
+  <sys:String x:Key="Rallies.Option.OrderType">Running order</sys:String>
+  <sys:String x:Key="Rallies.Option.LobbyCars">Cars available</sys:String>
+  <sys:String x:Key="Rallies.Option.Penalty">Penalty</sys:String>
+  <sys:String x:Key="Rallies.Option.Respawn">Manual respawn</sys:String>
+  <sys:String x:Key="Rallies.Option.Collisions">Damage intensity</sys:String>
+  <sys:String x:Key="Rallies.Option.Wear">Wear intensity</sys:String>
+  <sys:String x:Key="Rallies.Option.Failures">Mechanical failures</sys:String>
+  <sys:String x:Key="Rallies.Option.HardCore">Hardcore mode</sys:String>
+  <sys:String x:Key="Rallies.Option.Damages">Car damage</sys:String>
+  <sys:String x:Key="Rallies.Option.Graphical">Graphical damage</sys:String>
+  <sys:String x:Key="Rallies.Option.Weather">Starting weather</sys:String>
+  <sys:String x:Key="Rallies.Option.Target">Weather forecast</sys:String>
+  <sys:String x:Key="Rallies.Option.Probability">Weather forecast probability</sys:String>
+  <sys:String x:Key="Rallies.Option.Persistency">Weather persistence</sys:String>
+  <sys:String x:Key="Rallies.Option.Dynamic">Dynamic weather</sys:String>
+  <sys:String x:Key="Rallies.Option.Speed">Time speed</sys:String>
+  <sys:String x:Key="Rallies.Option.Grip">Starting grip level</sys:String>
+
+  <sys:String x:Key="Rallies.CreateOnSite">Create on assettorallytimes</sys:String>
+  <sys:String x:Key="Rallies.CreateOnSite.Tip">Open the creation page of assettorallytimes.com with this rally filled in: you pick the date, the car and the drivers there.</sys:String>
+  <sys:String x:Key="Rallies.CreateOnSite.Nothing">Pick or create a rally first: it is the one sent to the site.</sys:String>
+  <sys:String x:Key="Rallies.CreateOnSite.Problems" xml:space="preserve">Correct the rally before creating it on the site:&#10;&#10;• {0}</sys:String>
+  <sys:String x:Key="Rallies.CreateOnSite.TooBig">This rally is too long to go through a link: create it on the site by hand.</sys:String>
+  <sys:String x:Key="Rallies.CreateOnSite.NoBrowser">The browser could not be opened: {0}</sys:String>
+</ResourceDictionary>

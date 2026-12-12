@@ -1,0 +1,101 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- English texts of ARTimes. fr.xaml has the same keys (a test checks it). Each
+       screen keeps its own texts beside it, merged here. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/ARTimes;component/Live/Texts.en.xaml"/>
+    <ResourceDictionary Source="/ARTimes;component/Rallies/Texts.en.xaml"/>
+    <ResourceDictionary Source="/ARTimes;component/Help/Texts.en.xaml"/>
+    <ResourceDictionary Source="/ARTimes;component/Home/Texts.en.xaml"/>
+    <ResourceDictionary Source="/ARTimes;component/Online/Texts.en.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+
+  <sys:String x:Key="App.AlreadyOpen">ARTimes is already open. One window at a time: it follows the rally launched and its sends.</sys:String>
+  <sys:String x:Key="App.UnexpectedError">Unexpected error:</sys:String>
+
+  <sys:String x:Key="Nav.Home">Home</sys:String>
+  <sys:String x:Key="Nav.Live">Live</sys:String>
+  <sys:String x:Key="Nav.Rallies">Rallies</sys:String>
+  <sys:String x:Key="Nav.Settings">Settings</sys:String>
+  <sys:String x:Key="Nav.Help">Help</sys:String>
+
+  <sys:String x:Key="Status.NoAccount">No assettorallytimes account</sys:String>
+  <sys:String x:Key="Status.GameRunning">Game running</sys:String>
+  <sys:String x:Key="Status.GameNotRunning">Game not running</sys:String>
+  <sys:String x:Key="Status.CaptureOff">Capture off</sys:String>
+  <sys:String x:Key="Status.Administrator">Administrator</sys:String>
+  <sys:String x:Key="Status.Checking">Checking the account…</sys:String>
+  <sys:String x:Key="Status.Unreachable">Account not checked: site out of reach</sys:String>
+  <sys:String x:Key="Status.KeyUnreadable">Account key unreadable</sys:String>
+  <sys:String x:Key="Status.Outdated">Update ARTimes for the site</sys:String>
+  <sys:String x:Key="Status.Rally">Rally: {0} · {1}</sys:String>
+  <sys:String x:Key="Status.Closing">Sending the rally's last results…</sys:String>
+
+  <sys:String x:Key="Update.Available">ARTimes {0} is available</sys:String>
+  <sys:String x:Key="Update.Downloading">Downloading ARTimes {0}… {1} %</sys:String>
+  <sys:String x:Key="Update.Checking">Checking ARTimes {0}…</sys:String>
+  <sys:String x:Key="Update.Title">ARTimes {0} is available</sys:String>
+  <sys:String x:Key="Update.Text">You have ARTimes {0}. The update downloads version {1} from GitHub, checks it, puts it in place of this one, then ARTimes closes and opens again in it. Your settings, your key and your data stay.</sys:String>
+  <sys:String x:Key="Update.Notes">What's new:</sys:String>
+  <sys:String x:Key="Update.Version">Version {0}</sys:String>
+  <sys:String x:Key="Update.Install">Update and restart</sys:String>
+  <sys:String x:Key="Update.Later">Later</sys:String>
+  <sys:String x:Key="Update.Blocked">A rally, a capture or the Live page is running: the update closes ARTimes and would cut it all. Finish or stop what runs, then click “ARTimes {0} is available” in the bottom bar again.</sys:String>
+  <sys:String x:Key="Update.BlockedSince">A rally, a capture or the Live page started during the download: ARTimes {0} was not installed and nothing changed. Once it is over, click the update in the bottom bar again.</sys:String>
+  <sys:String x:Key="Update.Failed.Title">Update not installed</sys:String>
+  <sys:String x:Key="Update.Failed.Folder">ARTimes cannot write in its own folder: the update cannot be installed there.</sys:String>
+  <sys:String x:Key="Update.Failed.Download">The download did not complete (connection or GitHub). Try again later from the bottom bar.</sys:String>
+  <sys:String x:Key="Update.Failed.Disk">The new version could not be written whole: the disk is probably full. Free some space, then try again from the bottom bar.</sys:String>
+  <sys:String x:Key="Update.Failed.Checksum">The file received is not the one of the published version: it was deleted.</sys:String>
+  <sys:String x:Key="Update.Failed.SelfTest">The new version does not start on this PC: it was deleted.</sys:String>
+  <sys:String x:Key="Update.Failed.Replace">The new version could not replace this one: nothing changed.</sys:String>
+  <sys:String x:Key="Update.Failed.Lost">The new version could not replace this one, and ARTimes could not put its exe back: it is now named {0}, in the same folder. Rename it {1} to get ARTimes back, or download the latest release.</sys:String>
+  <sys:String x:Key="Update.Failed.Unexpected">An unexpected error stopped the update: nothing changed (details in ARTimes.log).</sys:String>
+  <sys:String x:Key="Update.Failed.ByHand">You can also download ARTimes-win-x64.exe from the page of the latest release and put it in place of the old one.</sys:String>
+  <sys:String x:Key="Update.Failed.OpenPage">Open the page</sys:String>
+  <sys:String x:Key="Update.Failed.Close">Close</sys:String>
+
+  <sys:String x:Key="Admin.Needs.Title">Live timing needs administrator rights</sys:String>
+  <sys:String x:Key="Admin.Needs.Text">Reading the game's multiplayer traffic takes a raw socket, which Windows only opens to an administrator. ARTimes restarts as administrator and comes back to this screen.</sys:String>
+  <sys:String x:Key="Admin.Needs.Button">Restart as administrator</sys:String>
+  <sys:String x:Key="Admin.Needs.Declined">Windows did not restart ARTimes: the prompt was declined.</sys:String>
+  <sys:String x:Key="Admin.OtherAccount">Windows restarted ARTimes with another account than yours. The settings and the data folder stay yours, but this account can read neither your assettorallytimes key, nor the rally launched, nor the Discord webhook, encrypted for your account. Close ARTimes and start it from an administrator account to get them back.</sys:String>
+
+  <sys:String x:Key="Settings.Title">Settings</sys:String>
+  <sys:String x:Key="Settings.Account">assettorallytimes account</sys:String>
+  <sys:String x:Key="Settings.Account.Name">Account</sys:String>
+  <sys:String x:Key="Settings.Account.None">None</sys:String>
+  <sys:String x:Key="Settings.Account.Key">Key</sys:String>
+  <sys:String x:Key="Settings.Account.NoKey">No key</sys:String>
+  <sys:String x:Key="Settings.Account.Site">Site</sys:String>
+  <sys:String x:Key="Settings.Account.Paste">Generate a key on the site (My account › Companion) and paste it here (it starts with acr_). ARTimes asks the site whose it is before keeping it, encrypted for this Windows account.</sys:String>
+  <sys:String x:Key="Settings.Account.Verify">Verify and save</sys:String>
+  <sys:String x:Key="Settings.Account.Remove">Remove the key</sys:String>
+  <sys:String x:Key="Settings.Account.Remove.Tip">Forget the key on this PC. It stays valid on the site: revoke it there to cut it everywhere.</sys:String>
+  <sys:String x:Key="Settings.Account.Remove.Confirm">Remove the key from this PC? Home will no longer list your rallies, and a rally launched stops sending its results. The key stays valid on the site and for the companion.</sys:String>
+  <sys:String x:Key="Settings.Account.Removed">Key removed from this PC.</sys:String>
+  <sys:String x:Key="Settings.Appearance">Appearance</sys:String>
+  <sys:String x:Key="Settings.Theme">Theme</sys:String>
+  <sys:String x:Key="Settings.Theme.System">Same as Windows</sys:String>
+  <sys:String x:Key="Settings.Theme.Light">Light</sys:String>
+  <sys:String x:Key="Settings.Theme.Dark">Dark</sys:String>
+  <sys:String x:Key="Settings.Language">Language</sys:String>
+  <sys:String x:Key="Settings.About">About</sys:String>
+  <sys:String x:Key="Settings.Version">Version</sys:String>
+  <sys:String x:Key="Settings.CheckUpdates">Look for updates</sys:String>
+  <sys:String x:Key="Settings.CheckUpdates.Tip">Once a day, ARTimes looks on GitHub for a newer release. Nothing installs without your consent.</sys:String>
+  <sys:String x:Key="Settings.DataFolder">Data folder</sys:String>
+  <sys:String x:Key="Settings.OpenFolder">Open</sys:String>
+  <sys:String x:Key="Settings.Licence">Free software under the GNU GPL, version 3 or later. Names of stages, cars and options: community catalog of Assetto Rally Times, CC BY 4.0.</sys:String>
+
+  <sys:String x:Key="Close.Capturing.Title">Close ARTimes?</sys:String>
+  <sys:String x:Key="Close.Capturing.Text">Live timing is capturing. Closing ARTimes stops the capture, the web page and its publication.</sys:String>
+  <sys:String x:Key="Close.Rally.Title">Close ARTimes during the rally?</sys:String>
+  <sys:String x:Key="Close.Rally.Host">You are hosting {0}. Closing ARTimes stops the capture, the live page and the sending of results: the site marks the rally stopped.</sys:String>
+  <sys:String x:Key="Close.Rally.Witness">You are capturing {0} as a witness. Closing ARTimes stops the capture and its sending.</sys:String>
+  <sys:String x:Key="Close.Rally.ByHand">You are hosting {0} and its results have not been sent yet (Live, Send to assettorallytimes). Closing ARTimes stops the capture and the live page: the site marks the rally stopped.</sys:String>
+  <sys:String x:Key="Close.Rally.Over">Every stage of {0} is over: ARTimes is waiting two minutes for late corrections. Closing now sends the result as it is, complete.</sys:String>
+  <sys:String x:Key="Close.Rally.Close">Close anyway</sys:String>
+  <sys:String x:Key="Close.Rally.Keep">Keep ARTimes open</sys:String>
+</ResourceDictionary>

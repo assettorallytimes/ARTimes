@@ -1,0 +1,24 @@
+{
+  "schema": "artimes-news/1",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "items": {
+        "en": [
+          "The first ARTimes, for the rallies of assettorallytimes.com: it sends the results of your multiplayer lobby to the site, with the key of your account.",
+          "Home: your rallies of the site, to host or to take part in. Launch writes the rally into the game and sends the results stage by stage; Capture as witness checks the host's.",
+          "Live: the live standings of a multiplayer rally, with its web page, overlays for OBS and posts to Discord.",
+          "Rallies: your own rally weekends, written into the game, shared as files, or created on the site in one click.",
+          "Help: each screen explained, links to the site's guides and its Discord, and a log to attach to a bug report."
+        ],
+        "fr": [
+          "Le premier ARTimes, pour les rallyes d'assettorallytimes.com : il envoie au site les résultats de ton salon multijoueur, avec la clé de ton compte.",
+          "Accueil : tes rallyes du site, à héberger ou auxquels tu participes. Lancer écrit le rallye dans le jeu et envoie les résultats spéciale par spéciale ; Capturer en témoin vérifie ceux de l'hôte.",
+          "Live : le classement en direct d'un rallye multijoueur, avec sa page web, ses overlays pour OBS et ses messages Discord.",
+          "Rallyes : tes propres week-ends de rallye, écrits dans le jeu, partagés en fichier, ou créés sur le site en un clic.",
+          "Aide : chaque écran expliqué, les liens vers les guides et le Discord du site, et un journal à joindre à un signalement."
+        ]
+      }
+    }
+  ]
+}

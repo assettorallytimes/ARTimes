@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/lib/">
+    <Project Path="lib/ACRLiveTiming.Core/ACRLiveTiming.Core.csproj" />
+    <Project Path="lib/ACRSaveManager.Core/ACRSaveManager.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ARTimes/ARTimes.csproj" />
+    <Project Path="src/ARTimes.Site/ARTimes.Site.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/FakeSite/FakeSite.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ARTimes.Tests/ARTimes.Tests.csproj" />
+  </Folder>
+</Solution>

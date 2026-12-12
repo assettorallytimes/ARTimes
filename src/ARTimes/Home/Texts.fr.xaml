@@ -1,0 +1,98 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Textes de l'écran Accueil (fr). Les clés commencent par « Home. ». -->
+  <sys:String x:Key="Home.Title">Accueil</sys:String>
+  <sys:String x:Key="Home.Refresh">Actualiser</sys:String>
+  <sys:String x:Key="Home.Refresh.Tip">Redemander tes rallyes à assettorallytimes.com (fait toutes les 5 minutes tant que cet écran est affiché).</sys:String>
+  <sys:String x:Key="Home.Refreshing">Mise à jour…</sys:String>
+  <sys:String x:Key="Home.Updated">Mis à jour à {0}</sys:String>
+  <sys:String x:Key="Home.Loading">Demande de tes rallyes au site…</sys:String>
+
+  <sys:String x:Key="Home.NoKey.Title">Connecte ARTimes à ton compte assettorallytimes</sys:String>
+  <sys:String x:Key="Home.NoKey.Refused">Le site a refusé la clé : connecte de nouveau ARTimes</sys:String>
+  <sys:String x:Key="Home.NoKey.Text">Génère une clé sur {0} (Mon compte › Compagnon) et colle-la dans les Réglages. Les rallyes que tu héberges et ceux auxquels tu participes s'affichent alors ici. Live et Rallyes fonctionnent sans compte.</sys:String>
+  <sys:String x:Key="Home.NoKey.Companion">Le compagnon Assetto Rally Times de ce PC a une clé : utilise-la, ou colles-en une autre dans les Réglages.</sys:String>
+  <sys:String x:Key="Home.NoKey.Settings">Coller une clé…</sys:String>
+
+  <sys:String x:Key="Home.Error.List">Tes rallyes n'ont pas pu être mis à jour. {0}</sys:String>
+  <sys:String x:Key="Home.Error.Kept">La liste ci-dessous est la dernière reçue.</sys:String>
+  <sys:String x:Key="Home.Skipped">{0} rallye(s) du site n'ont pas pu être lus par cette version d'ARTimes : mets ARTimes à jour pour les voir.</sys:String>
+
+  <sys:String x:Key="Home.Tab.Host">À héberger</sys:String>
+  <sys:String x:Key="Home.Tab.Join">J'y participe · {0}</sys:String>
+  <sys:String x:Key="Home.Empty.Host">Aucun rallye à héberger. Crées-en un sur le site, ou depuis un rallye de l'écran Rallyes.</sys:String>
+  <sys:String x:Key="Home.Empty.Join">Tu ne participes à aucun rallye à venir.</sys:String>
+  <sys:String x:Key="Home.NothingPicked">Choisis un rallye dans la liste.</sys:String>
+
+  <sys:String x:Key="Home.When">{0}, {1}</sys:String>
+  <sys:String x:Key="Home.Championship.Round">{0}, manche {1}</sys:String>
+  <sys:String x:Key="Home.Ranked">Ranked</sys:String>
+  <sys:String x:Key="Home.Sent">Envoyé</sys:String>
+  <sys:String x:Key="Home.Sent.Tip">Résultats envoyés au site le {0}.</sys:String>
+  <sys:String x:Key="Home.Role.Host">Hôte</sys:String>
+  <sys:String x:Key="Home.Role.Participant">Participant</sys:String>
+
+  <sys:String x:Key="Home.Kpi.Start">Départ (ton heure)</sys:String>
+  <sys:String x:Key="Home.Kpi.Stages">Spéciales</sys:String>
+  <sys:String x:Key="Home.Kpi.StagesOverDays">{0} sur {1}</sys:String>
+  <sys:String x:Key="Home.Kpi.Distance">Distance</sys:String>
+  <sys:String x:Key="Home.Kpi.Car">Voiture</sys:String>
+  <sys:String x:Key="Home.Kpi.Class">Classe</sys:String>
+  <sys:String x:Key="Home.Kpi.Password">Mot de passe du salon</sys:String>
+  <sys:String x:Key="Home.Km">{0} km</sys:String>
+  <sys:String x:Key="Home.Car.Free">Au choix</sys:String>
+  <sys:String x:Key="Home.CopyPassword">Copier</sys:String>
+  <sys:String x:Key="Home.PasswordCopied">Mot de passe copié.</sys:String>
+  <sys:String x:Key="Home.ClipboardBusy">Le presse-papiers est pris par un autre programme : recopie le mot de passe à la main.</sys:String>
+
+  <sys:String x:Key="Home.Program">Programme</sys:String>
+  <sys:String x:Key="Home.Program.Unknown">Ce rallye cite ce que cet ARTimes ne connaît pas ({0}) : mets ARTimes à jour pour voir son programme.</sys:String>
+  <sys:String x:Key="Home.Program.Empty">Ce rallye n'a pas encore de programme : son organisateur doit choisir ses spéciales sur le site.</sys:String>
+  <sys:String x:Key="Home.Program.ByHand">Ce rallye n'a pas de programme : ses spéciales ne sont pas fixées sur le site. Règle toi-même le week-end dans le jeu ; ses résultats s'envoient à la main depuis Live.</sys:String>
+  <sys:String x:Key="Home.Program.Invalid">Le jeu refuserait ce rallye : {0} Il doit être corrigé sur le site.</sys:String>
+  <sys:String x:Key="Home.Col.Ss">ES</sys:String>
+  <sys:String x:Key="Home.Col.Day">Jour</sys:String>
+  <sys:String x:Key="Home.Col.Time">Départ</sys:String>
+  <sys:String x:Key="Home.Col.Stage">Spéciale</sys:String>
+  <sys:String x:Key="Home.Col.Km">km</sys:String>
+  <sys:String x:Key="Home.Col.Weather">Météo</sys:String>
+  <sys:String x:Key="Home.Col.Before">Avant</sys:String>
+  <sys:String x:Key="Home.Ss">ES{0}</sys:String>
+  <sys:String x:Key="Home.Zone">{0} ({1} min)</sys:String>
+  <sys:String x:Key="Home.Weather.Random">Aléatoire</sys:String>
+
+  <sys:String x:Key="Home.Launch">Lancer</sys:String>
+  <sys:String x:Key="Home.Launch.Hint">ARTimes écrit le rallye dans le week-end de rallye en ligne de ta sauvegarde (jeu fermé), avec sa voiture si celle sélectionnée ne convient pas, puis démarre la capture de Live en administrateur (tu restes sur l'accueil) et envoie les résultats au site spéciale par spéciale, avec les SteamID des pilotes du salon multijoueur. Lance avant de créer le salon, jamais après : un pilote déjà là ne serait pas reconnu.</sys:String>
+  <sys:String x:Key="Home.Launch.Busy">{0} est lancé : arrête-le, ou attends que ses résultats soient envoyés, avant de lancer un autre rallye.</sys:String>
+  <sys:String x:Key="Home.Launch.Pending">Le site n'a pas encore tout reçu de {0}. Attends que ce soit parti, ou clique sur « Abandonner l'envoi » en haut de l'accueil s'il ne passe pas, avant de lancer un autre rallye.</sys:String>
+  <sys:String x:Key="Home.Launch.Empty">Pas de programme : rien à lancer pour l'instant.</sys:String>
+  <sys:String x:Key="Home.Launch.ByHand">Pas de programme : ARTimes n'écrit rien dans ta sauvegarde, règle le week-end dans le jeu. Lancer démarre la capture de Live en administrateur et ouvre Live. Une fois le rallye fini, envoie ses résultats depuis Live (Envoyer à assettorallytimes) : ils partent pour ce rallye, puis ARTimes l'arrête. Lance avant de créer le salon multijoueur, jamais après : un pilote déjà là ne serait pas reconnu.</sys:String>
+  <sys:String x:Key="Home.Launch.Invalid">Le jeu refuserait ce rallye : il ne peut pas être lancé.</sys:String>
+  <sys:String x:Key="Home.Witness">Capturer en témoin</sys:String>
+  <sys:String x:Key="Home.Witness.Hint">ARTimes démarre la capture de Live en administrateur (tu restes sur l'accueil) et envoie ce qu'il capture du salon multijoueur, avec les SteamID des pilotes, pour vérifier les résultats de l'hôte. Capture avant de rejoindre le salon, jamais après : les pilotes déjà là ne seraient pas reconnus. Rien n'est écrit dans ta sauvegarde, et aucune page n'est publiée.</sys:String>
+  <sys:String x:Key="Home.CopyToLibrary">Copier dans ma bibliothèque</sys:String>
+  <sys:String x:Key="Home.CopyToLibrary.Tip">Ajouter ce rallye à la bibliothèque de l'écran Rallyes, pour le courir hors ligne ou le modifier.</sys:String>
+  <sys:String x:Key="Home.Copied">Copié dans la bibliothèque sous le nom « {0} ».</sys:String>
+  <sys:String x:Key="Home.NotCopied">Pas copié : {0}</sys:String>
+  <sys:String x:Key="Home.ViewOnSite">Voir sur le site</sys:String>
+
+  <sys:String x:Key="Home.Run.Hosting">Hébergement</sys:String>
+  <sys:String x:Key="Home.Run.Witnessing">Capture en témoin</sys:String>
+  <sys:String x:Key="Home.Run.Over">Terminé</sys:String>
+  <sys:String x:Key="Home.Run.OpenLive">Ouvrir Live</sys:String>
+  <sys:String x:Key="Home.Run.LiveLink">Page en direct</sys:String>
+  <sys:String x:Key="Home.Run.LiveLink.Tip">La page publique du classement : celle que montre le site, ou celle publiée depuis Live (Page web).</sys:String>
+  <sys:String x:Key="Home.Run.Stage">ES{0} · {1}</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Tip">ES{0}, jour {1} : {2} — {3}</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Sent">résultats sur le site</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Sending">terminée, résultats en cours d'envoi</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Current">en cours</sys:String>
+  <sys:String x:Key="Home.Run.Stage.ToCome">à venir</sys:String>
+  <sys:String x:Key="Home.Run.Other">Le salon multijoueur joue un week-end de {0} spéciales qui n'est pas celui de ce rallye. Si c'est quand même le sien, tu peux l'envoyer pour lui.</sys:String>
+  <sys:String x:Key="Home.Run.Adopt">Envoyer ce week-end…</sys:String>
+  <sys:String x:Key="Home.Run.Changed">Le rallye a changé sur le site depuis que tu l'as lancé. Réécris son week-end dans ta sauvegarde avant la première spéciale : le jeu doit être fermé.</sys:String>
+  <sys:String x:Key="Home.Run.Rewrite">Réécrire le week-end</sys:String>
+  <sys:String x:Key="Home.Run.Rewrite.Tip">Écrire dans ta sauvegarde le rallye tel que le site l'a maintenant ; ARTimes le suivra à sa place.</sys:String>
+  <sys:String x:Key="Home.Run.Adopt.Tip">Envoyer le week-end joué dans le salon multijoueur comme résultat de ce rallye, après confirmation.</sys:String>
+</ResourceDictionary>

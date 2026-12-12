@@ -1,0 +1,215 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only by default; the release job asks for more below.
+permissions:
+  contents: read
+
+# Every action is pinned to the commit of its version (in the comment): a moved tag
+# cannot change what runs, least of all in the release job, which can sign.
+
+# The .NET SDK, to the patch: the exe of a tag is built with the SDK this file names at
+# that tag, so that anyone can rebuild it and compare. Raised by hand, before a tag.
+env:
+  DOTNET_SDK: 10.0.405
+
+jobs:
+  build:
+    # PR builds require the IS_PUBLIC repo variable; forks/mirrors without it
+    # can still build any branch manually via "Run workflow".
+    if: github.event_name != 'pull_request' || vars.IS_PUBLIC == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the version of a development build comes from the latest tag
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_SDK }}
+
+      # -warnaserror: the application builds with zero warnings, and CI keeps it
+      # that way. The libraries in lib/ are built with it.
+      - name: Build
+        run: dotnet build src/ARTimes/ARTimes.csproj -c Release -nologo -warnaserror
+
+      - name: Test
+        run: dotnet test tests/ARTimes.Tests -c Release -nologo
+
+      # Layout drift fails the build too: the sources must already be exactly what
+      # `dotnet format whitespace` produces from .editorconfig (run it locally to fix).
+      # lib/ is left out: it is a copy, formatted in its own repository.
+      - name: Check formatting
+        shell: bash
+        run: |
+          dotnet format whitespace src/ARTimes/ARTimes.csproj --verify-no-changes
+          dotnet format whitespace src/ARTimes.Site/ARTimes.Site.csproj --verify-no-changes
+          dotnet format whitespace tests/ARTimes.Tests/ARTimes.Tests.csproj --verify-no-changes
+          dotnet format whitespace tools/FakeSite/FakeSite.csproj --verify-no-changes
+
+      # Manual runs ("Run workflow") also produce a downloadable test exe. It keeps
+      # the "-dev" suffix of its version, so it never passes for a release.
+      - name: Publish test exe
+        if: github.event_name == 'workflow_dispatch'
+        run: >
+          dotnet publish src/ARTimes/ARTimes.csproj -c Release -r win-x64
+          --no-self-contained
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish/fd
+
+      # archive: false ships the exe as-is instead of wrapping it in a zip, so the
+      # download needs no unpacking. The artifact then takes the file name.
+      - name: Upload test exe
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: publish/fd/ARTimes.exe
+          retention-days: 7
+          archive: false
+
+  release:
+    # A version tag (v1.2.3) pushed builds the exe, attests it and opens a DRAFT
+    # release: an owner reads it and publishes it by hand. Not on a manual run, even
+    # on a tag. Skipped without the IS_PUBLIC repo variable (forks/mirrors).
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.IS_PUBLIC == 'true'
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write       # the draft release
+      id-token: write       # the attestation's signing certificate
+      attestations: write   # the attestation itself
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # full history + tags: the release notes list the commits since the
+          # previous version tag
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_SDK }}
+
+      # The run: scripts read the tag and version from environment variables instead of
+      # having ${{ }} expressions pasted into their text, so a ref name is never parsed
+      # as PowerShell code. Only a plain x.y.z tag makes a release.
+      - name: Version from tag
+        shell: pwsh
+        run: |
+          $v = $env:GITHUB_REF_NAME -replace '^v', ''
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Not a release tag: $env:GITHUB_REF_NAME" }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      # news.json holds the players' notes of each version, newest first: the release's
+      # highlights, and what the site lists. A tag whose version is not its first entry
+      # stops here, before anything is built.
+      - name: Notes of this version
+        shell: pwsh
+        run: |
+          $news = Get-Content news.json -Raw -Encoding utf8 | ConvertFrom-Json
+          $first = $news.versions[0].version
+          if ($first -ne $env:VERSION) { throw "news.json starts with $first, not ${env:VERSION}; write the notes of this version first" }
+
+      # One bullet per commit since the previous tag, under the highlights of the
+      # release body (still editable on the draft before it is published).
+      - name: Commit list since previous tag
+        shell: pwsh
+        run: |
+          $prev = git describe --tags --abbrev=0 "$env:GITHUB_REF_NAME^" 2>$null
+          if ($LASTEXITCODE -ne 0) { $prev = $null }
+          $range = if ($prev) { "$prev..$env:GITHUB_REF_NAME" } else { $env:GITHUB_REF_NAME }
+          "CHANGES<<__CHANGES__" | Add-Content $env:GITHUB_ENV
+          git log --format='- %s' $range | Add-Content $env:GITHUB_ENV
+          "__CHANGES__" | Add-Content $env:GITHUB_ENV
+          exit 0
+
+      # The logo of this very tag becomes the avatar of the Discord messages.
+      # ContinuousIntegrationBuild: paths of this machine stay out of the exe, so
+      # that anyone can rebuild the tag and compare.
+      - name: Publish (framework-dependent, needs .NET 10 Desktop Runtime)
+        shell: pwsh
+        run: |
+          $avatar = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_REF_NAME/src/ARTimes/assets/ARTimes.png"
+          dotnet publish src/ARTimes/ARTimes.csproj -c Release -r win-x64 `
+            --no-self-contained `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:ContinuousIntegrationBuild=true `
+            -p:Version=$env:VERSION `
+            -p:DiscordAvatarUrl=$avatar `
+            -o publish/fd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Always the same name, with no version in it: the site's download button
+      # points at releases/latest/download/ARTimes-win-x64.exe.
+      - name: Name the asset
+        shell: pwsh
+        run: Copy-Item publish/fd/ARTimes.exe ARTimes-win-x64.exe
+
+      - name: SHA-256 checksum
+        shell: pwsh
+        run: |
+          $file = "ARTimes-win-x64.exe"
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+          "$hash  $file" | Out-File "$file.sha256" -Encoding ascii -NoNewline
+          "SHA256=$hash" >> $env:GITHUB_ENV
+
+      # Ties the exe to this repository, commit and workflow:
+      # gh attestation verify ARTimes-win-x64.exe --repo <owner>/<repo>
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        with:
+          subject-path: ARTimes-win-x64.exe
+
+      # gh, already on the runner, rather than a third-party action in a job that
+      # can sign. The notes are written to a file: no ref name, commit subject or
+      # sentence of news.json is ever pasted into the script's text. news.json goes
+      # with the exe under the same name each time: the site reads
+      # releases/latest/download/news.json, which follows the latest published release.
+      - name: Draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $site = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME"
+          $entry = (Get-Content news.json -Raw -Encoding utf8 | ConvertFrom-Json).versions[0]
+          $notes = @(
+            '## Highlights'
+            $entry.items.en | ForEach-Object { "- $_" }
+            ''
+            '<details><summary>En français</summary>'
+            ''
+            $entry.items.fr | ForEach-Object { "- $_" }
+            ''
+            '</details>'
+            ''
+            '## Commits'
+            $env:CHANGES
+            ''
+            '## Install'
+            'Needs Windows 10 or 11 (x64) and the [.NET 10 Desktop Runtime](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe).'
+            "- [README (English)]($site/README.md)"
+            "- [README en français]($site/README.fr.md)"
+            ''
+            '## Verify'
+            '**SHA-256** — `ARTimes-win-x64.exe`'
+            '```'
+            $env:SHA256
+            '```'
+            'Built by GitHub Actions from this tag:'
+            '```'
+            "gh attestation verify ARTimes-win-x64.exe --repo $env:GITHUB_REPOSITORY"
+            '```'
+          )
+          $notes -join "`n" | Out-File notes.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME ARTimes-win-x64.exe ARTimes-win-x64.exe.sha256 news.json THIRD-PARTY-NOTICES.md `
+            --draft --verify-tag --title $env:GITHUB_REF_NAME --notes-file notes.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

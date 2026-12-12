@@ -1,0 +1,386 @@
+<UserControl x:Class="ARTimes.Home.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <!-- a figure of the rally picked: a label over a value -->
+    <Style x:Key="Kpi" TargetType="Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+      <Setter Property="MinWidth" Value="110"/>
+    </Style>
+    <Style x:Key="KpiLabel" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
+      <Setter Property="FontSize" Value="11"/>
+    </Style>
+    <Style x:Key="KpiValue" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <!-- Ranked, Host, Witness: a small badge -->
+    <Style x:Key="Pill" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.BrandSoft}"/>
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="Padding" Value="7,1"/>
+      <Setter Property="Margin" Value="6,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="PillText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.BrandSoftText}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <!-- Sent: the green of what went well -->
+    <Style x:Key="SentPill" TargetType="Border" BasedOn="{StaticResource Pill}">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+    </Style>
+    <Style x:Key="SentPillText" TargetType="TextBlock" BasedOn="{StaticResource PillText}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+    </Style>
+    <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Margin" Value="0,3,14,3"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="HeadCell" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <!-- one rally of a list: name, start, championship, Ranked, Sent -->
+    <DataTemplate x:Key="RallyRowTemplate">
+      <StackPanel Margin="0,3">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Visibility="{Binding RankedVisibility}">
+            <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Home.Ranked}"/>
+          </Border>
+          <Border DockPanel.Dock="Right" Style="{StaticResource SentPill}" Visibility="{Binding SentVisibility}"
+                  ToolTip="{Binding SentTip}">
+            <TextBlock Style="{StaticResource SentPillText}" Text="{DynamicResource Home.Sent}"/>
+          </Border>
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBlock Text="{Binding When}" Foreground="{DynamicResource Brush.Muted}" FontSize="12"
+                   TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Championship}" Foreground="{DynamicResource Brush.Muted}" FontSize="12"
+                   TextTrimming="CharacterEllipsis" Visibility="{Binding ChampionshipVisibility}"/>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid Margin="24,0,24,24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- 0. title; Refresh on its right -->
+    <DockPanel Grid.Row="0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+        <TextBlock x:Name="UpdatedText" Foreground="{DynamicResource Brush.Faint}" VerticalAlignment="Center"
+                   Margin="0,0,10,0"/>
+        <Button x:Name="RefreshBtn" Content="{DynamicResource Home.Refresh}" ToolTip="{DynamicResource Home.Refresh.Tip}"
+                Click="Refresh_Click"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+        <TextBlock Style="{StaticResource ScreenTitle}" Text="{DynamicResource Home.Title}"/>
+        <Button Style="{StaticResource HelpButton}" Margin="10,0,0,12" VerticalAlignment="Center"
+                Click="Help_Click"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- 1. the rally launched, on top while it runs or has results to send -->
+    <Border x:Name="RunCard" Grid.Row="1" Background="{DynamicResource Brush.Card}"
+            BorderBrush="{DynamicResource Brush.Brand}" BorderThickness="1" CornerRadius="8"
+            Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+      <StackPanel>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="RunOpenLiveBtn" Content="{DynamicResource Home.Run.OpenLive}" Style="{StaticResource RowButton}"
+                  Click="RunOpenLive_Click"/>
+          <Button x:Name="RunLiveLinkBtn" Content="{DynamicResource Home.Run.LiveLink}" Style="{StaticResource RowButton}"
+                  ToolTip="{DynamicResource Home.Run.LiveLink.Tip}" Click="RunLiveLink_Click"/>
+          <Button x:Name="RunStopBtn" Content="{DynamicResource Run.Stop}" ToolTip="{DynamicResource Run.Stop.Tip}"
+                  Foreground="{DynamicResource Brush.Danger}" Click="RunStop_Click"/>
+          <Button x:Name="RunGiveUpBtn" Content="{DynamicResource Run.GiveUp}" ToolTip="{DynamicResource Run.GiveUp.Tip}"
+                  Foreground="{DynamicResource Brush.Danger}" Visibility="Collapsed" Click="RunGiveUp_Click"/>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <!-- green and beating while the rally runs -->
+            <Ellipse x:Name="RunDot" Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center"
+                     Fill="{DynamicResource Brush.Faint}"/>
+            <TextBlock x:Name="RunLabel" Foreground="{DynamicResource Brush.Muted}" FontSize="11" FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock x:Name="RunName" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="RunState" TextWrapping="Wrap"/>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- the stages followed: sent ✓, over and on their way ↑, running ▶, to come ○ -->
+      <ItemsControl x:Name="RunStages" Margin="0,8,0,0" Focusable="False" Visibility="Collapsed">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border x:Name="Chip" CornerRadius="10" BorderThickness="1" Padding="8,2" Margin="0,0,6,4"
+                    BorderBrush="{DynamicResource Brush.Border}" Background="Transparent" ToolTip="{Binding Tip}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="Mark" Text="{Binding Mark}" FontWeight="SemiBold" Margin="0,0,5,0"/>
+                <TextBlock x:Name="Label" Text="{Binding Label}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding State}" Value="Sent">
+                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding State}" Value="Sending">
+                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource Brush.Warn}"/>
+                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Brush.Warn}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding State}" Value="Current">
+                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource Brush.Brand}"/>
+                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Brush.Brand}"/>
+                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding State}" Value="ToCome">
+                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Brush.Faint}"/>
+                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- the lobby runs another weekend: it may be sent for this rally all the same -->
+      <DockPanel x:Name="RunOtherPanel" Margin="0,6,0,0" Visibility="Collapsed">
+        <Button x:Name="RunAdoptBtn" DockPanel.Dock="Right" Content="{DynamicResource Home.Run.Adopt}"
+                ToolTip="{DynamicResource Home.Run.Adopt.Tip}" Margin="8,0,0,0" VerticalAlignment="Center"
+                Click="RunAdopt_Click"/>
+        <TextBlock x:Name="RunOtherText" TextWrapping="Wrap" VerticalAlignment="Center"
+                   Foreground="{DynamicResource Brush.Muted}"/>
+      </DockPanel>
+
+      <!-- the rally changed on the site before its first stage: its weekend to write again -->
+      <DockPanel x:Name="RunChangedPanel" Margin="0,6,0,0" Visibility="Collapsed">
+        <Button x:Name="RunRewriteBtn" DockPanel.Dock="Right" Content="{DynamicResource Home.Run.Rewrite}"
+                ToolTip="{DynamicResource Home.Run.Rewrite.Tip}" Margin="8,0,0,0" VerticalAlignment="Center"
+                Click="RunRewrite_Click"/>
+        <TextBlock Text="{DynamicResource Home.Run.Changed}" TextWrapping="Wrap" VerticalAlignment="Center"
+                   Foreground="{DynamicResource Brush.Warn}"/>
+      </DockPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- 2. no key: where to get one -->
+    <Border x:Name="NoKeyBanner" Grid.Row="2" Style="{StaticResource Banner}" Visibility="Collapsed">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+          <Button x:Name="NoKeyCompanionBtn" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Account.Companion.Use}"
+                  Margin="0,0,6,0" Visibility="Collapsed" Click="UseCompanion_Click"/>
+          <Button x:Name="NoKeySettingsBtn" Content="{DynamicResource Home.NoKey.Settings}" Click="OpenSettings_Click"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="NoKeyTitle" FontWeight="SemiBold" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Brush.BrandSoftText}"/>
+          <TextBlock x:Name="NoKeyText" TextWrapping="Wrap" Foreground="{DynamicResource Brush.BrandSoftText}"
+                     Margin="0,2,0,0"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- 3. what went wrong with the site -->
+    <Border x:Name="ErrorBanner" Grid.Row="3" Style="{StaticResource Banner}" Background="{DynamicResource Brush.WarnSoft}"
+            Visibility="Collapsed">
+      <TextBlock x:Name="ErrorText" TextWrapping="Wrap"/>
+    </Border>
+
+    <!-- 4. the rallies of the account on the left, the one picked on the right -->
+    <Grid x:Name="RalliesGrid" Grid.Row="4" Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="330"/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <TabControl x:Name="Tabs" Grid.Column="0" SelectionChanged="Tabs_SelectionChanged">
+        <TabItem x:Name="HostTab" Header="{DynamicResource Home.Tab.Host}">
+          <Grid>
+            <ListBox x:Name="HostList" ItemTemplate="{StaticResource RallyRowTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="List_SelectionChanged"/>
+            <TextBlock x:Name="HostEmpty" Text="{DynamicResource Home.Empty.Host}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource Brush.Muted}" Margin="12" Visibility="Collapsed"/>
+          </Grid>
+        </TabItem>
+        <TabItem x:Name="JoinTab">
+          <Grid>
+            <ListBox x:Name="JoinList" ItemTemplate="{StaticResource RallyRowTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="List_SelectionChanged"/>
+            <TextBlock x:Name="JoinEmpty" Text="{DynamicResource Home.Empty.Join}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource Brush.Muted}" Margin="12" Visibility="Collapsed"/>
+          </Grid>
+        </TabItem>
+      </TabControl>
+
+      <TextBlock x:Name="NothingPicked" Grid.Column="2" Text="{DynamicResource Home.NothingPicked}"
+                 Foreground="{DynamicResource Brush.Muted}" Margin="4,48,0,0"/>
+
+      <Border x:Name="DetailCard" Grid.Column="2" Background="{DynamicResource Brush.Card}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8"
+              Visibility="Collapsed">
+        <DockPanel>
+          <!-- the actions stay in view under the scrolled program -->
+          <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0"
+                  Padding="16,12">
+            <StackPanel>
+              <WrapPanel>
+                <Button x:Name="MainActionBtn" Style="{StaticResource PrimaryButton}" Margin="0,0,8,6"
+                        Click="MainAction_Click"/>
+                <Button x:Name="CopyBtn" Content="{DynamicResource Home.CopyToLibrary}"
+                        ToolTip="{DynamicResource Home.CopyToLibrary.Tip}" Margin="0,0,8,6" Click="Copy_Click"/>
+                <Button x:Name="ViewOnSiteBtn" Content="{DynamicResource Home.ViewOnSite}" Margin="0,0,8,6"
+                        Click="ViewOnSite_Click"/>
+              </WrapPanel>
+              <TextBlock x:Name="MainActionHint" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}"
+                         FontSize="12"/>
+              <TextBlock x:Name="ActionMessage" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+          </Border>
+
+          <!-- the bar inside the card, off its edges, on the card itself (no track) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,4,4,4">
+            <ScrollViewer.Resources>
+              <Style TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+                <Setter Property="Background" Value="Transparent"/>
+              </Style>
+            </ScrollViewer.Resources>
+            <StackPanel Margin="16,10,12,6">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,4,0,0">
+                  <Border x:Name="DetailSent" Style="{StaticResource SentPill}">
+                    <TextBlock Style="{StaticResource SentPillText}" Text="{DynamicResource Home.Sent}"/>
+                  </Border>
+                  <Border x:Name="DetailRanked" Style="{StaticResource Pill}">
+                    <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Home.Ranked}"/>
+                  </Border>
+                  <Border Style="{StaticResource Pill}">
+                    <TextBlock x:Name="DetailRole" Style="{StaticResource PillText}"/>
+                  </Border>
+                </StackPanel>
+                <TextBlock x:Name="DetailName" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              </DockPanel>
+              <TextBlock x:Name="DetailChampionship" Foreground="{DynamicResource Brush.Muted}" Margin="0,2,0,0"
+                         TextWrapping="Wrap"/>
+
+              <WrapPanel Margin="0,12,0,4">
+                <Border Style="{StaticResource Kpi}">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Home.Kpi.Start}"/>
+                    <TextBlock x:Name="KpiStart" Style="{StaticResource KpiValue}"/>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="KpiStagesBox" Style="{StaticResource Kpi}">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Home.Kpi.Stages}"/>
+                    <TextBlock x:Name="KpiStages" Style="{StaticResource KpiValue}"/>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="KpiDistanceBox" Style="{StaticResource Kpi}">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Home.Kpi.Distance}"/>
+                    <TextBlock x:Name="KpiDistance" Style="{StaticResource KpiValue}"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Kpi}" MaxWidth="260">
+                  <StackPanel>
+                    <TextBlock x:Name="KpiCarLabel" Style="{StaticResource KpiLabel}"/>
+                    <TextBlock x:Name="KpiCar" Style="{StaticResource KpiValue}"/>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="KpiPasswordBox" Style="{StaticResource Kpi}">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource KpiLabel}" Text="{DynamicResource Home.Kpi.Password}"/>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="KpiPassword" Style="{StaticResource KpiValue}" FontFamily="Consolas"
+                                 VerticalAlignment="Center"/>
+                      <Button x:Name="CopyPasswordBtn" Content="{DynamicResource Home.CopyPassword}" Padding="6,1"
+                              FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyPassword_Click"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </WrapPanel>
+
+              <TextBlock x:Name="DetailProblems" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Danger}"
+                         Margin="0,0,0,8" Visibility="Collapsed"/>
+
+              <!-- the program, stage by stage -->
+              <StackPanel x:Name="StagesPanel" Grid.IsSharedSizeScope="True" Margin="0,4,0,0">
+                <TextBlock Text="{DynamicResource Home.Program}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition SharedSizeGroup="Ss"/>
+                    <ColumnDefinition SharedSizeGroup="Day"/>
+                    <ColumnDefinition SharedSizeGroup="Time"/>
+                    <ColumnDefinition SharedSizeGroup="Stage"/>
+                    <ColumnDefinition SharedSizeGroup="Km"/>
+                    <ColumnDefinition SharedSizeGroup="Weather"/>
+                    <ColumnDefinition SharedSizeGroup="Before"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Ss}"/>
+                  <TextBlock Grid.Column="1" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Day}"/>
+                  <TextBlock Grid.Column="2" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Time}"/>
+                  <TextBlock Grid.Column="3" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Stage}"/>
+                  <TextBlock Grid.Column="4" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Km}"/>
+                  <TextBlock Grid.Column="5" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Weather}"/>
+                  <TextBlock Grid.Column="6" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Before}"/>
+                </Grid>
+                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Margin="0,2,0,2"/>
+                <ItemsControl x:Name="StageRows" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition SharedSizeGroup="Ss"/>
+                          <ColumnDefinition SharedSizeGroup="Day"/>
+                          <ColumnDefinition SharedSizeGroup="Time"/>
+                          <ColumnDefinition SharedSizeGroup="Stage"/>
+                          <ColumnDefinition SharedSizeGroup="Km"/>
+                          <ColumnDefinition SharedSizeGroup="Weather"/>
+                          <ColumnDefinition SharedSizeGroup="Before"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource Cell}" Text="{Binding Ss}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource Cell}" Text="{Binding Day}"/>
+                        <TextBlock Grid.Column="2" Style="{StaticResource Cell}" Text="{Binding Time}" FontFamily="Consolas"/>
+                        <TextBlock Grid.Column="3" Style="{StaticResource Cell}" Text="{Binding Stage}" MaxWidth="260"/>
+                        <TextBlock Grid.Column="4" Style="{StaticResource Cell}" Text="{Binding Km}"/>
+                        <TextBlock Grid.Column="5" Style="{StaticResource Cell}" Text="{Binding Weather}"/>
+                        <TextBlock Grid.Column="6" Style="{StaticResource Cell}" Text="{Binding Before}"
+                                   Foreground="{DynamicResource Brush.Muted}" MaxWidth="200"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- 4. while the account is checked, or the first list asked -->
+    <TextBlock x:Name="LoadingText" Grid.Row="4" Foreground="{DynamicResource Brush.Muted}" Visibility="Collapsed"/>
+  </Grid>
+</UserControl>

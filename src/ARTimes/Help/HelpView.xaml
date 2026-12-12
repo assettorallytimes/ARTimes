@@ -1,0 +1,16 @@
+<UserControl x:Class="ARTimes.Help.HelpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- One page, in sections built by the code from the texts: a line of contents on
+       top, then for each section a short list, each point led by a word in bold.
+       The "?" next to a screen's title opens its own section. -->
+  <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="Page" Margin="24,0,24,24" MaxWidth="760" HorizontalAlignment="Left">
+      <TextBlock Style="{StaticResource ScreenTitle}" Text="{DynamicResource Help.Title}" Margin="0,0,0,4"/>
+      <TextBlock Text="{DynamicResource Help.Intro}" Foreground="{DynamicResource Brush.Muted}"
+                 TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <WrapPanel x:Name="Contents" Margin="0,0,0,10"/>
+      <StackPanel x:Name="Sections"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

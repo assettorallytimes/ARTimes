@@ -1,0 +1,98 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Texts of the Home screen (en). Keys start with "Home.". -->
+  <sys:String x:Key="Home.Title">Home</sys:String>
+  <sys:String x:Key="Home.Refresh">Refresh</sys:String>
+  <sys:String x:Key="Home.Refresh.Tip">Ask assettorallytimes.com for your rallies again (done every 5 minutes while this screen is shown).</sys:String>
+  <sys:String x:Key="Home.Refreshing">Updating…</sys:String>
+  <sys:String x:Key="Home.Updated">Updated at {0}</sys:String>
+  <sys:String x:Key="Home.Loading">Asking the site for your rallies…</sys:String>
+
+  <sys:String x:Key="Home.NoKey.Title">Connect ARTimes to your assettorallytimes account</sys:String>
+  <sys:String x:Key="Home.NoKey.Refused">The site refused the key: connect ARTimes again</sys:String>
+  <sys:String x:Key="Home.NoKey.Text">Generate a key on {0} (My account › Companion) and paste it in Settings. The rallies you host and the ones you take part in then show here. Live and Rallies work without an account.</sys:String>
+  <sys:String x:Key="Home.NoKey.Companion">The Assetto Rally Times companion on this PC has a key: use it, or paste another one in Settings.</sys:String>
+  <sys:String x:Key="Home.NoKey.Settings">Paste a key…</sys:String>
+
+  <sys:String x:Key="Home.Error.List">Your rallies could not be updated. {0}</sys:String>
+  <sys:String x:Key="Home.Error.Kept">The list below is the last one received.</sys:String>
+  <sys:String x:Key="Home.Skipped">{0} rally(ies) of the site could not be read by this version of ARTimes: update ARTimes to see them.</sys:String>
+
+  <sys:String x:Key="Home.Tab.Host">To host</sys:String>
+  <sys:String x:Key="Home.Tab.Join">I'm taking part · {0}</sys:String>
+  <sys:String x:Key="Home.Empty.Host">No rally to host. Create one on the site, or from a rally of the Rallies screen.</sys:String>
+  <sys:String x:Key="Home.Empty.Join">You take part in no rally to come.</sys:String>
+  <sys:String x:Key="Home.NothingPicked">Pick a rally in the list.</sys:String>
+
+  <sys:String x:Key="Home.When">{0}, {1}</sys:String>
+  <sys:String x:Key="Home.Championship.Round">{0}, round {1}</sys:String>
+  <sys:String x:Key="Home.Ranked">Ranked</sys:String>
+  <sys:String x:Key="Home.Sent">Sent</sys:String>
+  <sys:String x:Key="Home.Sent.Tip">Results sent to the site on {0}.</sys:String>
+  <sys:String x:Key="Home.Role.Host">Host</sys:String>
+  <sys:String x:Key="Home.Role.Participant">Participant</sys:String>
+
+  <sys:String x:Key="Home.Kpi.Start">Start (your time)</sys:String>
+  <sys:String x:Key="Home.Kpi.Stages">Stages</sys:String>
+  <sys:String x:Key="Home.Kpi.StagesOverDays">{0} over {1}</sys:String>
+  <sys:String x:Key="Home.Kpi.Distance">Distance</sys:String>
+  <sys:String x:Key="Home.Kpi.Car">Car</sys:String>
+  <sys:String x:Key="Home.Kpi.Class">Class</sys:String>
+  <sys:String x:Key="Home.Kpi.Password">Lobby password</sys:String>
+  <sys:String x:Key="Home.Km">{0} km</sys:String>
+  <sys:String x:Key="Home.Car.Free">Free choice</sys:String>
+  <sys:String x:Key="Home.CopyPassword">Copy</sys:String>
+  <sys:String x:Key="Home.PasswordCopied">Password copied.</sys:String>
+  <sys:String x:Key="Home.ClipboardBusy">The clipboard is in use by another program: copy the password by hand.</sys:String>
+
+  <sys:String x:Key="Home.Program">Program</sys:String>
+  <sys:String x:Key="Home.Program.Unknown">This rally names what this ARTimes does not know ({0}): update ARTimes to see its program.</sys:String>
+  <sys:String x:Key="Home.Program.Empty">This rally has no program yet: its organiser has to pick its stages on the site.</sys:String>
+  <sys:String x:Key="Home.Program.ByHand">This rally has no program: its stages are not set on the site. Set up the weekend yourself in the game; its results are sent by hand from Live.</sys:String>
+  <sys:String x:Key="Home.Program.Invalid">The game would refuse this rally: {0} It has to be corrected on the site.</sys:String>
+  <sys:String x:Key="Home.Col.Ss">SS</sys:String>
+  <sys:String x:Key="Home.Col.Day">Day</sys:String>
+  <sys:String x:Key="Home.Col.Time">Start</sys:String>
+  <sys:String x:Key="Home.Col.Stage">Stage</sys:String>
+  <sys:String x:Key="Home.Col.Km">km</sys:String>
+  <sys:String x:Key="Home.Col.Weather">Weather</sys:String>
+  <sys:String x:Key="Home.Col.Before">Before</sys:String>
+  <sys:String x:Key="Home.Ss">SS{0}</sys:String>
+  <sys:String x:Key="Home.Zone">{0} ({1} min)</sys:String>
+  <sys:String x:Key="Home.Weather.Random">Random</sys:String>
+
+  <sys:String x:Key="Home.Launch">Launch</sys:String>
+  <sys:String x:Key="Home.Launch.Hint">ARTimes writes the rally into the online Rally Weekend of your save (the game closed), with its car if the one selected does not fit, then starts Live's capture as administrator (you stay on Home) and sends the results to the site stage by stage, with the SteamIDs of the drivers in the lobby. Launch before hosting the lobby, never after: a driver already there would not be recognised.</sys:String>
+  <sys:String x:Key="Home.Launch.Busy">{0} is launched: stop it, or wait until its results are sent, before launching another rally.</sys:String>
+  <sys:String x:Key="Home.Launch.Pending">The site has not received everything of {0} yet. Wait until it has gone, or click “Give up the send” at the top of Home if it does not go through, before launching another rally.</sys:String>
+  <sys:String x:Key="Home.Launch.Empty">No program: nothing to launch yet.</sys:String>
+  <sys:String x:Key="Home.Launch.ByHand">No program: ARTimes writes nothing to your save, set up the weekend in the game. Launch starts Live's capture as administrator and opens Live. Once the rally is over, send its results from Live (Send to assettorallytimes): they go for this rally, then ARTimes ends it. Launch before hosting the lobby, never after: a driver already there would not be recognised.</sys:String>
+  <sys:String x:Key="Home.Launch.Invalid">The game would refuse this rally: it cannot be launched.</sys:String>
+  <sys:String x:Key="Home.Witness">Capture as witness</sys:String>
+  <sys:String x:Key="Home.Witness.Hint">ARTimes starts Live's capture as administrator (you stay on Home) and sends what it captures of the lobby, with the drivers' SteamIDs, to check the host's results. Capture before joining the lobby, never after: the drivers already there would not be recognised. Nothing is written to your save, and no page is published.</sys:String>
+  <sys:String x:Key="Home.CopyToLibrary">Copy to my library</sys:String>
+  <sys:String x:Key="Home.CopyToLibrary.Tip">Add this rally to the library of the Rallies screen, to drive it offline or change it.</sys:String>
+  <sys:String x:Key="Home.Copied">Copied to the library as "{0}".</sys:String>
+  <sys:String x:Key="Home.NotCopied">Not copied: {0}</sys:String>
+  <sys:String x:Key="Home.ViewOnSite">View on site</sys:String>
+
+  <sys:String x:Key="Home.Run.Hosting">Hosting</sys:String>
+  <sys:String x:Key="Home.Run.Witnessing">Witness capture</sys:String>
+  <sys:String x:Key="Home.Run.Over">Over</sys:String>
+  <sys:String x:Key="Home.Run.OpenLive">Open Live</sys:String>
+  <sys:String x:Key="Home.Run.LiveLink">Live page</sys:String>
+  <sys:String x:Key="Home.Run.LiveLink.Tip">The public page of the classification: the one the site shows, or the one published from Live (Web page).</sys:String>
+  <sys:String x:Key="Home.Run.Stage">SS{0} · {1}</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Tip">SS{0}, day {1}: {2} — {3}</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Sent">results on the site</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Sending">over, results on their way</sys:String>
+  <sys:String x:Key="Home.Run.Stage.Current">running</sys:String>
+  <sys:String x:Key="Home.Run.Stage.ToCome">to come</sys:String>
+  <sys:String x:Key="Home.Run.Other">The multiplayer lobby runs a weekend of {0} stages that is not this rally's. If it is this rally's all the same, you can send it for it.</sys:String>
+  <sys:String x:Key="Home.Run.Adopt">Send this weekend…</sys:String>
+  <sys:String x:Key="Home.Run.Changed">The rally changed on the site since you launched it. Write its weekend again in your save before the first stage: the game must be closed.</sys:String>
+  <sys:String x:Key="Home.Run.Rewrite">Write the weekend again</sys:String>
+  <sys:String x:Key="Home.Run.Rewrite.Tip">Write the rally into your save as the site has it now; ARTimes follows it instead.</sys:String>
+  <sys:String x:Key="Home.Run.Adopt.Tip">Send the weekend run in the multiplayer lobby as this rally's results, after you confirm.</sys:String>
+</ResourceDictionary>

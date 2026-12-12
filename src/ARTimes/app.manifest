@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="1.0.0.0" name="ARTimes.app" />
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <!-- Opens without elevation: only the live capture (raw socket) needs it, and
+             the Live screen relaunches the application as administrator on request
+             (Elevation). A player who comes for the rally editor never sees the
+             Windows prompt. -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" /> <!-- Win 10/11 -->
+    </application>
+  </compatibility>
+  <!-- DPI-unaware, deliberately, as ACR Live Timing: a DPI-aware process started while
+       a fullscreen game holds the display in a scaled mode is born at the game's
+       scale, and the WebView2 overlays then stay clipped to their top-left corner.
+       Unaware, the overlays report 96 DPI and DWM handles the monitor's scaling.
+       The other windows are sharp all the same: the UI thread asks for it by itself
+       (DpiAwareness.cs), and the overlays have their own thread (OverlayThread.cs). -->
+  <asmv3:application xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
+    <asmv3:windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">false</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">unaware</dpiAwareness>
+    </asmv3:windowsSettings>
+  </asmv3:application>
+</assembly>
