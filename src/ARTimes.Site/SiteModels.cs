@@ -181,9 +181,10 @@ public enum SaveMode { Written, Matched, Forced }
 
 /// <summary>The body of <c>POST …/runs/{runId}/state</c>.</summary>
 public sealed record RunStateReport(RunState State, RunRole Role, DateTimeOffset At, int StagesSent,
-                                    string AppVersion, SaveMode? Save = null, string? LiveUrl = null)
+                                    string AppVersion, SaveMode? Save = null, string? LiveUrl = null,
+                                    DateTimeOffset? LobbyAt = null)
 {
-    /// <summary>The JSON sent: <c>save</c> and <c>liveUrl</c> for a host only.</summary>
+    /// <summary>The JSON sent: <c>save</c>, <c>liveUrl</c> and <c>lobbyAt</c> for a host only.</summary>
     public byte[] ToJson()
     {
         var body = new Dictionary<string, object>
@@ -196,6 +197,7 @@ public sealed record RunStateReport(RunState State, RunRole Role, DateTimeOffset
         };
         if (Role == RunRole.Host && Save is SaveMode save) body["save"] = Json.Name(save);
         if (Role == RunRole.Host && LiveUrl is string live) body["liveUrl"] = live;
+        if (Role == RunRole.Host && LobbyAt is DateTimeOffset lobby) body["lobbyAt"] = Json.Iso(lobby);
         return JsonSerializer.SerializeToUtf8Bytes(body, Json.Options);
     }
 }

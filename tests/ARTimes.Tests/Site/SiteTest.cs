@@ -123,6 +123,9 @@ public sealed class FakeCapture : ICaptureSource
     /// <summary>False: the lobby's server is silent (left, or gone down).</summary>
     public bool Connected { get; set; } = true;
 
+    /// <summary>The lobby's server address while heard (null: none known).</summary>
+    public string? Server { get; set; }
+
     /// <summary>Added to every time: a late correction of the results.</summary>
     public long Correction { get; set; }
 
@@ -156,7 +159,7 @@ public sealed class FakeCapture : ICaptureSource
 
     public CaptureView Read()
     {
-        lock (_gate) return new CaptureView(Phase, [.. _stages], [.. _calendars], Connected);
+        lock (_gate) return new CaptureView(Phase, [.. _stages], [.. _calendars], Connected, Connected ? Server : null);
     }
 
     public ResultsSnapshot Results(int group)

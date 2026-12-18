@@ -104,6 +104,15 @@ public sealed class LaunchRecord
     /// <summary>The live page given with <c>started</c>, a host only.</summary>
     public string? LiveUrl { get; set; }
 
+    /// <summary>When the capture first heard the lobby's server: the host opened the
+    /// lobby (sent with <c>started</c>, a host only). A later lobby, opened once this one
+    /// was left, takes its place.</summary>
+    public DateTimeOffset? LobbyAt { get; set; }
+
+    /// <summary>A hash of that lobby's server address: the same server heard again (after
+    /// a restart of ARTimes, or a blank) is the same lobby. The address itself is not kept.</summary>
+    public string? LobbyServer { get; set; }
+
     public List<PendingSend> Pending { get; set; } = [];
 
     /// <summary>A new launch of a rally of the site, with a new runId.</summary>

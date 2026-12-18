@@ -289,8 +289,9 @@ internal sealed class Site
         string summary = $"{id} run {runId[..8]} {state} {role} stagesSent={body["stagesSent"]}";
         if (body["save"] is not null) summary += $" save={body["save"]}";
         if (body["liveUrl"] is not null) summary += $" live={body["liveUrl"]}";
-        if (role == "witness" && (body["save"] is not null || body["liveUrl"] is not null))
-            summary += " WARNING: a witness sent save or liveUrl";
+        if (body["lobbyAt"] is not null) summary += $" lobbyAt={body["lobbyAt"]}";
+        if (role == "witness" && (body["save"] is not null || body["liveUrl"] is not null || body["lobbyAt"] is not null))
+            summary += " WARNING: a witness sent save, liveUrl or lobbyAt";
 
         var answer = new JsonObject { ["ok"] = true };
         if (role == "host")

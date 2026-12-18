@@ -20,8 +20,9 @@ For a rally of the site, everything is done from Home.
   backup), with its car or a car of its class if the one selected does not fit, restarts as
   administrator if needed and starts Live's capture. Each stage's results go to the site as soon
   as they are known, with the drivers' SteamIDs so the site recognises them. The live page takes
-  the rally's name and starts by itself; the site shows it, or ARTimes publishes it. On top of
-  Home, the rally's card shows each stage: sent ✓, over and on its way ↑, running ▶, to come ○.
+  the rally's name and starts by itself; the site shows it, or ARTimes publishes it. ARTimes also
+  tells the site when you open the lobby. On top of Home, the rally's card shows each stage: sent
+  ✓, over and on its way ↑, running ▶, to come ○.
 - **Another weekend in the lobby**: ARTimes follows only the rally's stages, in order. If the lobby
   runs other stages, Home says so and offers **Send this weekend…**: after you confirm, that
   weekend goes as the rally's results. The site compares a Ranked with the program and puts it in

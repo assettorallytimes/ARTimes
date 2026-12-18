@@ -160,6 +160,123 @@ public sealed class RunReporterTests : SiteTest, IDisposable
         Assert.Equal(reporter.Record.RunId, _site.Seen[1].Path.Split('/')[^2]);
     }
 
+    // The host opens the lobby three minutes after the launch.
+    private async Task<RunReporter> LobbyOpened(RunRole role = RunRole.Host)
+    {
+        var reporter = Reporter(role);
+        reporter.Start();
+        _lobby.Connected = false;
+        await Step(reporter);
+        _lobby.Connected = true;
+        _lobby.Server = "203.0.113.5:31404";
+        await Step(reporter, TimeSpan.FromMinutes(3));
+        return reporter;
+    }
+
+    private static string? LobbyAt(JsonObject state) => (string?)state["lobbyAt"];
+
+    [Fact]
+    public async Task The_lobby_opened_by_the_host_goes_to_the_site()
+    {
+        var reporter = await LobbyOpened();
+
+        Assert.Equal(["started", "started"], States().Select(s => (string?)s["state"]));
+        Assert.Null(LobbyAt(States()[0]));
+        Assert.Equal("2026-12-03T20:03:00.000Z", LobbyAt(States()[1]));
+        Assert.Equal(Start.AddMinutes(3), reporter.Record.LobbyAt);
+        Assert.DoesNotContain("203.0.113.5", reporter.Record.LobbyServer);
+
+        // the same lobby, a stage in it: nothing more until the end, which says it too
+        _lobby.Stage("ss1", 1, 0);
+        await Step(reporter, TimeSpan.FromSeconds(1));
+        Assert.Equal(2, States().Count);
+        reporter.Stop();
+        await Settle(reporter);
+        Assert.Equal("2026-12-03T20:03:00.000Z", LobbyAt(States()[^1]));
+    }
+
+    [Fact]
+    public async Task A_witness_does_not_say_when_the_lobby_opened()
+    {
+        await LobbyOpened(RunRole.Witness);
+
+        Assert.All(States(), s => Assert.Null(LobbyAt(s)));
+    }
+
+    [Fact]
+    public async Task A_lobby_opened_again_after_the_server_went_down_goes_to_the_site()
+    {
+        var reporter = await LobbyOpened();
+        _lobby.Stage("ss1", 1, 0, "Results");
+        _lobby.Server = "203.0.113.5:31404";
+        await Step(reporter);
+
+        // the server goes down: silent past LeftAfter, then the host opens another lobby
+        _lobby.Connected = false;
+        await Step(reporter, TimeSpan.FromSeconds(1));
+        await Step(reporter, RunReporter.LeftAfter);
+        _lobby.Connected = true;
+        _lobby.Server = "203.0.113.5:25924";
+        await Step(reporter, TimeSpan.FromMinutes(5));
+
+        Assert.Equal("2026-12-03T20:08:31.000Z", LobbyAt(States().Last(s => (string?)s["state"] == "started")));
+    }
+
+    [Fact]
+    public async Task A_lobby_closed_then_opened_again_goes_to_the_site()
+    {
+        var reporter = await LobbyOpened();
+
+        // the host closes the lobby before the first stage and opens another at once
+        _lobby.Phase = "Closed";
+        await Step(reporter, TimeSpan.FromSeconds(1));
+        _lobby.Phase = "Loading";
+        _lobby.Server = "203.0.113.5:25924";
+        await Step(reporter, TimeSpan.FromSeconds(2));
+
+        Assert.Equal("2026-12-03T20:03:03.000Z", LobbyAt(States()[^1]));
+    }
+
+    [Fact]
+    public async Task The_same_lobby_heard_again_or_another_relay_is_not_another_lobby()
+    {
+        var reporter = await LobbyOpened();
+        int sent = States().Count;
+
+        // a long blank, then the same server
+        _lobby.Connected = false;
+        await Step(reporter, TimeSpan.FromSeconds(1));
+        await Step(reporter, RunReporter.LeftAfter);
+        _lobby.Connected = true;
+        await Step(reporter, TimeSpan.FromSeconds(1));
+        // another server with no blank in between: the lobby moved, it did not open
+        _lobby.Server = "198.51.100.7:7777";
+        await Step(reporter, TimeSpan.FromSeconds(1));
+
+        Assert.Equal(sent, States().Count);
+        Assert.Equal(Start.AddMinutes(3), reporter.Record.LobbyAt);
+    }
+
+    [Fact]
+    public async Task A_restart_of_ARTimes_keeps_the_time_the_lobby_opened()
+    {
+        var reporter = await LobbyOpened();
+
+        var resumed = Reporter(record: reporter.Record);
+        resumed.Start();
+        await Step(resumed, TimeSpan.FromMinutes(10));
+
+        Assert.Equal("2026-12-03T20:03:00.000Z", LobbyAt(States()[^1]));
+        Assert.Equal(3, States().Count);
+
+        // started again while the lobby was another one: that one opened
+        var later = Reporter(record: reporter.Record);
+        later.Start();
+        _lobby.Server = "203.0.113.5:25924";
+        await Step(later, TimeSpan.FromMinutes(1));
+        Assert.Equal("2026-12-03T20:14:00.000Z", LobbyAt(States()[^1]));
+    }
+
     [Fact]
     public async Task A_restart_before_the_end_stops_the_run()
     {
@@ -1587,6 +1704,17 @@ public sealed class RunReporterTests : SiteTest, IDisposable
     private RunReporter ByHandReporter(LaunchStore? store = null, SentRallies? sent = null)
         => Reporter(record: LaunchRecord.New(Samples.Rally("r_FREE", program: Samples.NoProgram()), RunRole.Host, null, Start),
                     store: store, sent: sent);
+
+    [Fact]
+    public async Task A_rally_launched_by_hand_says_when_the_lobby_opened_too()
+    {
+        var reporter = ByHandReporter();
+        reporter.Start();
+        _lobby.Server = "203.0.113.5:31404";
+        await Step(reporter, TimeSpan.FromMinutes(2));
+
+        Assert.Equal("2026-12-03T20:02:00.000Z", LobbyAt(States()[^1]));
+    }
 
     [Fact]
     public async Task A_rally_launched_by_hand_is_started_then_finished_once_its_results_are_taken()

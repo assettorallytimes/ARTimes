@@ -22,8 +22,9 @@ Pour un rallye du site, tout se fait depuis l'accueil.
   sélectionnée ne convient pas, redémarre en administrateur si besoin et démarre la capture du
   Live. Les résultats de chaque spéciale partent au site dès qu'ils sont connus, avec les SteamID
   des pilotes pour que le site les reconnaisse. La page en direct prend le nom du rallye et
-  démarre seule ; le site l'affiche, ou ARTimes la publie. En haut de l'accueil, la carte du
-  rallye montre chaque spéciale : envoyée ✓, terminée et en cours d'envoi ↑, en cours ▶, à venir ○.
+  démarre seule ; le site l'affiche, ou ARTimes la publie. ARTimes dit aussi au site quand tu
+  ouvres le salon multijoueur. En haut de l'accueil, la carte du rallye montre chaque spéciale :
+  envoyée ✓, terminée et en cours d'envoi ↑, en cours ▶, à venir ○.
 - **Un autre week-end dans le salon multijoueur** : ARTimes ne suit que les spéciales du rallye,
   dans l'ordre. Si le salon multijoueur en joue d'autres, l'accueil le dit et propose **Envoyer ce
   week-end…** : après confirmation, ce week-end part comme résultat du rallye. Le site compare un

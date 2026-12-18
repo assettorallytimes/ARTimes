@@ -141,6 +141,9 @@ public sealed class RunReporter
     private bool _interrupted;                // the lobby left before the last stage, after one at least
     private DateTimeOffset? _lostSince;       // the capture lost the lobby's server
     private int? _leftWith;                   // the lobby was left with this many stages on the board
+    private DateTimeOffset? _lobbyLostSince;  // the capture lost the lobby's server (any run, stages or not)
+    private bool _lobbyLeft;                  // the lobby was left: another server is another lobby
+    private bool _lobbyHeard;                 // a lobby's server was heard since this reporter began
     private bool _interruptedLogged;
     private string? _otherCalendar;
     private int? _otherGroup;                 // the rally group of the other calendar the lobby runs
@@ -389,11 +392,13 @@ public sealed class RunReporter
             // first: the state of a stage that ends the race still goes before the end
             PumpLiveLocked();
             // a refused key stops the sends, not the capture: the newest results wait for a new key
-            if (_end is null && (!_halted || _keyRefused) && !_byHand)
+            if (_end is null && (!_halted || _keyRefused))
             {
                 try
                 {
-                    Follow(_capture.Read());
+                    var view = _capture.Read();
+                    NoteLobby(view);
+                    if (!_byHand) Follow(view);
                     _faulted = false;
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -722,6 +727,38 @@ public sealed class RunReporter
         => calendar.Stages.Count == _planned.Count - from
            && calendar.Stages.Select((s, i) => RallyProgram.StageKey(s.RouteId, _catalog) == _planned[from + i].Stage).All(same => same);
 
+    // Caller holds _gate. A host's lobby opened: the first server heard after the launch,
+    // or another one once the lobby was left (closed, or silent LeftAfter), as when the
+    // server went down and the host opened a new lobby. The same server heard again (a
+    // blank, a restart of ARTimes) is the same lobby; another one without leaving (a relay
+    // change) too, unless ARTimes did not hear the lobby since it started.
+    private void NoteLobby(CaptureView view)
+    {
+        if (_record.Role != RunRole.Host) return;
+        var now = _time.GetUtcNow();
+        _lobbyLostSince = view.Connected ? null : _lobbyLostSince ?? now;
+        if (view.Phase == ClosedPhase || now - _lobbyLostSince >= LeftAfter) _lobbyLeft = true;
+        if (!view.Connected || view.Server is null) return;
+
+        string server = ServerHash(view.Server);
+        // back in the same lobby, still open: it was not left
+        if (server == _record.LobbyServer && view.Phase != ClosedPhase) _lobbyLeft = false;
+        bool opened = _record.LobbyServer is null
+                      || (server != _record.LobbyServer && (_lobbyLeft || !_lobbyHeard));
+        _lobbyHeard = true;
+        if (!opened) return;
+        _lobbyLeft = false;
+        bool again = _record.LobbyAt is not null;
+        _record.LobbyAt = now;
+        _record.LobbyServer = server;
+        Log(again ? "Another lobby opened: the site is told when" : "The lobby opened: the site is told when");
+        if (_begun && !_halted) QueueState(RunState.Started, replace: true);
+        Persist();
+    }
+
+    private static string ServerHash(string server)
+        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(server)), 0, 8);
+
     // Caller holds _gate. The board has none of the rally's stages: wait for them, unless the
     // last one is over already (ARTimes restarted in the calm without its session): no
     // correction can come, and finished still has to go.
@@ -1010,9 +1047,14 @@ public sealed class RunReporter
             {
                 RunState state = item.State ?? RunState.Started;
                 string? liveUrl;
-                lock (_gate) liveUrl = state == RunState.Started && _liveKnown && _livePage is null ? _record.LiveUrl : null;
+                DateTimeOffset? lobbyAt;
+                lock (_gate)
+                {
+                    liveUrl = state == RunState.Started && _liveKnown && _livePage is null ? _record.LiveUrl : null;
+                    lobbyAt = _record.LobbyAt;
+                }
                 var report = new RunStateReport(state, _record.Role, item.At ?? _time.GetUtcNow(), _record.StagesSent,
-                    _client.AppVersion, _record.Save, liveUrl);
+                    _client.AppVersion, _record.Save, liveUrl, lobbyAt);
                 var answer = await _client.PostStateAsync(_record.RallyId, _record.RunId, report);
                 error = answer.Error;
                 // finished or stopped sent again after an answer that never came back: the
