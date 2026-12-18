@@ -52,6 +52,9 @@ public static class RallyProgram
     /// <summary>The weekend of the save a launch writes: the online one.</summary>
     public const string OnlineEvent = "DefaultOnlineRally";
 
+    /// <summary>The weekend of the save Train writes: the offline one.</summary>
+    public const string OfflineEvent = "DefaultRally";
+
     // Each option of the format, by where it sits, and the catalog's property naming its values.
     private static readonly (string Path, string Property)[] RuleOptions =
     [

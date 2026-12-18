@@ -28,6 +28,8 @@
   <sys:String x:Key="Help.Hosting.Create">on assettorallytimes.com. To start from a rally of the Rallies tab, Create on assettorallytimes opens the site's creation page already filled in; the date, the car and the drivers are chosen there. The rally then shows on Home, under To host.</sys:String>
   <sys:String x:Key="Help.Hosting.Launch.Lead">Launch, with the game closed:</sys:String>
   <sys:String x:Key="Help.Hosting.Launch">ARTimes writes the rally into the online weekend of your save (a backup first), and its car or a car of its class if the one selected does not fit, restarts as administrator if needed and starts Live's capture; you stay on Home. Then host the lobby in the game.</sys:String>
+  <sys:String x:Key="Help.Hosting.Practice.Lead">Practice offline, game closed:</sys:String>
+  <sys:String x:Key="Help.Hosting.Practice">ARTimes writes the rally, with its car, into the offline weekend of your save (after a backup), to drive it alone before the event. The online weekend is left alone. The button works for a rally you take part in too.</sys:String>
   <sys:String x:Key="Help.Hosting.Before.Lead">Always before the lobby:</sys:String>
   <sys:String x:Key="Help.Hosting.Before">launch the rally before hosting the lobby, never after. The game sends a driver's SteamID, nationality and car only when they join the lobby: a driver already there when the capture starts is not recognised by the site, and the first stage's route is missing.</sys:String>
   <sys:String x:Key="Help.Hosting.Refused.Lead">Save refused:</sys:String>

@@ -7,11 +7,11 @@ namespace ARTimes.Site;
 /// <summary>What became of a rally of the site and the host's save.</summary>
 public enum SaveOutcomeKind
 {
-    /// <summary>The game was closed: ARTimes wrote the rally into the online weekend.</summary>
+    /// <summary>The game was closed: ARTimes wrote the rally into the weekend.</summary>
     Written,
-    /// <summary>The online weekend already holds the rally: nothing to write.</summary>
+    /// <summary>The weekend already holds the rally: nothing to write.</summary>
     Matched,
-    /// <summary>The online weekend holds something else (<see cref="SaveOutcome.Differences"/>);
+    /// <summary>The weekend holds something else (<see cref="SaveOutcome.Differences"/>);
     /// a check only, nothing was to be written.</summary>
     Differs,
     /// <summary>The game runs and its weekend differs: it would overwrite a write.
@@ -21,7 +21,7 @@ public enum SaveOutcomeKind
     AntiCheat,
     /// <summary>A rally is under way in the save: finish or retire from it in the game first.</summary>
     RallyInProgress,
-    /// <summary>The save holds no online Rally Weekend yet: set one up once in the game.</summary>
+    /// <summary>The save holds no such Rally Weekend yet: set one up once in the game.</summary>
     NoWeekend,
     /// <summary>The rally names what this ARTimes does not know: update ARTimes.</summary>
     UnknownContent,
@@ -72,8 +72,8 @@ public sealed class GameEnvironment : IGameEnvironment
 }
 
 /// <summary>
-/// Puts a rally of the site into the online Rally Weekend of the host's player
-/// save, with the guards and steps of the Rallies screen's write
+/// Puts a rally of the site into a Rally Weekend of the player save (the online
+/// one for a launch, the offline one to train), with the guards and steps of the Rallies screen's write
 /// (RalliesView.BtnWrite_Click), redone here without its dialogs: nothing while
 /// the game runs or beside an anti-cheat, nothing over a rally under way, new
 /// random draws, the result re-read before it reaches the disk, the save
@@ -93,6 +93,10 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
     public Action<string> DiscardBackup { get; init; } = File.Delete;
 
     public Random Random { get; init; } = new();
+
+    /// <summary>The weekend written: <see cref="RallyProgram.OnlineEvent"/> (a launch) or
+    /// <see cref="RallyProgram.OfflineEvent"/> (to train).</summary>
+    public string Weekend { get; init; } = RallyProgram.OnlineEvent;
 
     /// <summary>The game's player save of this Windows user.</summary>
     public static string DefaultSavePath() => Path.Combine(
@@ -133,7 +137,7 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
             {
                 // the game draws its seeds again at each start: new ones at each write
                 var rally = siteRally!.WithNewDraws(Random);
-                var write = RallyWeekendEdit.Replace(data, rally, [RallyProgram.OnlineEvent], catalog);
+                var write = RallyWeekendEdit.Replace(data, rally, [Weekend], catalog);
                 RallyWeekendEdit.Verify(write);
                 data = write.Data;
             }
@@ -160,7 +164,7 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
             AtomicFile.Write(savePath, data);
 
             byte[] back = File.ReadAllBytes(savePath);
-            var again = OnlineWeekend(back, out var backList);
+            var again = WeekendOf(back, out var backList);
             if (!back.AsSpan().SequenceEqual(data) || again is null
                 || RallyProgram.Compare(siteRally!, again, catalog).Count > 0
                 || (newCar is not null && backList.Selection?.Car != newCar))
@@ -229,7 +233,7 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
             original = File.ReadAllBytes(savePath);
             if (!SaveFileParser.IsPlayerSave(original))
                 return SaveOutcome.Of(SaveOutcomeKind.Error, $"{savePath} is not the game's player save.");
-            weekend = OnlineWeekend(original, out list);
+            weekend = WeekendOf(original, out list);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -238,11 +242,11 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
         return weekend is null ? SaveOutcome.Of(SaveOutcomeKind.NoWeekend) : null;
     }
 
-    /// <summary>The online Rally Weekend of a save, or null when it holds none.</summary>
-    private static RallyWeekend? OnlineWeekend(byte[] save, out EventList list)
+    /// <summary>The <see cref="Weekend"/> of a save, or null when it holds none.</summary>
+    private RallyWeekend? WeekendOf(byte[] save, out EventList list)
     {
         list = EventList.Find(save);
-        var ev = list.Events.FirstOrDefault(e => e.Name == RallyProgram.OnlineEvent);
+        var ev = list.Events.FirstOrDefault(e => e.Name == Weekend);
         return ev.Name is null ? null : RallyWeekend.Find(save, ev.Start);
     }
 }

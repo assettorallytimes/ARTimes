@@ -28,6 +28,8 @@
   <sys:String x:Key="Help.Hosting.Create">sur assettorallytimes.com. Pour partir d'un rallye de l'onglet Rallyes, Créer sur assettorallytimes ouvre la page de création du site déjà remplie ; la date, la voiture et les pilotes se choisissent là-bas. Le rallye apparaît ensuite dans l'accueil, sous À héberger.</sys:String>
   <sys:String x:Key="Help.Hosting.Launch.Lead">Lancer, jeu fermé :</sys:String>
   <sys:String x:Key="Help.Hosting.Launch">ARTimes écrit le rallye dans le week-end en ligne de ta sauvegarde (après une copie de secours), et sa voiture ou une voiture de sa classe si celle sélectionnée ne convient pas, redémarre en administrateur si besoin et démarre la capture de Live ; tu restes sur l'accueil. Crée ensuite le salon multijoueur dans le jeu.</sys:String>
+  <sys:String x:Key="Help.Hosting.Practice.Lead">M'entraîner, jeu fermé :</sys:String>
+  <sys:String x:Key="Help.Hosting.Practice">ARTimes écrit le rallye, avec sa voiture, dans le week-end hors ligne de ta sauvegarde (après une copie de secours), pour le rouler seul avant l'épreuve. Le week-end en ligne n'est pas touché. Le bouton marche aussi pour un rallye où tu participes.</sys:String>
   <sys:String x:Key="Help.Hosting.Before.Lead">Toujours avant le salon multijoueur :</sys:String>
   <sys:String x:Key="Help.Hosting.Before">lance le rallye avant de créer le salon, jamais après. Le jeu n'envoie le SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée dans le salon : un pilote déjà là quand la capture démarre n'est pas reconnu par le site, et le parcours de la première spéciale manque.</sys:String>
   <sys:String x:Key="Help.Hosting.Refused.Lead">Sauvegarde refusée :</sys:String>

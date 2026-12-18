@@ -21,7 +21,7 @@ public partial class HelpView : UserControl
     private static readonly (string Name, string[] Points)[] Layout =
     [
         (Start, ["Home", "Live", "Rallies", "Key", "Settings", "StatusBar"]),
-        (Hosting, ["Create", "Launch", "Before", "Refused", "NoProgram", "During", "Stop", "Crash", "ServerDown"]),
+        (Hosting, ["Create", "Launch", "Practice", "Before", "Refused", "NoProgram", "During", "Stop", "Crash", "ServerDown"]),
         (Witness, ["Capture", "Before", "Nothing"]),
         (Live, ["Admin", "Before", "Stages", "Send", "Page", "Overlays", "Discord", "Advanced"]),
         (Rallies, ["Rally", "Write", "Backups"]),

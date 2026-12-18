@@ -310,6 +310,9 @@ public partial class HomeView : UserControl
             : mode == LaunchMode.ByHand ? Texts.Get("Home.Launch.ByHand")
             : row.Program.Status == ProgramStatus.Empty ? Texts.Get("Home.Launch.Empty")
             : Texts.Get(host ? "Home.Launch.Hint" : "Home.Witness.Hint");
+        // practice alone: the offline weekend, whose car the launched rally needs too
+        PracticeBtn.IsEnabled = row.Program.Status == ProgramStatus.Ok && run is not { Active: true };
+        PracticeBtn.ToolTip = Texts.Get(run is { Active: true } ? "Home.Practice.Busy" : "Home.Practice.Tip");
         CopyBtn.IsEnabled = row.Program.Rally is not null;
         ViewOnSiteBtn.IsEnabled = rally.Url is not null;
     }
@@ -464,6 +467,24 @@ public partial class HomeView : UserControl
         {
             ShowDetail();
         }
+    }
+
+    /// <summary>The rally into the offline weekend of the save, to drive it alone.</summary>
+    private async void Practice_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row) return;
+        PracticeBtn.IsEnabled = false;
+        SaveMode? mode;
+        try
+        {
+            mode = await _host.PracticeAsync(row.Rally);
+        }
+        finally
+        {
+            ShowDetail();
+        }
+        if (mode is not null)
+            Action(Texts.Get(mode == SaveMode.Matched ? "Home.Practice.Already" : "Home.Practice.Done"), problem: false);
     }
 
     /// <summary>The rally into the library of the Rallies screen, under a free name.</summary>

@@ -95,6 +95,10 @@
   <sys:String x:Key="Launch.OtherAccount">Windows restarted ARTimes as administrator under another Windows account, which can read neither the rally launched nor the assettorallytimes key. Nothing was launched: launch the rally from a Windows account that is administrator.</sys:String>
   <sys:String x:Key="Launch.Unreadable">The rally launched last time could not be read back: its file was changed, damaged or comes from another Windows account. It is forgotten, with the results that were waiting to be sent; the site will show the rally to its admins.</sys:String>
 
+  <sys:String x:Key="Practice.Title">Practice {0} offline</sys:String>
+  <sys:String x:Key="Practice.Why.GameRunning">The game is running and its offline Rally Weekend, or the car selected, is not this rally's. Close the game and retry.</sys:String>
+  <sys:String x:Key="Practice.Why.NoWeekend">The save holds no offline Rally Weekend yet: set one up once in the game, close it, then retry.</sys:String>
+
   <sys:String x:Key="Again.Title.Host">Launch {0} again?</sys:String>
   <sys:String x:Key="Again.Title.Witness">Capture {0} as witness again?</sys:String>
   <sys:String x:Key="Again.Text.Host">The whole results of this rally went to the site on {0}. Launching it again starts a new race, whose results replace the ones the site has from the first send.</sys:String>

@@ -22,6 +22,11 @@ public interface IRallyHost
     /// relaunch as administrator, then the capture on the Live screen.</summary>
     Task LaunchAsync(SiteRally rally, RunRole role);
 
+    /// <summary>The rally into the offline weekend of the player's save, with its car, to
+    /// practice it alone: refused while the game runs or beside an anti-cheat, with
+    /// Retry and Cancel. Written or Matched; null when the player cancelled.</summary>
+    Task<SaveMode?> PracticeAsync(SiteRally rally);
+
     /// <summary>Stop the rally launched, once the host confirms.</summary>
     void StopRun();
 

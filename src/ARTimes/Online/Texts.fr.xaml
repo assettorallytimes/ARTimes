@@ -95,6 +95,10 @@
   <sys:String x:Key="Launch.OtherAccount">Windows a relancé ARTimes en administrateur sous un autre compte Windows, qui ne peut lire ni le rallye lancé ni la clé assettorallytimes. Rien n'a été lancé : lance le rallye depuis un compte Windows administrateur.</sys:String>
   <sys:String x:Key="Launch.Unreadable">Le rallye lancé la dernière fois n'a pas pu être relu : son fichier a été modifié, abîmé, ou vient d'un autre compte Windows. Il est oublié, avec les résultats qui attendaient d'être envoyés ; le site montrera le rallye à ses admins.</sys:String>
 
+  <sys:String x:Key="Practice.Title">M'entraîner sur {0}</sys:String>
+  <sys:String x:Key="Practice.Why.GameRunning">Le jeu tourne et son week-end de rallye hors ligne, ou la voiture sélectionnée, ne sont pas ceux de ce rallye. Ferme le jeu et réessaie.</sys:String>
+  <sys:String x:Key="Practice.Why.NoWeekend">La sauvegarde n'a pas encore de week-end de rallye hors ligne : crées-en un une fois dans le jeu, ferme-le, puis réessaie.</sys:String>
+
   <sys:String x:Key="Again.Title.Host">Relancer {0} ?</sys:String>
   <sys:String x:Key="Again.Title.Witness">Capturer de nouveau {0} en témoin ?</sys:String>
   <sys:String x:Key="Again.Text.Host">Tous les résultats de ce rallye sont partis au site le {0}. Le relancer commence une nouvelle course : dès le premier envoi, ses résultats remplacent ceux du site.</sys:String>

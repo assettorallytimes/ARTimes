@@ -50,8 +50,10 @@ Pour un rallye du site, tout se fait depuis l'accueil.
 - **Envoyé** : un rallye envoyé jusqu'au bout reste dans la liste jusqu'à 12 heures après son
   départ prévu, avec la mention **Envoyé**. Le relancer demande confirmation : les nouveaux
   résultats d'un hôte remplacent ceux du site.
-- **Copier dans ma bibliothèque** : garde un rallye du site dans Rallyes, pour le rouler hors ligne
-  ou le modifier.
+- **M'entraîner** : écrit le rallye, avec sa voiture, dans le week-end de rallye hors ligne de ta
+  sauvegarde (jeu fermé), pour le rouler seul avant l'épreuve.
+- **Copier dans ma bibliothèque** : garde un rallye du site dans Rallyes, pour le modifier ou le
+  garder pour plus tard.
 
 Lance ou capture **avant** de créer ou de rejoindre le salon multijoueur : le jeu n'envoie le
 SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.

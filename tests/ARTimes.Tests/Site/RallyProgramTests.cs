@@ -281,6 +281,51 @@ public sealed class SaveInstallerTests : SiteTest
         Assert.Equal(before, File.ReadAllBytes(save));
     }
 
+    private static RallyWeekend Weekend(string save, string name)
+    {
+        byte[] data = File.ReadAllBytes(save);
+        return RallyWeekend.Find(data, EventList.Find(data).Events.First(e => e.Name == name).Start)!;
+    }
+
+    [Fact]
+    public void Practice_writes_the_offline_weekend_and_leaves_the_online_one()
+    {
+        var (folder, save) = PlayerSave();
+        using var _ = folder;
+        byte[] online = Weekend(save, RallyProgram.OnlineEvent).Write();
+        var installer = Installer(new FakeGame());
+        var practice = new SaveInstaller(Catalog, new FakeGame())
+        {
+            Random = new Random(42),
+            DiscardBackup = _ => { },
+            Weekend = RallyProgram.OfflineEvent,
+        };
+        var car = new RallyCar("car", Catalog.Cars[0].Id);
+
+        Assert.Equal(SaveOutcomeKind.Written, practice.Install(save, Sweden(), car).Kind);
+
+        var offline = Weekend(save, RallyProgram.OfflineEvent);
+        Assert.Equal("SwedenWeekendShort", offline.Calendar);
+        Assert.Equal(3, offline.Stages.Count);
+        Assert.Null(offline.Lobby);
+        Assert.Equal(online, Weekend(save, RallyProgram.OnlineEvent).Write());
+        Assert.Equal(Catalog.Cars[0].Id, SelectedCar(save));
+        Assert.Equal(SaveOutcomeKind.Matched, practice.Install(save, Sweden(), car).Kind);
+        Assert.Equal(SaveOutcomeKind.Differs, installer.Check(save, Sweden(), car).Kind);   // the online one is still the old one
+    }
+
+    [Fact]
+    public void Practice_waits_for_the_game_to_close()
+    {
+        var (folder, save) = PlayerSave();
+        using var _ = folder;
+        byte[] before = File.ReadAllBytes(save);
+        var practice = new SaveInstaller(Catalog, new FakeGame { Running = true }) { Weekend = RallyProgram.OfflineEvent };
+
+        Assert.Equal(SaveOutcomeKind.GameRunning, practice.Install(save, Sweden()).Kind);
+        Assert.Equal(before, File.ReadAllBytes(save));
+    }
+
     private static string SelectedCar(string save) => EventList.Find(File.ReadAllBytes(save)).Selection!.Car;
 
     [Fact]

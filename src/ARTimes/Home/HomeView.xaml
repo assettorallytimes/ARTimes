@@ -251,6 +251,9 @@
               <WrapPanel>
                 <Button x:Name="MainActionBtn" Style="{StaticResource PrimaryButton}" Margin="0,0,8,6"
                         Click="MainAction_Click"/>
+                <Button x:Name="PracticeBtn" Content="{DynamicResource Home.Practice}"
+                        ToolTip="{DynamicResource Home.Practice.Tip}" ToolTipService.ShowOnDisabled="True"
+                        Margin="0,0,8,6" Click="Practice_Click"/>
                 <Button x:Name="CopyBtn" Content="{DynamicResource Home.CopyToLibrary}"
                         ToolTip="{DynamicResource Home.CopyToLibrary.Tip}" Margin="0,0,8,6" Click="Copy_Click"/>
                 <Button x:Name="ViewOnSiteBtn" Content="{DynamicResource Home.ViewOnSite}" Margin="0,0,8,6"

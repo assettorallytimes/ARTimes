@@ -122,6 +122,17 @@ public partial class MainWindow
         await StartCapturedRunAsync(record, resumed: false);
     }
 
+    public async Task<SaveMode?> PracticeAsync(SiteRally rally)
+    {
+        SaveMode? mode = null;
+        await WhileLaunching(async () =>
+        {
+            AppLog.Info("rally", $"Practice of {rally.Id} \"{rally.Name}\" offline");
+            mode = await InstallAsync(rally.Name, rally.RallyJson, rally.Car, InstallFor.Practice);
+        });
+        return mode;
+    }
+
     /// <summary>Launch again, or leave it: the site has the whole results of this rally, and
     /// a host's new ones would replace them (contract §5).</summary>
     private bool ConfirmLaunchAgain(SiteRally rally, RunRole role, DateTimeOffset sentAt)
@@ -138,16 +149,28 @@ public partial class MainWindow
              new("cancel", Texts.Get("Launch.Cancel"), Main: true)]) == "again";
     }
 
-    /// <summary>
-    /// The rally into the online weekend of the host's save, through the one
-    /// installer that refuses while the game runs or an anti-cheat sits beside it.
-    /// What it could not do is said, with Retry, Launch anyway (nothing written:
-    /// the host vouches for the game) and Cancel. Null when the host cancelled.
-    /// <paramref name="relaunch"/>: the stages left of a rally cut short (the server went
-    /// down), whose "anyway" is the host setting them in the game by hand.
-    /// </summary>
-    private async Task<SaveMode?> InstallAsync(string name, string rallyJson, RallyCar? car, bool relaunch = false)
+    /// <summary>What a rally goes into the save for.</summary>
+    private enum InstallFor
     {
+        /// <summary>A launch: the online weekend.</summary>
+        Launch,
+        /// <summary>The stages left of a rally cut short (the server went down): the online
+        /// weekend, whose "anyway" is the host setting them in the game by hand.</summary>
+        Relaunch,
+        /// <summary>Practice alone: the offline weekend, without "anyway" (nothing to vouch for).</summary>
+        Practice,
+    }
+
+    /// <summary>
+    /// The rally into a weekend of the player's save, through the one installer
+    /// that refuses while the game runs or an anti-cheat sits beside it. What it
+    /// could not do is said, with Retry, Launch anyway (nothing written: the host
+    /// vouches for the game) and Cancel. Null when the player cancelled.
+    /// </summary>
+    private async Task<SaveMode?> InstallAsync(string name, string rallyJson, RallyCar? car, InstallFor purpose = InstallFor.Launch)
+    {
+        bool relaunch = purpose == InstallFor.Relaunch;
+        bool practice = purpose == InstallFor.Practice;
         var settings = RalliesSettings.Load();
         string path = _rallies?.SavePath is { Length: > 0 } shown ? shown
             : settings.SavePath.Length > 0 && File.Exists(settings.SavePath) ? settings.SavePath
@@ -156,6 +179,7 @@ public partial class MainWindow
         {
             BackupsKept = settings.BackupsKept,
             DiscardBackup = RecycleBin.Send,
+            Weekend = practice ? RallyProgram.OfflineEvent : RallyProgram.OnlineEvent,
         };
 
         while (true)
@@ -166,13 +190,19 @@ public partial class MainWindow
             if (outcome.Mode is SaveMode mode) return mode;
 
             var choices = new List<AppDialog.Choice> { new("retry", Texts.Get("Launch.Retry"), Main: true) };
-            if (outcome.Kind != SaveOutcomeKind.Invalid)
-                choices.Add(new("forced", Texts.Get(relaunch ? "Relaunch.ByHand" : "Launch.Anyway")));
+            bool anyway = outcome.Kind != SaveOutcomeKind.Invalid && !practice;
+            if (anyway) choices.Add(new("forced", Texts.Get(relaunch ? "Relaunch.ByHand" : "Launch.Anyway")));
             choices.Add(new("cancel", Texts.Get("Launch.Cancel")));
 
-            var paragraphs = new List<string> { Why(outcome) };
-            if (outcome.Kind != SaveOutcomeKind.Invalid) paragraphs.Add(Texts.Get(relaunch ? "Relaunch.ByHandHint" : "Launch.AnywayHint"));
-            string? answer = AppDialog.Ask(this, Texts.Get(relaunch ? "Relaunch.Title" : "Launch.Title", name), paragraphs, choices,
+            var paragraphs = new List<string> { Why(outcome, practice) };
+            if (anyway) paragraphs.Add(Texts.Get(relaunch ? "Relaunch.ByHandHint" : "Launch.AnywayHint"));
+            string title = purpose switch
+            {
+                InstallFor.Relaunch => "Relaunch.Title",
+                InstallFor.Practice => "Practice.Title",
+                _ => "Launch.Title",
+            };
+            string? answer = AppDialog.Ask(this, Texts.Get(title, name), paragraphs, choices,
                 outcome.Differences.Count > 0 ? outcome.Differences : null);
             switch (answer)
             {
@@ -183,13 +213,14 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Why the save does not hold the rally, in the player's words.</summary>
-    private static string Why(SaveOutcome outcome) => outcome.Kind switch
+    /// <summary>Why the save does not hold the rally, in the player's words;
+    /// <paramref name="offline"/>: its offline weekend.</summary>
+    private static string Why(SaveOutcome outcome, bool offline = false) => outcome.Kind switch
     {
-        SaveOutcomeKind.GameRunning => Texts.Get("Launch.Why.GameRunning"),
+        SaveOutcomeKind.GameRunning => Texts.Get(offline ? "Practice.Why.GameRunning" : "Launch.Why.GameRunning"),
         SaveOutcomeKind.AntiCheat => Texts.Get("Launch.Why.AntiCheat", outcome.Detail ?? ""),
         SaveOutcomeKind.RallyInProgress => Texts.Get("Launch.Why.RallyInProgress"),
-        SaveOutcomeKind.NoWeekend => Texts.Get("Launch.Why.NoWeekend"),
+        SaveOutcomeKind.NoWeekend => Texts.Get(offline ? "Practice.Why.NoWeekend" : "Launch.Why.NoWeekend"),
         SaveOutcomeKind.UnknownContent => Texts.Get("Launch.Why.Unknown"),
         SaveOutcomeKind.Invalid => Texts.Get("Launch.Why.Invalid"),
         SaveOutcomeKind.Differs => Texts.Get("Launch.Why.Differs"),
@@ -472,7 +503,7 @@ public partial class MainWindow
         if (answer != "write") return;
 
         AppLog.Info("rally", $"Run {run.Record.RunId}: the host relaunches the stages left, from calendar stage {from}");
-        var save = await InstallAsync(run.Record.Name, program.ToJsonString(), null, relaunch: true);
+        var save = await InstallAsync(run.Record.Name, program.ToJsonString(), null, InstallFor.Relaunch);
         if (save is null) return;
         AppLog.Info("rally", $"Run {run.Record.RunId}: weekend of the stages left {(save == SaveMode.Forced ? "set by hand by the host" : $"in the save ({save})")}");
         Tell(Texts.Get("Relaunch.Title", run.Record.Name),

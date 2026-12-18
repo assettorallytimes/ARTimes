@@ -45,7 +45,9 @@ For a rally of the site, everything is done from Home.
   stages already over.
 - **Sent**: a rally sent to its end stays listed up to 12 hours after its planned start, marked
   **Sent**. Launching it again asks first: a host's new results replace the ones on the site.
-- **Copy to my library**: keeps a rally of the site in Rallies, to drive it offline or change it.
+- **Practice offline**: writes the rally, with its car, into the offline Rally Weekend of your save
+  (game closed), to drive it alone before the event.
+- **Copy to my library**: keeps a rally of the site in Rallies, to change it or keep it for later.
 
 Launch or capture **before** creating or joining the lobby: the game sends each driver's SteamID,
 nationality and car only when they join.

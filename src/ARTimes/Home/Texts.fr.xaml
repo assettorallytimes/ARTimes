@@ -71,6 +71,11 @@
   <sys:String x:Key="Home.Launch.Invalid">Le jeu refuserait ce rallye : il ne peut pas être lancé.</sys:String>
   <sys:String x:Key="Home.Witness">Capturer en témoin</sys:String>
   <sys:String x:Key="Home.Witness.Hint">ARTimes démarre la capture de Live en administrateur (tu restes sur l'accueil) et envoie ce qu'il capture du salon multijoueur, avec les SteamID des pilotes, pour vérifier les résultats de l'hôte. Capture avant de rejoindre le salon, jamais après : les pilotes déjà là ne seraient pas reconnus. Rien n'est écrit dans ta sauvegarde, et aucune page n'est publiée.</sys:String>
+  <sys:String x:Key="Home.Practice">M'entraîner</sys:String>
+  <sys:String x:Key="Home.Practice.Tip">Écrire ce rallye dans le week-end de rallye hors ligne de ta sauvegarde (jeu fermé), avec sa voiture, pour le rouler seul. Une copie de secours de la sauvegarde est faite avant.</sys:String>
+  <sys:String x:Key="Home.Practice.Busy">Un rallye est lancé : il a besoin de la voiture sélectionnée. Arrête-le avant de t'entraîner sur un autre.</sys:String>
+  <sys:String x:Key="Home.Practice.Done">Le rallye est dans ton week-end de rallye hors ligne : lance le jeu et ouvre-le.</sys:String>
+  <sys:String x:Key="Home.Practice.Already">Ton week-end de rallye hors ligne est déjà ce rallye, avec sa voiture : rien à écrire.</sys:String>
   <sys:String x:Key="Home.CopyToLibrary">Copier dans ma bibliothèque</sys:String>
   <sys:String x:Key="Home.CopyToLibrary.Tip">Ajouter ce rallye à la bibliothèque de l'écran Rallyes, pour le courir hors ligne ou le modifier.</sys:String>
   <sys:String x:Key="Home.Copied">Copié dans la bibliothèque sous le nom « {0} ».</sys:String>

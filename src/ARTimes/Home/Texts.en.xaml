@@ -71,6 +71,11 @@
   <sys:String x:Key="Home.Launch.Invalid">The game would refuse this rally: it cannot be launched.</sys:String>
   <sys:String x:Key="Home.Witness">Capture as witness</sys:String>
   <sys:String x:Key="Home.Witness.Hint">ARTimes starts Live's capture as administrator (you stay on Home) and sends what it captures of the lobby, with the drivers' SteamIDs, to check the host's results. Capture before joining the lobby, never after: the drivers already there would not be recognised. Nothing is written to your save, and no page is published.</sys:String>
+  <sys:String x:Key="Home.Practice">Practice offline</sys:String>
+  <sys:String x:Key="Home.Practice.Tip">Write this rally into the offline Rally Weekend of your save (game closed), with its car, to drive it alone. The save is backed up first.</sys:String>
+  <sys:String x:Key="Home.Practice.Busy">A rally is launched: it needs the car selected. Stop it before you practice another one.</sys:String>
+  <sys:String x:Key="Home.Practice.Done">The rally is in your offline Rally Weekend: start the game and open it.</sys:String>
+  <sys:String x:Key="Home.Practice.Already">Your offline Rally Weekend is this rally already, with its car: nothing to write.</sys:String>
   <sys:String x:Key="Home.CopyToLibrary">Copy to my library</sys:String>
   <sys:String x:Key="Home.CopyToLibrary.Tip">Add this rally to the library of the Rallies screen, to drive it offline or change it.</sys:String>
   <sys:String x:Key="Home.Copied">Copied to the library as "{0}".</sys:String>
