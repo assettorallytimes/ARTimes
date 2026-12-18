@@ -351,12 +351,15 @@ public partial class HomeView : UserControl
                 ? run.IsHost ? "Home.Run.Hosting" : "Home.Run.Witnessing"
                 : "Home.Run.Over").ToUpper(Culture);
             RunName.Text = run.Record.Name;
-            RunState.Text = SiteTexts.Run(run.Status);
+            RunState.Text = SiteTexts.Run(run.Status, run.IsHost);
             RunState.SetResourceReference(TextBlock.ForegroundProperty,
                 SiteTexts.IsProblem(run.Status) ? "Brush.Danger" : "Brush.Muted");
             bool live = run.Active && run.Capturing;
             RunOpenLiveBtn.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
             RunStopBtn.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
+            // the server went down: the stages left, in a weekend of their own
+            RunRelaunchBtn.Visibility = live && run.IsHost && run.Status.ResumeFrom is not null
+                ? Visibility.Visible : Visibility.Collapsed;
             RunGiveUpBtn.Visibility = run.Stuck ? Visibility.Visible : Visibility.Collapsed;
             RunLiveLinkBtn.Visibility = run.IsHost && run.Active && LiveLink(run) is not null
                 ? Visibility.Visible : Visibility.Collapsed;
@@ -533,6 +536,24 @@ public partial class HomeView : UserControl
         finally
         {
             RunRewriteBtn.IsEnabled = true;
+            ShowRun();
+        }
+    }
+
+    private async void RunRelaunch_Click(object sender, RoutedEventArgs e)
+    {
+        RunRelaunchBtn.IsEnabled = false;
+        try
+        {
+            await _host.RelaunchRunAsync();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("rally", "Relaunching the stages left failed", ex);
+        }
+        finally
+        {
+            RunRelaunchBtn.IsEnabled = true;
             ShowRun();
         }
     }

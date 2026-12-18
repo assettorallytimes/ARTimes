@@ -39,6 +39,8 @@
   <sys:String x:Key="Run.ByHand">résultats à envoyer depuis Live</sys:String>
   <sys:String x:Key="Run.OtherCalendar">le salon multijoueur joue un autre rallye que celui-ci</sys:String>
   <sys:String x:Key="Run.Sent">{0}/{1} spéciales envoyées</sys:String>
+  <sys:String x:Key="Run.Interrupted">{0}/{1} spéciales envoyées ; le salon multijoueur a été quitté avant la fin (fermé, ou serveur perdu) : relance les spéciales qui restent, ou arrête</sys:String>
+  <sys:String x:Key="Run.Interrupted.Follow">{0}/{1} spéciales envoyées ; le salon multijoueur a été quitté avant la fin (fermé, ou serveur perdu) : un week-end des seules spéciales qui restent est suivi comme la suite du rallye, sinon arrête</sys:String>
   <sys:String x:Key="Run.Shrunk">{0}/{1} spéciales envoyées ; le tableau du Live en a perdu, plus rien ne part</sys:String>
   <sys:String x:Key="Run.Closing">{0}/{1} spéciales envoyées, en attente des derniers pilotes</sys:String>
   <sys:String x:Key="Run.FinishedPending">terminé, résultats en cours d'envoi</sys:String>
@@ -51,6 +53,7 @@
   <sys:String x:Key="Run.Halted">envoi interrompu</sys:String>
   <sys:String x:Key="Run.Retrying">un envoi a échoué, nouvel essai</sys:String>
   <sys:String x:Key="Run.Adopted">autre week-end que le programme</sys:String>
+  <sys:String x:Key="Run.Resumed">repris après un plantage du serveur</sys:String>
   <sys:String x:Key="Adopt.Title">Envoyer ce week-end pour {0} ?</sys:String>
   <sys:String x:Key="Adopt.Text">Le salon multijoueur joue un autre week-end que celui de ce rallye. ARTimes peut l'envoyer quand même comme son résultat : il le suit alors spéciale par spéciale à la place du programme, jusqu'à la fin. Ce choix vaut pour tout le rallye.</sys:String>
   <sys:String x:Key="Adopt.Ranked">Rallye Ranked : le site verra que les spéciales ne sont pas celles du programme et mettra le résultat en attente. Un admin le validera ou l'annulera ; rien ne compte pour le RR avant.</sys:String>
@@ -63,6 +66,15 @@
   <sys:String x:Key="Adopt.Wait">Attendre son week-end</sys:String>
   <sys:String x:Key="Run.Stop">Arrêter</sys:String>
   <sys:String x:Key="Run.Stop.Tip">Arrêter le rallye avant la fin : la capture n'envoie plus rien et le site marque le rallye comme arrêté.</sys:String>
+  <sys:String x:Key="Relaunch.Title">Relancer {0}</sys:String>
+  <sys:String x:Key="Relaunch.Text">Le serveur a planté avant la fin du rallye ? ARTimes écrit dans ta sauvegarde un week-end avec seulement les spéciales qui restent, à partir de l'ES{0}, chacune avec ses réglages. Lance-le dans un nouveau salon multijoueur : ARTimes envoie ses spéciales au site comme la suite du rallye. Les spéciales terminées gardent leurs temps ; celle que le plantage a coupée se court de nouveau, en entier.</sys:String>
+  <sys:String x:Key="Relaunch.Drivers">Les pilotes rejoignent le nouveau salon multijoueur : ceux qui ne reviennent pas manquent les spéciales qui restent. Le résultat envoyé dit au site à partir de quelle spéciale le rallye a été repris.</sys:String>
+  <sys:String x:Key="Relaunch.Left">Spéciales à relancer</sys:String>
+  <sys:String x:Key="Relaunch.Write">Écrire le week-end</sys:String>
+  <sys:String x:Key="Relaunch.ByHand">Je le fais à la main</sys:String>
+  <sys:String x:Key="Relaunch.ByHandHint">« Je le fais à la main » n'écrit rien : règle toi-même dans le jeu un week-end de rallye en ligne avec seulement ces spéciales, dans cet ordre. ARTimes ne le suit comme la suite du rallye que s'il a exactement ces spéciales.</sys:String>
+  <sys:String x:Key="Relaunch.Done">Le week-end des spéciales qui restent est dans ta sauvegarde. Lance le jeu et ouvre un nouveau salon multijoueur avec ce week-end : ARTimes envoie ses spéciales comme la suite du rallye, à partir de l'ES{0}.</sys:String>
+  <sys:String x:Key="Relaunch.Done.ByHand">Rien n'a été écrit. Ouvre un nouveau salon multijoueur avec un week-end qui a exactement les spéciales qui restent, à partir de l'ES{0} : ARTimes l'envoie comme la suite du rallye.</sys:String>
 
   <sys:String x:Key="Launch.Title">Lancer {0}</sys:String>
   <sys:String x:Key="Launch.Retry">Réessayer</sys:String>

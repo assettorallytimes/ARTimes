@@ -38,9 +38,10 @@ public static class SiteTexts
     /// <summary>
     /// Where a launched rally is, in a few words: "3/8 stages sent", "waiting for
     /// the first stage", "results to send from Live", "finished, results sent", or
-    /// what stops it.
+    /// what stops it. <paramref name="host"/>: the host's run; only he can relaunch
+    /// the stages left of a rally cut short.
     /// </summary>
-    public static string Run(RunStatus status)
+    public static string Run(RunStatus status, bool host)
     {
         string text = status.Progress switch
         {
@@ -48,6 +49,8 @@ public static class SiteTexts
             RunProgress.Waiting when status.OtherCalendar is not null => Texts.Get("Run.OtherCalendar"),
             RunProgress.Waiting => Texts.Get("Run.Waiting"),
             RunProgress.Running or RunProgress.Closing when status.Shrunk => Texts.Get("Run.Shrunk", status.StagesSent, status.StageCount),
+            RunProgress.Running when status.Interrupted => Texts.Get(
+                host && status.ResumeFrom is not null ? "Run.Interrupted" : "Run.Interrupted.Follow", status.StagesSent, status.StageCount),
             RunProgress.Running => Texts.Get("Run.Sent", status.StagesSent, status.StageCount),
             RunProgress.Closing => Texts.Get("Run.Closing", status.StagesSent, status.StageCount),
             RunProgress.Finished when status.Pending > 0 => Texts.Get("Run.FinishedPending"),
@@ -61,6 +64,7 @@ public static class SiteTexts
         if (status.Progress != RunProgress.Halted && status.LastError is { Retryable: true })
             text += " · " + Texts.Get("Run.Retrying");
         if (status.Adopted && status.Progress != RunProgress.Halted) text += " · " + Texts.Get("Run.Adopted");
+        if (status.Resumed > 0 && status.Progress != RunProgress.Halted) text += " · " + Texts.Get("Run.Resumed");
         if (status.OtherAccount) text += " · " + Texts.Get("Run.OtherAccount");
         if (status.Faulted) text += " · " + Texts.Get("Run.Faulted");
         return text;
@@ -70,6 +74,7 @@ public static class SiteTexts
     public static bool IsProblem(RunStatus status)
         => status.Progress == RunProgress.Halted
            || status.Shrunk
+           || status.Interrupted
            || status.OtherAccount
            || status.Faulted
            || (status.Progress == RunProgress.Waiting && status.OtherCalendar is not null)

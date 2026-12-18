@@ -106,6 +106,8 @@
                   Click="RunOpenLive_Click"/>
           <Button x:Name="RunLiveLinkBtn" Content="{DynamicResource Home.Run.LiveLink}" Style="{StaticResource RowButton}"
                   ToolTip="{DynamicResource Home.Run.LiveLink.Tip}" Click="RunLiveLink_Click"/>
+          <Button x:Name="RunRelaunchBtn" Content="{DynamicResource Home.Run.Relaunch}" Style="{StaticResource RowButton}"
+                  ToolTip="{DynamicResource Home.Run.Relaunch.Tip}" Visibility="Collapsed" Click="RunRelaunch_Click"/>
           <Button x:Name="RunStopBtn" Content="{DynamicResource Run.Stop}" ToolTip="{DynamicResource Run.Stop.Tip}"
                   Foreground="{DynamicResource Brush.Danger}" Click="RunStop_Click"/>
           <Button x:Name="RunGiveUpBtn" Content="{DynamicResource Run.GiveUp}" ToolTip="{DynamicResource Run.GiveUp.Tip}"

@@ -14,8 +14,10 @@ public sealed record CaptureCalendarStage(string RouteId, int Day);
 public sealed record CaptureCalendar(int Group, string PresetId, IReadOnlyList<CaptureCalendarStage> Stages);
 
 /// <summary>What the run reporter reads of the capture: the lobby's phase ("Results",
-/// "Closed"…), the stage columns in order, and the calendars of the rally groups.</summary>
-public sealed record CaptureView(string Phase, IReadOnlyList<CaptureStage> Stages, IReadOnlyList<CaptureCalendar> Calendars);
+/// "Closed"…), the stage columns in order, the calendars of the rally groups, and whether
+/// the lobby's server is heard (false once silent a few seconds: left, or gone down).</summary>
+public sealed record CaptureView(string Phase, IReadOnlyList<CaptureStage> Stages, IReadOnlyList<CaptureCalendar> Calendars,
+                                 bool Connected = true);
 
 /// <summary>The capture the run reporter follows: Live Timing's engine in the
 /// application, a script in the tests.</summary>
@@ -41,7 +43,8 @@ public sealed class EngineCaptureSource(Engine engine) : ICaptureSource
             view.Phase,
             [.. view.AllStages.Select(s => new CaptureStage(s.Id, s.Group, s.CalendarIndex))],
             [.. view.Calendars.Select(c => new CaptureCalendar(c.Group, c.PresetId,
-                [.. c.Stages.Select(s => new CaptureCalendarStage(s.RouteId, s.Day))]))]);
+                [.. c.Stages.Select(s => new CaptureCalendarStage(s.RouteId, s.Day))]))],
+            engine.State == SnifferState.Connected);
     }
 
     public ResultsSnapshot Results(int group) => engine.Matrix.BuildSubmission(group);

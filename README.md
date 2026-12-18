@@ -38,6 +38,10 @@ For a rally of the site, everything is done from Home.
 - **Stop, crash, resume**: stopping ends the rally early. After a crash, ARTimes offers to resume
   it at the next start and sends again the results that could not go. If a send never goes
   through once the rally is over, **Give up the send…** on its card lets you launch another one.
+- **Server down**: if the multiplayer lobby is left before the end (closed, or server lost),
+  **Relaunch…** writes into your save a weekend of the stages left only (or you set it by hand
+  while the game runs). Run in a new lobby, it goes to the site as the rest of the rally, with the
+  stages already over.
 - **Sent**: a rally sent to its end stays listed up to 12 hours after its planned start, marked
   **Sent**. Launching it again asks first: a host's new results replace the ones on the site.
 - **Copy to my library**: keeps a rally of the site in Rallies, to drive it offline or change it.

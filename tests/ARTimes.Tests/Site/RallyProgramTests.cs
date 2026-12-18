@@ -23,6 +23,42 @@ public sealed class RallyProgramTests : SiteTest
         Assert.Equal(Rally.DefaultAi.Opponents, rally.Weekend.Ai!.Opponents);
     }
 
+    [Fact]
+    public void The_stages_left_make_a_weekend_the_game_takes()
+    {
+        var program = Samples.Alsace("Cols");
+
+        // cut in the middle of the first day: its stages left start with the day's park
+        var left = RallyProgram.Remaining(program, 2)!;
+        var days = left["days"]!.AsArray();
+        Assert.Equal(2, days.Count);
+        var first = days[0]!["stages"]!.AsArray();
+        Assert.Equal(["alsaces2munsterfullreverse", "alsaces4savernefullforward", "alsaces2munstershort1forward"],
+                     first.Select(s => (string?)s!["stage"]));
+        Assert.Equal("ServiceParkDefault", (string?)first[0]!["servicePark"]);
+        Assert.Equal(["stage", "servicePark", "start", "weather"], first[0]!.AsObject().Select(p => p.Key));
+        Assert.Equal("17:00", (string?)first[0]!["start"]);
+        Assert.Equal(3, days[1]!["stages"]!.AsArray().Count);
+        Assert.Equal(program["rules"]!.ToJsonString(), left["rules"]!.ToJsonString());
+        var read = RallyProgram.Read(left.ToJsonString(), Catalog);
+        Assert.Equal(ProgramStatus.Ok, read.Status);
+        Assert.Equal(6, read.Rally!.Weekend.Stages.Count);
+
+        // the first day over: the second one alone, as it was
+        var second = RallyProgram.Remaining(program, 5)!["days"]!.AsArray();
+        Assert.Equal(program["days"]![1]!.ToJsonString(), Assert.Single(second)!.ToJsonString());
+
+        // the program itself is left as it was
+        Assert.Null(program["days"]![0]!["stages"]![2]!["servicePark"]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void Nothing_to_take_up_makes_no_weekend(int from)
+        => Assert.Null(RallyProgram.Remaining(Samples.Alsace(), from));
+
     [Theory]
     [InlineData("stage")]
     [InlineData("calendar")]

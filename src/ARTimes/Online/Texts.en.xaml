@@ -39,6 +39,8 @@
   <sys:String x:Key="Run.ByHand">results to send from Live</sys:String>
   <sys:String x:Key="Run.OtherCalendar">the lobby runs another rally than this one</sys:String>
   <sys:String x:Key="Run.Sent">{0}/{1} stages sent</sys:String>
+  <sys:String x:Key="Run.Interrupted">{0}/{1} stages sent; the multiplayer lobby was left before the end (closed, or server lost): relaunch the stages left, or stop</sys:String>
+  <sys:String x:Key="Run.Interrupted.Follow">{0}/{1} stages sent; the multiplayer lobby was left before the end (closed, or server lost): a weekend of the stages left only is followed as the rest of the rally, else stop</sys:String>
   <sys:String x:Key="Run.Shrunk">{0}/{1} stages sent; the Live board lost some, nothing more goes</sys:String>
   <sys:String x:Key="Run.Closing">{0}/{1} stages sent, waiting for the last drivers</sys:String>
   <sys:String x:Key="Run.FinishedPending">finished, results being sent</sys:String>
@@ -51,6 +53,7 @@
   <sys:String x:Key="Run.Halted">sending halted</sys:String>
   <sys:String x:Key="Run.Retrying">a send failed, trying again</sys:String>
   <sys:String x:Key="Run.Adopted">another weekend than the program</sys:String>
+  <sys:String x:Key="Run.Resumed">taken up again after the server went down</sys:String>
   <sys:String x:Key="Adopt.Title">Send this weekend for {0}?</sys:String>
   <sys:String x:Key="Adopt.Text">The multiplayer lobby runs another weekend than this rally's. ARTimes can send it as its results all the same: it then follows it stage by stage instead of the program, to the end. This choice holds for the whole rally.</sys:String>
   <sys:String x:Key="Adopt.Ranked">Ranked rally: the site will see that the stages are not the program's and put the results in review. An admin will validate or cancel them; nothing counts for the RR before.</sys:String>
@@ -63,6 +66,15 @@
   <sys:String x:Key="Adopt.Wait">Wait for its weekend</sys:String>
   <sys:String x:Key="Run.Stop">Stop</sys:String>
   <sys:String x:Key="Run.Stop.Tip">Stop the rally before its end: the capture stops sending, and the site marks the rally stopped.</sys:String>
+  <sys:String x:Key="Relaunch.Title">Relaunch {0}</sys:String>
+  <sys:String x:Key="Relaunch.Text">Did the server go down before the end of the rally? ARTimes writes into your save a weekend of the stages left only, from SS{0} on, each with its settings. Run it in a new multiplayer lobby: ARTimes sends its stages to the site as the rest of the rally. The stages over keep their times; the one the crash cut short is run again, whole.</sys:String>
+  <sys:String x:Key="Relaunch.Drivers">The drivers join the new multiplayer lobby: those who do not come back miss the stages left. The results sent tell the site from which stage the rally was taken up again.</sys:String>
+  <sys:String x:Key="Relaunch.Left">Stages to relaunch</sys:String>
+  <sys:String x:Key="Relaunch.Write">Write the weekend</sys:String>
+  <sys:String x:Key="Relaunch.ByHand">I'll do it by hand</sys:String>
+  <sys:String x:Key="Relaunch.ByHandHint">I'll do it by hand writes nothing: set an online Rally Weekend up yourself in the game with these stages only, in this order. ARTimes follows it as the rest of the rally only if it has exactly these stages.</sys:String>
+  <sys:String x:Key="Relaunch.Done">The weekend of the stages left is in your save. Start the game and open a new multiplayer lobby with this weekend: ARTimes sends its stages as the rest of the rally, from SS{0} on.</sys:String>
+  <sys:String x:Key="Relaunch.Done.ByHand">Nothing was written. Open a new multiplayer lobby with a weekend of exactly the stages left, from SS{0} on: ARTimes sends it as the rest of the rally.</sys:String>
 
   <sys:String x:Key="Launch.Title">Launch {0}</sys:String>
   <sys:String x:Key="Launch.Retry">Retry</sys:String>

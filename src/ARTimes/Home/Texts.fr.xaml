@@ -94,5 +94,7 @@
   <sys:String x:Key="Home.Run.Changed">Le rallye a changé sur le site depuis que tu l'as lancé. Réécris son week-end dans ta sauvegarde avant la première spéciale : le jeu doit être fermé.</sys:String>
   <sys:String x:Key="Home.Run.Rewrite">Réécrire le week-end</sys:String>
   <sys:String x:Key="Home.Run.Rewrite.Tip">Écrire dans ta sauvegarde le rallye tel que le site l'a maintenant ; ARTimes le suivra à sa place.</sys:String>
+  <sys:String x:Key="Home.Run.Relaunch">Relancer…</sys:String>
+  <sys:String x:Key="Home.Run.Relaunch.Tip">Le salon multijoueur a été quitté avant la fin : relancer les spéciales qui restent dans un nouveau week-end ; ARTimes les envoie avec celles déjà courues.</sys:String>
   <sys:String x:Key="Home.Run.Adopt.Tip">Envoyer le week-end joué dans le salon multijoueur comme résultat de ce rallye, après confirmation.</sys:String>
 </ResourceDictionary>

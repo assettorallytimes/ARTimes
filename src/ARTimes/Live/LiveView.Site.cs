@@ -193,7 +193,7 @@ public partial class LiveView
         RefreshSitePanel();
         if (!shown) return;
         SiteRallyTitle.Text = Texts.Get(run!.IsHost ? "Live.SiteRally.Host" : "Live.SiteRally.Witness", run.Record.Name);
-        SiteRallyState.Text = SiteTexts.Run(run.Status);
+        SiteRallyState.Text = SiteTexts.Run(run.Status, run.IsHost);
         SiteRallyState.SetResourceReference(TextBlock.ForegroundProperty,
             SiteTexts.IsProblem(run.Status) ? "Brush.Danger" : "Brush.Text");
         SiteRallyStopBtn.Visibility = run.Active ? Visibility.Visible : Visibility.Collapsed;

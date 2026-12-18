@@ -90,7 +90,7 @@ public partial class MainWindow
             && RallyProgram.LaunchModeOf(rally, RallyProgram.Read(rally.RallyJson, GameCatalog.Default).Status) == LaunchMode.ByHand;
         if (role == RunRole.Host && !byHand)
         {
-            save = await InstallAsync(rally);
+            save = await InstallAsync(rally.Name, rally.RallyJson, rally.Car);
             if (save is null) return;
         }
 
@@ -143,8 +143,10 @@ public partial class MainWindow
     /// installer that refuses while the game runs or an anti-cheat sits beside it.
     /// What it could not do is said, with Retry, Launch anyway (nothing written:
     /// the host vouches for the game) and Cancel. Null when the host cancelled.
+    /// <paramref name="relaunch"/>: the stages left of a rally cut short (the server went
+    /// down), whose "anyway" is the host setting them in the game by hand.
     /// </summary>
-    private async Task<SaveMode?> InstallAsync(SiteRally rally)
+    private async Task<SaveMode?> InstallAsync(string name, string rallyJson, RallyCar? car, bool relaunch = false)
     {
         var settings = RalliesSettings.Load();
         string path = _rallies?.SavePath is { Length: > 0 } shown ? shown
@@ -158,19 +160,19 @@ public partial class MainWindow
 
         while (true)
         {
-            var outcome = await Task.Run(() => installer.Install(path, rally.RallyJson, rally.Car));
+            var outcome = await Task.Run(() => installer.Install(path, rallyJson, car));
             AppLog.Info("save", $"Save {path}: {outcome.Kind}{(outcome.Detail is null ? "" : $" ({outcome.Detail})")}"
                 + (outcome.Differences.Count > 0 ? "\n" + string.Join("\n", outcome.Differences.Select(d => "  " + d)) : ""));
             if (outcome.Mode is SaveMode mode) return mode;
 
             var choices = new List<AppDialog.Choice> { new("retry", Texts.Get("Launch.Retry"), Main: true) };
             if (outcome.Kind != SaveOutcomeKind.Invalid)
-                choices.Add(new("forced", Texts.Get("Launch.Anyway")));
+                choices.Add(new("forced", Texts.Get(relaunch ? "Relaunch.ByHand" : "Launch.Anyway")));
             choices.Add(new("cancel", Texts.Get("Launch.Cancel")));
 
             var paragraphs = new List<string> { Why(outcome) };
-            if (outcome.Kind != SaveOutcomeKind.Invalid) paragraphs.Add(Texts.Get("Launch.AnywayHint"));
-            string? answer = AppDialog.Ask(this, Texts.Get("Launch.Title", rally.Name), paragraphs, choices,
+            if (outcome.Kind != SaveOutcomeKind.Invalid) paragraphs.Add(Texts.Get(relaunch ? "Relaunch.ByHandHint" : "Launch.AnywayHint"));
+            string? answer = AppDialog.Ask(this, Texts.Get(relaunch ? "Relaunch.Title" : "Launch.Title", name), paragraphs, choices,
                 outcome.Differences.Count > 0 ? outcome.Differences : null);
             switch (answer)
             {
@@ -442,11 +444,39 @@ public partial class MainWindow
         SaveMode? save = null;
         if (run.IsHost)
         {
-            save = await InstallAsync(rally);
+            save = await InstallAsync(rally.Name, rally.RallyJson, rally.Car);
             if (save is null) return;
         }
         if (!run.TakeRally(rally, save))
             AppLog.Warn("rally", $"Run {run.Record.RunId}: the changed rally could not be taken (its first stage began, or it has none)");
+    }
+
+    public Task RelaunchRunAsync() => WhileLaunching(RelaunchOneAsync);
+
+    /// <summary>
+    /// The server went down before the end: the stages left go into the host's save as a
+    /// weekend of their own, to be run in a new lobby; the run follows it as the rest of
+    /// the rally. While the game runs, the host may set it by hand instead.
+    /// </summary>
+    private async Task RelaunchOneAsync()
+    {
+        if (_run is not { Active: true, IsHost: true } run || run.Status.ResumeFrom is not int from
+            || run.Record.Rally is null || RallyProgram.Remaining(run.Record.Rally, from) is not { } program) return;
+        var catalog = GameCatalog.Default;
+        var left = run.Stages.Where(s => s.Index >= from)
+            .Select(s => Texts.Get("Adopt.Stage", s.Index + 1, s.Day + 1, catalog.Stage(s.Stage)?.Name ?? s.Stage)).ToList();
+        string? answer = AppDialog.Ask(this, Texts.Get("Relaunch.Title", run.Record.Name),
+            [Texts.Get("Relaunch.Text", from + 1), Texts.Get("Relaunch.Drivers")],
+            [new("write", Texts.Get("Relaunch.Write"), Main: true), new("cancel", Texts.Get("Launch.Cancel"))],
+            [new AppDialog.ListGroup(Texts.Get("Relaunch.Left"), left)]);
+        if (answer != "write") return;
+
+        AppLog.Info("rally", $"Run {run.Record.RunId}: the host relaunches the stages left, from calendar stage {from}");
+        var save = await InstallAsync(run.Record.Name, program.ToJsonString(), null, relaunch: true);
+        if (save is null) return;
+        AppLog.Info("rally", $"Run {run.Record.RunId}: weekend of the stages left {(save == SaveMode.Forced ? "set by hand by the host" : $"in the save ({save})")}");
+        Tell(Texts.Get("Relaunch.Title", run.Record.Name),
+             Texts.Get(save == SaveMode.Forced ? "Relaunch.Done.ByHand" : "Relaunch.Done", from + 1));
     }
 
     public void DismissRunIfDone()
@@ -462,7 +492,7 @@ public partial class MainWindow
         RallySeparator.Visibility = shown;
         RallyText.Visibility = shown;
         if (run is null) return;
-        RallyText.Text = Texts.Get("Status.Rally", run.Record.Name, SiteTexts.Run(run.Status));
+        RallyText.Text = Texts.Get("Status.Rally", run.Record.Name, SiteTexts.Run(run.Status, run.IsHost));
         RallyText.ToolTip = RallyText.Text;
         RallyText.SetResourceReference(TextBlock.ForegroundProperty,
             SiteTexts.IsProblem(run.Status) ? "Brush.Danger" : "Brush.Muted");

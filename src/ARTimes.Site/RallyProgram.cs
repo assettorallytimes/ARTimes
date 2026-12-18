@@ -131,6 +131,51 @@ public static class RallyProgram
         => rally?["days"] is JsonArray days && days.Any(day => day is JsonObject d && d["stages"] is JsonArray { Count: > 0 });
 
     /// <summary>
+    /// The program from its stage <paramref name="from"/> on (0 is the first, days
+    /// together): the weekend that takes a rally up after a cut, the server gone down
+    /// (contract §4). The stages over and the days left empty go; a day cut in its middle
+    /// starts with the service park it started with, the game wants one at the start of
+    /// each day. Each stage keeps its settings. Null when nothing goes, or nothing is left.
+    /// </summary>
+    public static JsonObject? Remaining(JsonObject rally, int from)
+    {
+        if (from <= 0 || rally["days"] is not JsonArray days) return null;
+        var left = new JsonArray();
+        int place = 0;
+        foreach (var day in days)
+        {
+            if (day is not JsonObject d || d["stages"] is not JsonArray stages) continue;
+            var park = (stages.FirstOrDefault() as JsonObject)?["servicePark"];
+            var kept = new JsonArray();
+            foreach (var stage in stages)
+                if (place++ >= from && stage is not null) kept.Add(stage.DeepClone());
+            if (kept.Count == 0) continue;
+            if (kept[0] is JsonObject first && first["servicePark"] is null && park is not null)
+            {
+                // in the order the site writes a stage: the park before the start
+                var withPark = new JsonObject();
+                foreach (var (name, value) in first.ToList())
+                {
+                    first.Remove(name);
+                    withPark[name] = value;
+                    if (name == "stage") withPark["servicePark"] = park.DeepClone();
+                }
+                if (withPark["servicePark"] is null) withPark["servicePark"] = park.DeepClone();
+                kept[0] = withPark;
+            }
+            var copy = new JsonObject();
+            foreach (var (name, value) in d)
+                copy[name] = name == "stages" ? kept : value?.DeepClone();
+            left.Add(copy);
+        }
+        if (left.Count == 0) return null;
+        var program = new JsonObject();
+        foreach (var (name, value) in rally)
+            program[name] = name == "days" ? left : value?.DeepClone();
+        return program;
+    }
+
+    /// <summary>
     /// What the rally names that the catalog does not know: a newer game version,
     /// a calendar, a stage, a service park, an option value. Fields that are
     /// missing or of the wrong type are left to the reading, which names them.

@@ -5,9 +5,11 @@
       "version": "0.2.0",
       "items": {
         "en": [
+          "Server down: if the multiplayer lobby is lost before the end, Relaunch… writes a weekend of the stages left. Run in a new lobby, they go to the site as the rest of the rally.",
           "Rallies: the library lists its files again when one is added to or removed from its folder."
         ],
         "fr": [
+          "Serveur planté : si le salon multijoueur est perdu avant la fin, Relancer… écrit un week-end des spéciales qui restent. Courues dans un nouveau salon, elles partent au site comme la suite du rallye.",
           "Rallyes : la bibliothèque relit ses fichiers quand un fichier est ajouté à son dossier ou en est retiré."
         ]
       }

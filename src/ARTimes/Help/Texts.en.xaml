@@ -40,6 +40,8 @@
   <sys:String x:Key="Help.Hosting.Stop">ends the rally early. Closing ARTimes stops it too, after a confirmation.</sys:String>
   <sys:String x:Key="Help.Hosting.Crash.Lead">After a crash:</sys:String>
   <sys:String x:Key="Help.Hosting.Crash">at the next start, ARTimes offers to resume the rally or to stop it. Results that could not be sent go again.</sys:String>
+  <sys:String x:Key="Help.Hosting.ServerDown.Lead">Server down:</sys:String>
+  <sys:String x:Key="Help.Hosting.ServerDown">if the multiplayer lobby is left before the end (closed, or server lost), Relaunch… writes into your save a weekend of the stages left only, or you set it by hand while the game runs. Run in a new lobby, it goes to the site as the rest of the rally.</sys:String>
 
   <sys:String x:Key="Help.Witness">Taking part as a witness</sys:String>
   <sys:String x:Key="Help.Witness.Capture.Lead">Capture as witness:</sys:String>

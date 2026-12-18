@@ -120,6 +120,9 @@ public sealed class FakeCapture : ICaptureSource
 
     public string Phase { get; set; } = "Lobby";
 
+    /// <summary>False: the lobby's server is silent (left, or gone down).</summary>
+    public bool Connected { get; set; } = true;
+
     /// <summary>Added to every time: a late correction of the results.</summary>
     public long Correction { get; set; }
 
@@ -138,6 +141,7 @@ public sealed class FakeCapture : ICaptureSource
     {
         lock (_gate) _stages.Add(new CaptureStage(columnId, group, calendarIndex));
         Phase = phase;
+        Connected = true;
     }
 
     /// <summary>The host resets the board: every stage and calendar goes.</summary>
@@ -152,7 +156,7 @@ public sealed class FakeCapture : ICaptureSource
 
     public CaptureView Read()
     {
-        lock (_gate) return new CaptureView(Phase, [.. _stages], [.. _calendars]);
+        lock (_gate) return new CaptureView(Phase, [.. _stages], [.. _calendars], Connected);
     }
 
     public ResultsSnapshot Results(int group)

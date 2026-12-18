@@ -37,6 +37,11 @@ public interface IRallyHost
     /// a witness only follows it.</summary>
     Task TakeChangedRallyAsync(SiteRally rally);
 
+    /// <summary>The server went down before the end of the rally launched: its stages
+    /// left go into the save as a weekend of their own (or the host sets it by hand),
+    /// once the host confirms; the run follows it as the rest of the rally.</summary>
+    Task RelaunchRunAsync();
+
     /// <summary>Forgets a rally over whose results the site has all: it leaves Home.</summary>
     void DismissRunIfDone();
 

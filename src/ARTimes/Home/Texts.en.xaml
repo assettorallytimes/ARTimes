@@ -94,5 +94,7 @@
   <sys:String x:Key="Home.Run.Changed">The rally changed on the site since you launched it. Write its weekend again in your save before the first stage: the game must be closed.</sys:String>
   <sys:String x:Key="Home.Run.Rewrite">Write the weekend again</sys:String>
   <sys:String x:Key="Home.Run.Rewrite.Tip">Write the rally into your save as the site has it now; ARTimes follows it instead.</sys:String>
+  <sys:String x:Key="Home.Run.Relaunch">Relaunch…</sys:String>
+  <sys:String x:Key="Home.Run.Relaunch.Tip">The multiplayer lobby was left before the end: relaunch the stages left in a new weekend; ARTimes sends them with those already run.</sys:String>
   <sys:String x:Key="Home.Run.Adopt.Tip">Send the weekend run in the multiplayer lobby as this rally's results, after you confirm.</sys:String>
 </ResourceDictionary>

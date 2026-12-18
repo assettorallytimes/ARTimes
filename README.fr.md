@@ -42,6 +42,10 @@ Pour un rallye du site, tout se fait depuis l'accueil.
   ARTimes propose de le reprendre au démarrage suivant et renvoie les résultats qui n'ont pas pu
   partir. Si un envoi ne passe jamais une fois le rallye fini, **Abandonner l'envoi…** sur sa
   carte permet d'en lancer un autre.
+- **Serveur planté** : si le salon multijoueur est quitté avant la fin (fermé, ou serveur perdu),
+  **Relancer…** écrit dans ta sauvegarde un week-end des seules spéciales qui restent (ou tu le
+  règles à la main si le jeu tourne). Couru dans un nouveau salon multijoueur, il part au site
+  comme la suite du rallye, avec les spéciales déjà finies.
 - **Envoyé** : un rallye envoyé jusqu'au bout reste dans la liste jusqu'à 12 heures après son
   départ prévu, avec la mention **Envoyé**. Le relancer demande confirmation : les nouveaux
   résultats d'un hôte remplacent ceux du site.

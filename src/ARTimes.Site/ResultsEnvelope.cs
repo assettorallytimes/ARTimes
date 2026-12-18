@@ -21,9 +21,13 @@ public static class ResultsEnvelope
     /// for a free weekend sent by hand (<c>operator-confirmed</c>, no <c>eventId</c>,
     /// filed by the site "to sort"). <c>runId</c> is the run's, not the group's;
     /// <c>startedAfterPairing</c> is never sent: it means nothing with an account key.
+    /// <paramref name="resumedFrom"/>: for a rally taken up after a cut, the calendar
+    /// order (from 1) of the first stage of each weekend that took it up; sent as
+    /// <c>resumedFrom</c> only when there is one (contract §4).
     /// </summary>
     public static byte[] Build(ResultsSnapshot snapshot, string? eventId, string runId, RunRole? role,
-                               string appVersion, DateTimeOffset generatedAt, bool byHand = false)
+                               string appVersion, DateTimeOffset generatedAt, bool byHand = false,
+                               IReadOnlyList<int>? resumedFrom = null)
     {
         var library = JsonNode.Parse(ResultsPayload.ForFile(snapshot, generatedAt.UtcDateTime))!.AsObject();
 
@@ -35,8 +39,9 @@ public static class ResultsEnvelope
         body["submissionMode"] = eventId is not null && !byHand ? "automatic" : "operator-confirmed";
         if (eventId is not null && role is RunRole r) body["role"] = Json.Name(r);
         body["appVersion"] = appVersion;
+        if (resumedFrom is { Count: > 0 }) body["resumedFrom"] = new JsonArray([.. resumedFrom.Select(o => JsonValue.Create(o))]);
 
-        string[] envelope = ["schemaVersion", "eventId", "runId", "generatedAt", "submissionMode", "role", "appVersion"];
+        string[] envelope = ["schemaVersion", "eventId", "runId", "generatedAt", "submissionMode", "role", "appVersion", "resumedFrom"];
         foreach (var (name, value) in library.ToList())
         {
             if (envelope.Contains(name)) continue;

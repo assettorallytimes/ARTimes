@@ -34,7 +34,13 @@ public enum RunProgress
 /// key in use is another account's than the one that launched the rally; nothing is
 /// sent until its key is back. <c>Faulted</c>: reading the capture failed (the error is
 /// logged); nothing new is sent while it does. <c>ByHand</c>: a classic rally launched
-/// without a program, whose results are sent by hand from Live.</summary>
+/// without a program, whose results are sent by hand from Live. <c>Interrupted</c>: the
+/// lobby was left before the last stage, after one at least (closed, or its server silent
+/// for <see cref="RunReporter.LeftAfter"/>), and no stage ran since: the stages left may
+/// still be run in a weekend of their own (<c>ResumeFrom</c>), or the host stops.
+/// <c>ResumeFrom</c>: while interrupted, the calendar place of the first stage not over,
+/// from which a weekend of the stages left is followed as this rally's;
+/// <c>Resumed</c>: how many such weekends took the rally up.</summary>
 public sealed record RunStatus(
     RunProgress Progress,
     int StagesEnded,
@@ -51,7 +57,10 @@ public sealed record RunStatus(
     bool OtherAccount = false,
     bool Faulted = false,
     bool ByHand = false,
-    bool Adopted = false);
+    bool Adopted = false,
+    bool Interrupted = false,
+    int? ResumeFrom = null,
+    int Resumed = 0);
 
 /// <summary>A stage of the calendar followed, as Home shows it: <c>Ended</c> once the
 /// lobby is past it, <c>Sent</c> once the site has its results.</summary>
@@ -92,6 +101,10 @@ public sealed class RunReporter
     /// <summary>The live page's state goes at most this often (§5 bis).</summary>
     public static readonly TimeSpan LiveInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>The capture lost the lobby's server this long: the lobby is left (a server
+    /// that goes down sends no Closed). Longer than a loading screen's silence.</summary>
+    public static readonly TimeSpan LeftAfter = TimeSpan.FromSeconds(30);
+
     /// <summary>An unchanged state goes again this often: the site keeps it in memory
     /// only, and a restart of the site during a pause would leave the page empty.</summary>
     public static readonly TimeSpan LiveRefresh = TimeSpan.FromSeconds(30);
@@ -120,6 +133,15 @@ public sealed class RunReporter
     private readonly List<PendingSend> _queue;
     private readonly HashSet<string> _ended = [];
     private int? _group;                      // the rally group of the launched weekend
+    // the launched weekend, then each one that took it up after a cut (the server went
+    // down): its rally group and the calendar place of its first stage
+    private List<(int Group, int From)> _segments = [];
+    private readonly HashSet<int> _resumesLogged = [];
+    private int? _resumeFrom;                 // the first place not over, while a weekend of the stages left is awaited
+    private bool _interrupted;                // the lobby left before the last stage, after one at least
+    private DateTimeOffset? _lostSince;       // the capture lost the lobby's server
+    private int? _leftWith;                   // the lobby was left with this many stages on the board
+    private bool _interruptedLogged;
     private string? _otherCalendar;
     private int? _otherGroup;                 // the rally group of the other calendar the lobby runs
     private List<(int Day, string Stage)> _otherPlanned = [];
@@ -551,51 +573,121 @@ public sealed class RunReporter
                 return;
             }
         }
-        int ours = _group.Value;
-        int last = -1;
-        for (int i = 0; i < view.Stages.Count; i++)
-            if (view.Stages[i].Group == ours) last = i;
-        if (last < 0)
-        {
-            FollowWithoutStages(view, movedOn: false);   // the host took the stages out of the group
-            return;
-        }
-
-        // a stage of another rally group after the launched weekend's: the lobby
-        // started a new weekend (the same calendar again is a restart)
-        bool newWeekend = view.Stages.Skip(last + 1).Any(s => s.Group > 0 && s.Group != ours);
+        // the launched weekend, then each weekend that took it up after a cut: one whose
+        // calendar is the stages not over, in their order (contract §4, the server went down)
+        var segments = new List<(int Group, int From)> { (_group.Value, 0) };
         bool closed = view.Phase == ClosedPhase;
-
         var ended = new List<string>();
         bool lastStageEnded = false;
-        for (int i = 0; i <= last; i++)
+        bool newWeekend = false;
+        string? cut = null;      // the last stage of the last weekend followed, while not over
+        int? lastHad = null;     // its place, when the site has it: it was over when it went
+        var over = new HashSet<int>();   // the calendar places over, in the weekends read so far
+        void Over(string column, int? place)
         {
-            var stage = view.Stages[i];
-            // a stage is over at its Results, or once another stage has started after it
-            if (stage.Group != ours || (i == view.Stages.Count - 1 && !_atResults.Contains(stage.ColumnId))) continue;
-            ended.Add(stage.ColumnId);
-            if (stage.CalendarIndex is int place) _endedStages.Add(place);
-            lastStageEnded |= stage.CalendarIndex == _planned.Count - 1;
+            ended.Add(column);
+            if (place is not int p) return;
+            _endedStages.Add(p);
+            over.Add(p);
+            lastStageEnded |= p == _planned.Count - 1;
         }
+        while (true)
+        {
+            var (ours, from) = segments[^1];
+            int last = -1;
+            for (int i = 0; i < view.Stages.Count; i++)
+                if (view.Stages[i].Group == ours) last = i;
+            if (last < 0)
+            {
+                FollowWithoutStages(view, movedOn: false);   // the host took the stages out of the group
+                return;
+            }
+            (string Column, int? Place)? lastStage = null;   // over only by its results sent
+            for (int i = 0; i <= last; i++)
+            {
+                var stage = view.Stages[i];
+                if (stage.Group != ours) continue;
+                int? place = stage.CalendarIndex is int index ? from + index : null;
+                // a stage is over at its Results, or once another stage of its weekend has started
+                // after it. The last one, cut by the server going down, is not: a weekend of the
+                // stages left runs it again, whole (the site has it only if it was over then)
+                if (i < last || _atResults.Contains(stage.ColumnId))
+                    Over(stage.ColumnId, place);
+                else if (i < view.Stages.Count - 1 && place is int sent && _record.SentStages.Contains(sent))
+                    lastStage = (stage.ColumnId, place);   // after a restart of ARTimes: sent, so over
+                else
+                {
+                    cut = stage.ColumnId;
+                    // the last one on the board, which the site has: ARTimes restarted since its
+                    // Results. Run again (a board reset numbers it the same), it is not over
+                    if (place is int had && _record.SentStages.Contains(had) && view.Phase != RacingPhase) lastHad = had;
+                }
+            }
+
+            // the first stage of another rally group after this weekend's: another weekend
+            // (the same calendar again is a restart), unless it runs the stages left
+            int? next = null;
+            for (int i = last + 1; i < view.Stages.Count && next is null; i++)
+                if (view.Stages[i].Group > 0 && view.Stages[i].Group != ours) next = view.Stages[i].Group;
+            var calendar = next is int other && segments.All(s => s.Group != other)
+                ? view.Calendars.FirstOrDefault(c => c.Group == other) : null;
+            // a stage sent is over, unless the next weekend runs it again: its place was then
+            // sent by that weekend, the stage itself cut
+            if (lastStage is { } sentLast)
+            {
+                if (calendar is null || !TakesUp(calendar, FirstOpen(over))) Over(sentLast.Column, sentLast.Place);
+                else cut = sentLast.Column;
+            }
+            int open = FirstOpen(over);
+            if (calendar is not null && !lastStageEnded && open > 0 && TakesUp(calendar, open))
+            {
+                if (_resumesLogged.Add(calendar.Group))
+                    Log($"The lobby takes the rally up again from calendar stage {open} (rally group {calendar.Group}, calendar "
+                        + $"{calendar.PresetId}: {string.Join(", ", calendar.Stages.Select(s => $"day {s.Day} {s.RouteId}"))})", LogLevel.Warn);
+                segments.Add((calendar.Group, open));
+                cut = null;
+                lastHad = null;
+                continue;
+            }
+            newWeekend = next is not null;
+            break;
+        }
+        _segments = segments;
         // kept through a crash: the board read again after a restart may miss the last stage
         lastStageEnded |= _record.LastStageEnded;
-        if (_quietSince is null && !lastStageEnded && (newWeekend || closed))
+        // the stages left start after a stage the site has, though its Results were not seen again
+        int firstOpen = FirstOpen(over);
+        if (lastHad == firstOpen) firstOpen = FirstOpen([.. over, firstOpen]);
+        bool anyOver = over.Count > 0 || lastHad is not null;
+        _resumeFrom = !lastStageEnded && !_byHand && _record.Adopted is null && firstOpen > 0 && firstOpen < _planned.Count
+            ? firstOpen : null;
+        if (_quietSince is null && !lastStageEnded && (newWeekend || (closed && !anyOver)))
         {
             // before its last stage: the race was cut short, and the next one is not this rally.
             // The stages over go first when they never went (a weekend adopted once the lobby
             // closed); the one the cut interrupted does not count as over, nor goes with them
-            string cut = view.Stages[last].ColumnId;
-            bool cutOver = _atResults.Contains(cut);
-            if (StagesOver(view, ended.Where(id => id != cut || cutOver))) QueueResults(ours, cutOver ? null : cut);
+            if (StagesOver(view, ended)) QueueResults(cut);
             End(RunState.Stopped, newWeekend ? "the lobby started another weekend before the last stage"
                                              : "the lobby closed before the last stage");
             return;
         }
+        // the lobby left before the last stage, after one at least: closed, or its server
+        // silent (gone down). The stages left may still be run in a weekend of their own;
+        // nothing ends until then, or the host stops. A stage run since is play going on
         var now = _time.GetUtcNow();
+        _lostSince = view.Connected ? null : _lostSince ?? now;
+        if (_leftWith is int stages && view.Stages.Count > stages) _leftWith = null;
+        if (closed || now - _lostSince >= LeftAfter) _leftWith ??= view.Stages.Count;
+        _interrupted = _leftWith is not null && !lastStageEnded && anyOver;
+        if (_interrupted != _interruptedLogged)
+        {
+            _interruptedLogged = _interrupted;
+            if (_interrupted)
+                Log($"The lobby was left before the last stage ({(closed ? "closed" : "its server silent")}): a weekend of "
+                    + $"the stages left (from calendar stage {firstOpen}) is followed as this rally's, else the host stops", LogLevel.Warn);
+        }
         // the stage the lobby is in goes with the others once it is over, not before
-        string? running = !lastStageEnded && last == view.Stages.Count - 1 && !ended.Contains(view.Stages[last].ColumnId)
-            ? view.Stages[last].ColumnId : null;
-        if (StagesOver(view, ended)) QueueResults(ours, running);
+        if (StagesOver(view, ended)) QueueResults(lastStageEnded ? null : cut);
         if (lastStageEnded && _quietSince is null)
         {
             _quietSince = now;
@@ -611,9 +703,24 @@ public sealed class RunReporter
 
         // after the last stage: corrections go at once, finished after the calm, or as
         // soon as the lobby closes or moves on to another weekend
-        if (QueueResults(ours)) _quietSince = now;
+        if (QueueResults()) _quietSince = now;
         FinishOnceCalm(now, newWeekend, closed);
     }
+
+    // Caller holds _gate. The calendar place of the first stage not over (the count when all are).
+    private int FirstOpen(HashSet<int> over)
+    {
+        int place = 0;
+        while (place < _planned.Count && over.Contains(place)) place++;
+        return place;
+    }
+
+    // Caller holds _gate. A weekend whose calendar is the stages of the rally from <from> on,
+    // in their order: the rally taken up after a cut. The days are not compared, a weekend
+    // without its first days numbers them again.
+    private bool TakesUp(CaptureCalendar calendar, int from)
+        => calendar.Stages.Count == _planned.Count - from
+           && calendar.Stages.Select((s, i) => RallyProgram.StageKey(s.RouteId, _catalog) == _planned[from + i].Stage).All(same => same);
 
     // Caller holds _gate. The board has none of the rally's stages: wait for them, unless the
     // last one is over already (ARTimes restarted in the calm without its session): no
@@ -652,9 +759,9 @@ public sealed class RunReporter
     // <open>: the stage the lobby is still in, or was cut in. Its times are no results yet (a
     // driver on the road would count as having missed it), so it stays out, unless the site
     // has it already: it was over then, and the board is only read again after a restart.
-    private bool QueueResults(int group, string? open = null)
+    private bool QueueResults(string? open = null)
     {
-        var snapshot = _capture.Results(group);
+        var snapshot = Merge([.. _segments.Select(s => (_capture.Results(s.Group), s.From))]);
         var waiting = _queue.Where(p => p.IsResults).ToList();
         string? leftOut = null;
         if (open is not null && snapshot.Stages.FindIndex(s => s.ColumnId == open) is >= 0 and int at
@@ -686,7 +793,8 @@ public sealed class RunReporter
         _lastFingerprint = fingerprint;
 
         byte[] body = ResultsEnvelope.Build(snapshot, _record.RallyId, _record.RunId, _record.Role,
-                                            _client.AppVersion, _time.GetUtcNow());
+                                            _client.AppVersion, _time.GetUtcNow(),
+                                            resumedFrom: [.. _segments.Skip(1).Select(s => s.From + 1)]);
         // a newer send replaces one still waiting; the one in flight goes on
         _queue.RemoveAll(p => p.IsResults && p != _sending);
         _queue.Add(new PendingSend
@@ -700,6 +808,92 @@ public sealed class RunReporter
         Persist();
         return true;
     }
+
+    /// <summary>
+    /// The results of a rally run in several weekends: the launched one, then each one
+    /// that took it up after a cut (<paramref name="parts"/>: each weekend's results and
+    /// the calendar place of its first stage). Each stage takes its place in the rally's
+    /// calendar; one taken up again (the stage the cut interrupted) is left out of the
+    /// weekend before; a driver is one line, by SteamID, EOS id or name, with
+    /// <c>not_started</c> where he ran nothing. The calendar is the launched weekend's.
+    /// One part is returned as it is.
+    /// </summary>
+    internal static ResultsSnapshot Merge(IReadOnlyList<(ResultsSnapshot Part, int From)> parts)
+    {
+        if (parts.Count == 1) return parts[0].Part;
+        var stages = new List<SnapshotStage>();
+        var drivers = new List<SnapshotDriver>();
+        var byId = new Dictionary<string, SnapshotDriver>();
+        var problems = new List<string>();
+        var warnings = new List<string>();
+        for (int n = 0; n < parts.Count; n++)
+        {
+            var (part, from) = parts[n];
+            if (n + 1 < parts.Count)
+            {
+                int until = parts[n + 1].From;
+                for (int at = part.Stages.Count - 1; at >= 0; at--)
+                    if (part.Stages[at].CalendarIndex is int index && from + index >= until) LeaveOut(part, at);
+            }
+            int before = stages.Count;
+            stages.AddRange(part.Stages.Select(stage => from == 0 ? stage : AtPlace(stage, stage.CalendarIndex + from)));
+            foreach (var driver in part.Drivers)
+            {
+                string id = !string.IsNullOrEmpty(driver.SteamId64) ? "steam:" + driver.SteamId64
+                    : !string.IsNullOrEmpty(driver.EosPuid) ? "eos:" + driver.EosPuid
+                    : "name:" + driver.UsernameAtRun;
+                if (!byId.TryGetValue(id, out var line))
+                {
+                    line = new SnapshotDriver
+                    {
+                        SteamId64 = driver.SteamId64,
+                        EosPuid = driver.EosPuid,
+                        UsernameAtRun = driver.UsernameAtRun,
+                        Nation = driver.Nation,
+                        NationName = driver.NationName,
+                    };
+                    byId[id] = line;
+                    drivers.Add(line);
+                }
+                while (line.Cells.Count < before) line.Cells.Add(new SnapshotCell { Status = CellStatus.NotStarted });
+                line.Cells.AddRange(driver.Cells.Take(part.Stages.Count));
+            }
+            foreach (var line in drivers)
+                while (line.Cells.Count < stages.Count) line.Cells.Add(new SnapshotCell { Status = CellStatus.NotStarted });
+            problems.AddRange(part.Problems);
+            warnings.AddRange(part.Warnings);
+        }
+        var first = parts[0].Part;
+        return new ResultsSnapshot
+        {
+            RunId = first.RunId,
+            Group = first.Group,
+            GroupName = first.GroupName,
+            Calendar = first.Calendar,
+            Stages = stages,
+            Drivers = drivers,
+            Problems = problems,
+            Warnings = warnings,
+        };
+    }
+
+    // A stage of a weekend that took the rally up, at its place in the rally's calendar.
+    internal static SnapshotStage AtPlace(SnapshotStage stage, int? place) => new()
+    {
+        ColumnId = stage.ColumnId,
+        Label = stage.Label,
+        RouteId = stage.RouteId,
+        Name = stage.Name,
+        LengthKm = stage.LengthKm,
+        StartTimestamp = stage.StartTimestamp,
+        StartedAtUtc = stage.StartedAtUtc,
+        InGameStartTime = stage.InGameStartTime,
+        Weather = stage.Weather,
+        CalendarIndex = place,
+        Conditions = stage.Conditions,
+        Options = stage.Options,
+        Forecast = stage.Forecast,
+    };
 
     // Takes the stage at <at> out of a snapshot of the capture (ours: built for this call),
     // with the drivers who ran nothing else and what was said of that stage only.
@@ -1058,7 +1252,10 @@ public sealed class RunReporter
                              _otherAccount && _queue.Count > 0,
                              _faulted && _end is null,
                              _byHand,
-                             _record.Adopted is { Count: > 0 });
+                             _record.Adopted is { Count: > 0 },
+                             _interrupted && _end is null && !_halted,
+                             _interrupted && _end is null && !_halted && _quietSince is null ? _resumeFrom : null,
+                             _segments.Count > 1 ? _segments.Count - 1 : 0);
     }
 
     private void Raise()
