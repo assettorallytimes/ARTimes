@@ -26,6 +26,7 @@ public sealed record RallyCar(string Kind, string Id);
 /// One rally of <c>GET /api/import/rallies</c> (contract §3). <see cref="RallyJson"/>
 /// is its program, the <c>acr-rally</c> object exactly as received (compact JSON),
 /// read by <see cref="RallyProgram.Read(string, ACRSaveManager.Services.GameCatalog)"/> and kept with a launch.
+/// A <see cref="Draft"/> is not published yet: it may be practised or saved, not launched.
 /// </summary>
 public sealed record SiteRally(
     string Id,
@@ -38,7 +39,8 @@ public sealed record SiteRally(
     string? LobbyPassword,
     Uri? Url,
     DateTimeOffset? UpdatedAt,
-    string RallyJson);
+    string RallyJson,
+    bool Draft = false);
 
 /// <summary>The rallies of the account, and the entries left out because they did not read.</summary>
 public sealed partial record RallyList(IReadOnlyList<SiteRally> Rallies, IReadOnlyList<string> Skipped)
@@ -165,7 +167,8 @@ public sealed partial record RallyList(IReadOnlyList<SiteRally> Rallies, IReadOn
             Json.Text(e, "lobbyPassword"),
             url,
             Json.Date(e, "updatedAt"),
-            program.GetRawText());
+            program.GetRawText(),
+            e.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True);
         return null;
     }
 }

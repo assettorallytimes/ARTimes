@@ -26,6 +26,8 @@
   <sys:String x:Key="Help.Hosting">Hosting a rally</sys:String>
   <sys:String x:Key="Help.Hosting.Create.Lead">Create:</sys:String>
   <sys:String x:Key="Help.Hosting.Create">on assettorallytimes.com. To start from a rally of the Rallies tab, Create on assettorallytimes opens the site's creation page already filled in; the date, the car and the drivers are chosen there. The rally then shows on Home, under To host.</sys:String>
+  <sys:String x:Key="Help.Hosting.Drafts.Lead">Drafts:</sys:String>
+  <sys:String x:Key="Help.Hosting.Drafts">a rally not published on the site yet shows in To host, marked Draft. You can practice it or copy it to your library; publish it on the site to launch it.</sys:String>
   <sys:String x:Key="Help.Hosting.Launch.Lead">Launch, with the game closed:</sys:String>
   <sys:String x:Key="Help.Hosting.Launch">ARTimes writes the rally into the online weekend of your save (a backup first), and its car or a car of its class if the one selected does not fit, restarts as administrator if needed and starts Live's capture; you stay on Home. Then host the lobby in the game.</sys:String>
   <sys:String x:Key="Help.Hosting.Practice.Lead">Practice offline, game closed:</sys:String>

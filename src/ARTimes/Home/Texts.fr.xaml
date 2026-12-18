@@ -28,6 +28,8 @@
   <sys:String x:Key="Home.When">{0}, {1}</sys:String>
   <sys:String x:Key="Home.Championship.Round">{0}, manche {1}</sys:String>
   <sys:String x:Key="Home.Ranked">Ranked</sys:String>
+  <sys:String x:Key="Home.Draft">Brouillon</sys:String>
+  <sys:String x:Key="Home.Draft.Tip">Pas encore publié sur le site : tu peux t'entraîner dessus ou le copier dans ta bibliothèque, pas le lancer.</sys:String>
   <sys:String x:Key="Home.Sent">Envoyé</sys:String>
   <sys:String x:Key="Home.Sent.Tip">Résultats envoyés au site le {0}.</sys:String>
   <sys:String x:Key="Home.Role.Host">Hôte</sys:String>
@@ -69,6 +71,7 @@
   <sys:String x:Key="Home.Launch.Empty">Pas de programme : rien à lancer pour l'instant.</sys:String>
   <sys:String x:Key="Home.Launch.ByHand">Pas de programme : ARTimes n'écrit rien dans ta sauvegarde, règle le week-end dans le jeu. Lancer démarre la capture de Live en administrateur et ouvre Live. Une fois le rallye fini, envoie ses résultats depuis Live (Envoyer à assettorallytimes) : ils partent pour ce rallye, puis ARTimes l'arrête. Lance avant de créer le salon multijoueur, jamais après : un pilote déjà là ne serait pas reconnu.</sys:String>
   <sys:String x:Key="Home.Launch.Invalid">Le jeu refuserait ce rallye : il ne peut pas être lancé.</sys:String>
+  <sys:String x:Key="Home.Launch.Draft">Brouillon : publie-le sur le site pour le lancer. En attendant, « M'entraîner » l'écrit dans ton week-end de rallye hors ligne et « Copier dans ma bibliothèque » le garde dans tes rallyes.</sys:String>
   <sys:String x:Key="Home.Witness">Capturer en témoin</sys:String>
   <sys:String x:Key="Home.Witness.Hint">ARTimes démarre la capture de Live en administrateur (tu restes sur l'accueil) et envoie ce qu'il capture du salon multijoueur, avec les SteamID des pilotes, pour vérifier les résultats de l'hôte. Capture avant de rejoindre le salon, jamais après : les pilotes déjà là ne seraient pas reconnus. Rien n'est écrit dans ta sauvegarde, et aucune page n'est publiée.</sys:String>
   <sys:String x:Key="Home.Practice">M'entraîner</sys:String>

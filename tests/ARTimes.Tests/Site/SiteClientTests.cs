@@ -47,6 +47,19 @@ public sealed class SiteClientTests : SiteTest
                      request.Body);
     }
 
+    [Fact]
+    public async Task The_list_asks_for_the_drafts()
+    {
+        var handler = new FakeHandler(_ => FakeHandler.Json(HttpStatusCode.OK, Samples.List()));
+        using var client = Client(handler);
+
+        var list = await client.GetRalliesAsync();
+
+        Assert.True(list.Ok);
+        var request = Assert.Single(handler.Seen);
+        Assert.Equal("https://site.test/api/import/rallies?drafts=1", request.Uri.ToString());
+    }
+
     [Theory]
     [InlineData("https://live.site.test/r_1/", true)]
     [InlineData("https://site.test/live/r_1/", true)]

@@ -54,6 +54,9 @@ Pour un rallye du site, tout se fait depuis l'accueil.
   sauvegarde (jeu fermé), pour le rouler seul avant l'épreuve.
 - **Copier dans ma bibliothèque** : garde un rallye du site dans Rallyes, pour le modifier ou le
   garder pour plus tard.
+- **Brouillons** : les rallyes pas encore publiés sur le site sont listés aussi, avec la mention
+  **Brouillon**. Tu peux t'entraîner dessus ou les copier dans ta bibliothèque ; publie-les sur le
+  site pour les lancer.
 
 Lance ou capture **avant** de créer ou de rejoindre le salon multijoueur : le jeu n'envoie le
 SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.

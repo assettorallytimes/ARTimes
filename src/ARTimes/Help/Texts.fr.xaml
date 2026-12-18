@@ -26,6 +26,8 @@
   <sys:String x:Key="Help.Hosting">Héberger un rallye</sys:String>
   <sys:String x:Key="Help.Hosting.Create.Lead">Créer :</sys:String>
   <sys:String x:Key="Help.Hosting.Create">sur assettorallytimes.com. Pour partir d'un rallye de l'onglet Rallyes, Créer sur assettorallytimes ouvre la page de création du site déjà remplie ; la date, la voiture et les pilotes se choisissent là-bas. Le rallye apparaît ensuite dans l'accueil, sous À héberger.</sys:String>
+  <sys:String x:Key="Help.Hosting.Drafts.Lead">Brouillons :</sys:String>
+  <sys:String x:Key="Help.Hosting.Drafts">un rallye pas encore publié sur le site apparaît dans À héberger avec la mention Brouillon. Tu peux t'entraîner dessus ou le copier dans ta bibliothèque ; publie-le sur le site pour le lancer.</sys:String>
   <sys:String x:Key="Help.Hosting.Launch.Lead">Lancer, jeu fermé :</sys:String>
   <sys:String x:Key="Help.Hosting.Launch">ARTimes écrit le rallye dans le week-end en ligne de ta sauvegarde (après une copie de secours), et sa voiture ou une voiture de sa classe si celle sélectionnée ne convient pas, redémarre en administrateur si besoin et démarre la capture de Live ; tu restes sur l'accueil. Crée ensuite le salon multijoueur dans le jeu.</sys:String>
   <sys:String x:Key="Help.Hosting.Practice.Lead">M'entraîner, jeu fermé :</sys:String>

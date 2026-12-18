@@ -24,8 +24,9 @@
 //   --start-in <minutes>   start of the first rally to host, from now (10)
 //
 // The account hosts three rallies (r_FAKEHOST1, r_FAKERANK2, and r_FAKEFREE4, a
-// classic rally published without a program) and takes part in one (r_FAKEJOIN3):
-// role host on r_FAKEJOIN3 is refused with 403 not_host, an unknown rally with 404. GET /rallyes/creer shows what a creation link carries.
+// classic rally published without a program), has a draft (r_FAKEDRAFT5, listed with
+// ?drafts=1 only) and takes part in one (r_FAKEJOIN3): role host on r_FAKEJOIN3 is
+// refused with 403 not_host, a draft or an unknown rally with 404. GET /rallyes/creer shows what a creation link carries.
 //
 // The live page (contract §5 bis): the first host's started of a rally is answered
 // with livePage http://localhost:<port>/live/<id>/, which serves Live Timing's page
@@ -246,7 +247,7 @@ internal sealed class Site
             ("GET", [_, _, "ping"]) => (Ping(), Agent(request)),
             ("GET", [_, _, "rallies"]) => Fail("rallies", _options.FailRallies) is { } failed
                 ? (failed, "failure asked for")
-                : (Json(200, RallyList()), $"{_rallies.Count} rallies, {request.Headers["Accept-Language"]}"),
+                : (Json(200, RallyList(request.QueryString["drafts"] == "1")), $"{_rallies.Count} rallies, {request.Headers["Accept-Language"]}"),
             ("POST", [_, _, "rallies", var id, "runs", var runId, "state"]) => State(request, id, runId),
             ("PUT", [_, _, "rallies", var id, "runs", var runId, "live"]) => Live(request, id, runId),
             ("POST", [_, _, "rally-results"]) => Results(request),
@@ -438,7 +439,7 @@ internal sealed class Site
     private Answer? Refuse(string id, string role)
     {
         var rally = Find(id);
-        if (rally is null) return Error(404, "rally_not_found", "No such rally.");
+        if (rally is null || rally.Draft) return Error(404, "rally_not_found", "No such rally.");
         if (_options.Closed.Contains(id)) return Error(409, "rally_closed", "This rally is closed.");
         if (role == "host" && rally.Role != "host") return Error(403, "not_host", "You cannot host this rally.");
         return null;
@@ -471,10 +472,11 @@ internal sealed class Site
         return answer;
     }
 
-    private JsonObject RallyList()
+    // the drafts only to a client that asks for them (?drafts=1)
+    private JsonObject RallyList(bool drafts)
     {
         var list = new JsonArray();
-        foreach (var r in _rallies.Where(r => !_options.Closed.Contains(r.Id)))
+        foreach (var r in _rallies.Where(r => !_options.Closed.Contains(r.Id) && (drafts || !r.Draft)))
         {
             var item = new JsonObject
             {
@@ -490,6 +492,7 @@ internal sealed class Site
             item["url"] = $"{_origin}/rallyes/{r.Id}";
             item["updatedAt"] = r.UpdatedAt.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
             item["rally"] = r.Program.DeepClone();
+            if (r.Draft) item["draft"] = true;
             list.Add(item);
         }
         return new JsonObject { ["schemaVersion"] = "artimes-rallies/1", ["rallies"] = list };
@@ -598,7 +601,7 @@ internal sealed record Answer(int Status, string? Body, string ContentType)
 
 internal sealed record FakeRally(
     string Id, string Role, string Name, DateTimeOffset StartsAt, bool Ranked, JsonObject? Championship,
-    JsonObject? Car, string? Password, DateTimeOffset UpdatedAt, JsonObject Program);
+    JsonObject? Car, string? Password, DateTimeOffset UpdatedAt, JsonObject Program, bool Draft = false);
 
 /// <summary>Sample rallies, with ids the catalog of the game knows.</summary>
 internal static class Samples
@@ -618,6 +621,10 @@ internal static class Samples
             // published before its stages were chosen: launched by hand, its results sent from Live
             new("r_FAKEFREE4", "host", "Rallye sans programme (test)", start.AddMinutes(startIn + 60), false, null,
                 null, null, now, Build("Rallye sans programme (test)", "", 12, "Any", [])),
+            // not published yet: practised or saved, never launched
+            new("r_FAKEDRAFT5", "host", "Brouillon suédois (test)", start.AddDays(3), false, null,
+                new JsonObject { ["kind"] = "car", ["id"] = "peugeot208rally4" }, null, now, Sweden("Brouillon suédois (test)"),
+                Draft: true),
         ];
     }
 

@@ -36,7 +36,7 @@ public partial class HomeView : UserControl
     /// <summary>One rally of a list, as its row shows it.</summary>
     public sealed record RallyRow(SiteRally Rally, ProgramRead Program, string Name, string When, string Championship,
                                   Visibility ChampionshipVisibility, Visibility RankedVisibility,
-                                  Visibility SentVisibility, string SentTip);
+                                  Visibility SentVisibility, string SentTip, Visibility DraftVisibility);
 
     /// <summary>One stage of the program picked.</summary>
     public sealed record StageRow(string Ss, string Day, string Time, string Stage, string Km, string Weather, string Before);
@@ -208,8 +208,9 @@ public partial class HomeView : UserControl
         ShowDetail();
     }
 
+    // the drafts after the published rallies: those are the ones to launch
     private List<RallyRow> Rows(RallyRole role)
-        => [.. _list!.Rallies.Where(r => r.Role == role).OrderBy(r => r.StartsAt).Select(Row)];
+        => [.. _list!.Rallies.Where(r => r.Role == role).OrderBy(r => r.Draft).ThenBy(r => r.StartsAt).Select(Row)];
 
     private RallyRow Row(SiteRally rally)
     {
@@ -222,7 +223,8 @@ public partial class HomeView : UserControl
             championship.Length > 0 ? Visibility.Visible : Visibility.Collapsed,
             rally.Ranked ? Visibility.Visible : Visibility.Collapsed,
             sentAt is null ? Visibility.Collapsed : Visibility.Visible,
-            sentAt is { } at ? Texts.Get("Home.Sent.Tip", at.ToLocalTime().ToString("g", Culture)) : "");
+            sentAt is { } at ? Texts.Get("Home.Sent.Tip", at.ToLocalTime().ToString("g", Culture)) : "",
+            rally.Draft ? Visibility.Visible : Visibility.Collapsed);
     }
 
     private ListBox CurrentList => Tabs.SelectedItem == JoinTab ? JoinList : HostList;
@@ -261,6 +263,7 @@ public partial class HomeView : UserControl
         DetailChampionship.Text = row.Championship;
         DetailChampionship.Visibility = row.ChampionshipVisibility;
         DetailRanked.Visibility = row.RankedVisibility;
+        DetailDraft.Visibility = row.DraftVisibility;
         DetailSent.Visibility = row.SentVisibility;
         DetailSent.ToolTip = row.SentTip;
         DetailRole.Text = Texts.Get(host ? "Home.Role.Host" : "Home.Role.Participant");
@@ -299,12 +302,13 @@ public partial class HomeView : UserControl
         DetailProblems.Text = problems ?? "";
         DetailProblems.Visibility = problems is null ? Visibility.Collapsed : Visibility.Visible;
 
-        // Launch for a host, Capture as witness for a participant; one rally at a time
+        // Launch for a host, Capture as witness for a participant; one rally at a time; a draft, never
         var run = _host.Run;
         bool busy = run is { Done: false };
         MainActionBtn.Content = Texts.Get(host ? "Home.Launch" : "Home.Witness");
-        MainActionBtn.IsEnabled = !busy && mode != LaunchMode.None;
-        MainActionHint.Text = busy
+        MainActionBtn.IsEnabled = !busy && !rally.Draft && mode != LaunchMode.None;
+        MainActionHint.Text = rally.Draft ? Texts.Get("Home.Launch.Draft")
+            : busy
             ? Texts.Get(run!.Active ? "Home.Launch.Busy" : "Home.Launch.Pending", run.Record.Name)
             : row.Program.Status == ProgramStatus.Invalid ? Texts.Get("Home.Launch.Invalid")
             : mode == LaunchMode.ByHand ? Texts.Get("Home.Launch.ByHand")
@@ -540,7 +544,7 @@ public partial class HomeView : UserControl
     private void RunAdopt_Click(object sender, RoutedEventArgs e) => _host.AdoptOtherCalendar();
 
     // The launched rally as the site has it, when it changed since the launch (contract §3).
-    private SiteRally? ChangedRally(RallyRun run) => _list?.Rallies.FirstOrDefault(run.ChangedOnSite);
+    private SiteRally? ChangedRally(RallyRun run) => _list?.Rallies.FirstOrDefault(r => !r.Draft && run.ChangedOnSite(r));
 
     private async void RunRewrite_Click(object sender, RoutedEventArgs e)
     {

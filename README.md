@@ -48,6 +48,8 @@ For a rally of the site, everything is done from Home.
 - **Practice offline**: writes the rally, with its car, into the offline Rally Weekend of your save
   (game closed), to drive it alone before the event.
 - **Copy to my library**: keeps a rally of the site in Rallies, to change it or keep it for later.
+- **Drafts**: the rallies you have not published yet on the site are listed too, marked **Draft**.
+  You can practice them or copy them to your library; publish them on the site to launch them.
 
 Launch or capture **before** creating or joining the lobby: the game sends each driver's SteamID,
 nationality and car only when they join.

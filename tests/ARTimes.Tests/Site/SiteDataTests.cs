@@ -30,6 +30,22 @@ public sealed class RallyListTests : SiteTest
         Assert.Equal(new DateTimeOffset(2026, 12, 1, 18, 12, 40, TimeSpan.Zero), host.UpdatedAt);
         Assert.True(JsonNode.DeepEquals(Samples.Alsace(), JsonNode.Parse(host.RallyJson)));
         Assert.Equal(RallyRole.Participant, list.Value.Rallies[1].Role);
+        Assert.False(host.Draft);
+    }
+
+    [Fact]
+    public void A_draft_is_read_as_one()
+    {
+        var draft = Samples.Item("r_3");
+        draft["draft"] = true;
+        var notTrue = Samples.Item("r_4");
+        notTrue["draft"] = "yes";
+
+        var list = RallyList.Parse(Samples.List(draft, notTrue), Origin);
+
+        Assert.Empty(list.Value!.Skipped);
+        Assert.True(list.Value.Rallies[0].Draft);
+        Assert.False(list.Value.Rallies[1].Draft);
     }
 
     [Fact]

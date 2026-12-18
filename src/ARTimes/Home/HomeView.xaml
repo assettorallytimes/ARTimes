@@ -40,6 +40,13 @@
     <Style x:Key="SentPillText" TargetType="TextBlock" BasedOn="{StaticResource PillText}">
       <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
     </Style>
+    <!-- Draft: not published yet, the amber of what waits -->
+    <Style x:Key="DraftPill" TargetType="Border" BasedOn="{StaticResource Pill}">
+      <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+    </Style>
+    <Style x:Key="DraftPillText" TargetType="TextBlock" BasedOn="{StaticResource PillText}">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}"/>
+    </Style>
     <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="Margin" Value="0,3,14,3"/>
       <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -50,12 +57,16 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
-    <!-- one rally of a list: name, start, championship, Ranked, Sent -->
+    <!-- one rally of a list: name, start, championship, Ranked, Draft, Sent -->
     <DataTemplate x:Key="RallyRowTemplate">
       <StackPanel Margin="0,3">
         <DockPanel>
           <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Visibility="{Binding RankedVisibility}">
             <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Home.Ranked}"/>
+          </Border>
+          <Border DockPanel.Dock="Right" Style="{StaticResource DraftPill}" Visibility="{Binding DraftVisibility}"
+                  ToolTip="{DynamicResource Home.Draft.Tip}">
+            <TextBlock Style="{StaticResource DraftPillText}" Text="{DynamicResource Home.Draft}"/>
           </Border>
           <Border DockPanel.Dock="Right" Style="{StaticResource SentPill}" Visibility="{Binding SentVisibility}"
                   ToolTip="{Binding SentTip}">
@@ -277,6 +288,9 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,4,0,0">
                   <Border x:Name="DetailSent" Style="{StaticResource SentPill}">
                     <TextBlock Style="{StaticResource SentPillText}" Text="{DynamicResource Home.Sent}"/>
+                  </Border>
+                  <Border x:Name="DetailDraft" Style="{StaticResource DraftPill}" ToolTip="{DynamicResource Home.Draft.Tip}">
+                    <TextBlock Style="{StaticResource DraftPillText}" Text="{DynamicResource Home.Draft}"/>
                   </Border>
                   <Border x:Name="DetailRanked" Style="{StaticResource Pill}">
                     <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Home.Ranked}"/>

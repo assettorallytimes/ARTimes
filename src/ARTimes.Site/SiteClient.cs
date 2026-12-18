@@ -128,16 +128,17 @@ public sealed class SiteClient : IDisposable
         return SiteResult<Account>.Failure(new SiteError(SiteErrorKind.BadResponse, 200, null, "Unexpected answer: no account."));
     }
 
-    /// <summary>The rallies the account hosts or joins (§3).</summary>
+    /// <summary>The rallies the account hosts or joins (§3), with its drafts: asked for,
+    /// so a version that cannot tell them is never offered to launch one.</summary>
     public async Task<SiteResult<RallyList>> GetRalliesAsync(CancellationToken cancel = default)
     {
-        var (_, text, error) = await SendAsync(HttpMethod.Get, "/api/import/rallies", null, _key, null, cancel);
+        var (_, text, error) = await SendAsync(HttpMethod.Get, "/api/import/rallies?drafts=1", null, _key, null, cancel);
         var result = error is not null ? SiteResult<RallyList>.Failure(error) : RallyList.Parse(text!, Site);
         if (result.Value is { } list)
         {
             // told when it changes: Home asks every few minutes
             string told = string.Join("\n", list.Rallies.Select(r =>
-                    $"  {r.Role} {r.Id} \"{r.Name}\" at {r.StartsAt:yyyy-MM-dd HH:mm} UTC{(r.Ranked ? ", Ranked" : "")}")
+                    $"  {r.Role} {r.Id} \"{r.Name}\" at {r.StartsAt:yyyy-MM-dd HH:mm} UTC{(r.Ranked ? ", Ranked" : "")}{(r.Draft ? ", draft" : "")}")
                 .Concat(list.Skipped.Select(s => "  skipped: " + s)));
             if (told != _ralliesLogged)
             {

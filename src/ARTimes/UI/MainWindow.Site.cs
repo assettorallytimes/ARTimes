@@ -67,6 +67,12 @@ public partial class MainWindow
         AppLog.Info("rally", $"{(role == RunRole.Host ? "Launch" : "Capture as witness")} of {rally.Id} \"{rally.Name}\" "
             + $"({rally.Role}, {(rally.Ranked ? "Ranked" : "classic")}, starts {rally.StartsAt:yyyy-MM-dd HH:mm} UTC, "
             + $"car {(rally.Car is { } car ? $"{car.Kind} {car.Id}" : "free")}; administrator: {(Elevation.IsAdministrator ? "yes" : "no")})");
+        if (rally.Draft)
+        {
+            // the site takes no run of a draft: it is practised or saved only
+            Tell(Texts.Get("Launch.Title", rally.Name), Texts.Get("Home.Launch.Draft"));
+            return;
+        }
         if (_run is { Done: false } busy)
         {
             Tell(Texts.Get("Launch.Title", rally.Name),

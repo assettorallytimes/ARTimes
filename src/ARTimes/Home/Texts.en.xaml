@@ -28,6 +28,8 @@
   <sys:String x:Key="Home.When">{0}, {1}</sys:String>
   <sys:String x:Key="Home.Championship.Round">{0}, round {1}</sys:String>
   <sys:String x:Key="Home.Ranked">Ranked</sys:String>
+  <sys:String x:Key="Home.Draft">Draft</sys:String>
+  <sys:String x:Key="Home.Draft.Tip">Not published on the site yet: you can practice it or copy it to your library, not launch it.</sys:String>
   <sys:String x:Key="Home.Sent">Sent</sys:String>
   <sys:String x:Key="Home.Sent.Tip">Results sent to the site on {0}.</sys:String>
   <sys:String x:Key="Home.Role.Host">Host</sys:String>
@@ -69,6 +71,7 @@
   <sys:String x:Key="Home.Launch.Empty">No program: nothing to launch yet.</sys:String>
   <sys:String x:Key="Home.Launch.ByHand">No program: ARTimes writes nothing to your save, set up the weekend in the game. Launch starts Live's capture as administrator and opens Live. Once the rally is over, send its results from Live (Send to assettorallytimes): they go for this rally, then ARTimes ends it. Launch before hosting the lobby, never after: a driver already there would not be recognised.</sys:String>
   <sys:String x:Key="Home.Launch.Invalid">The game would refuse this rally: it cannot be launched.</sys:String>
+  <sys:String x:Key="Home.Launch.Draft">Draft: publish it on the site to launch it. Meanwhile, "Practice offline" writes it into your offline rally weekend and "Copy to my library" keeps it in your rallies.</sys:String>
   <sys:String x:Key="Home.Witness">Capture as witness</sys:String>
   <sys:String x:Key="Home.Witness.Hint">ARTimes starts Live's capture as administrator (you stay on Home) and sends what it captures of the lobby, with the drivers' SteamIDs, to check the host's results. Capture before joining the lobby, never after: the drivers already there would not be recognised. Nothing is written to your save, and no page is published.</sys:String>
   <sys:String x:Key="Home.Practice">Practice offline</sys:String>
