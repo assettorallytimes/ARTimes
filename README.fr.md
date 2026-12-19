@@ -11,20 +11,63 @@ Compagnon Windows d'[Assetto Rally Times](https://assettorallytimes.com) pour **
 
 ### Accueil : les rallyes d'assettorallytimes.com
 
-Pour un rallye du site, tout se fait depuis l'accueil.
+Pour un rallye du site, tout se fait depuis l'accueil. Il lui faut la clé de ton compte : génère-la
+sur le site (**Mon compte › Compagnon**) et colle-la dans les **Réglages**.
 
-- **Deux onglets** : les rallyes que tu héberges, et ceux auxquels tu participes. Pour chacun :
-  date et heure de départ, spéciales et distance, voiture ou catégorie, mot de passe du salon
-  multijoueur (copié en un clic), et le programme spéciale par spéciale avec la météo et le parc
-  d'assistance. La liste se met à jour toutes les 5 minutes.
-- **Lancer** (hôte) : ARTimes écrit le rallye dans le week-end de rallye en ligne de ta
-  sauvegarde (après une copie de secours), avec sa voiture ou une voiture de sa classe si celle
-  sélectionnée ne convient pas, redémarre en administrateur si besoin et démarre la capture du
-  Live. Les résultats de chaque spéciale partent au site dès qu'ils sont connus, avec les SteamID
-  des pilotes pour que le site les reconnaisse. La page en direct prend le nom du rallye et
-  démarre seule ; le site l'affiche, ou ARTimes la publie. ARTimes dit aussi au site quand tu
-  ouvres le salon multijoueur. En haut de l'accueil, la carte du rallye montre chaque spéciale :
-  envoyée ✓, terminée et en cours d'envoi ↑, en cours ▶, à venir ○.
+![Accueil, onglet À héberger : les rallyes du compte, dont une manche Ranked et un brouillon ; à droite, le rallye choisi, son départ, ses spéciales, sa distance, sa classe et le mot de passe du salon, puis son programme spéciale par spéciale, avec Lancer, M'entraîner et Copier dans ma bibliothèque](docs/screenshots/home.png)
+
+<sub>Interface en anglais, données de démonstration : rallyes et championnat inventés ; les noms
+des spéciales, des voitures et des calendriers sont ceux du jeu.</sub>
+
+#### La liste
+
+- **Deux onglets** : **À héberger**, les rallyes que tu organises, et **J'y participe**, ceux
+  auxquels tu participes. Un rallye porte **Ranked** avec sa manche de championnat, **Brouillon** s'il
+  n'est pas encore publié, **Envoyé** une fois ses résultats sur le site. La liste se met à jour
+  toutes les 5 minutes, ou avec **Actualiser**.
+- **Le rallye choisi** : départ à ton heure, spéciales et jours, distance, voiture ou classe, mot
+  de passe du salon multijoueur (**Copier**), puis le programme spéciale par spéciale : jour,
+  heure de départ, spéciale, longueur, météo et le parc d'assistance avant elle. **Voir sur le
+  site** ouvre sa page.
+
+#### Héberger un rallye, étape par étape
+
+1. **Avant** de créer le salon multijoueur, jeu fermé : choisis le rallye et clique sur
+   **Lancer**. ARTimes écrit le rallye dans le week-end de rallye en ligne de ta sauvegarde (après
+   une copie de secours), avec sa voiture ou une voiture de sa classe si celle sélectionnée ne
+   convient pas, redémarre en administrateur si besoin et démarre la capture du Live.
+2. Lance le jeu et crée le salon multijoueur avec le mot de passe affiché : son week-end de rallye
+   est déjà le rallye. ARTimes dit au site quand tu ouvres le salon multijoueur.
+3. Les résultats de chaque spéciale partent au site dès qu'ils sont connus, avec les SteamID des
+   pilotes pour que le site les reconnaisse. En haut de l'accueil, la carte du rallye montre
+   chaque spéciale : envoyée ✓, terminée et en cours d'envoi ↑, en cours ▶, à venir ○.
+4. La page en direct prend le nom du rallye et démarre seule ; le site l'affiche, ou ARTimes la
+   publie.
+5. Après la dernière spéciale, ARTimes dit au site que le rallye est terminé.
+
+Lance ou capture **avant** de créer ou de rejoindre le salon multijoueur : le jeu n'envoie le
+SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.
+
+#### Participer
+
+![Accueil, onglet J'y participe : un rallye d'un autre hôte choisi, avec sa classe, le mot de passe du salon et son programme, et le bouton Capturer en témoin](docs/screenshots/home-join.png)
+
+- **Capturer en témoin** : la même capture que celle de l'hôte, sans rien écrire dans ta
+  sauvegarde ; le site s'en sert pour vérifier les résultats de l'hôte. Clique avant de rejoindre
+  le salon multijoueur.
+
+#### Avant l'épreuve
+
+- **M'entraîner** : écrit le rallye, avec sa voiture, dans le week-end de rallye hors ligne de ta
+  sauvegarde (jeu fermé), pour le rouler seul avant l'épreuve. Hôte ou participant.
+- **Copier dans ma bibliothèque** : garde un rallye du site dans Rallyes, pour le modifier ou le
+  garder pour plus tard.
+- **Brouillons** : les rallyes pas encore publiés sur le site sont listés aussi, avec la mention
+  **Brouillon**. Tu peux t'entraîner dessus ou les copier dans ta bibliothèque ; publie-les sur le
+  site pour les lancer.
+
+#### Quand la soirée ne se passe pas comme prévu
+
 - **Un autre week-end dans le salon multijoueur** : ARTimes ne suit que les spéciales du rallye,
   dans l'ordre. Si le salon multijoueur en joue d'autres, l'accueil le dit et propose **Envoyer ce
   week-end…** : après confirmation, ce week-end part comme résultat du rallye. Le site compare un
@@ -37,8 +80,6 @@ Pour un rallye du site, tout se fait depuis l'accueil.
   Lancer n'écrit rien dans ta sauvegarde, tu règles le week-end dans le jeu. ARTimes démarre
   la capture et ouvre le Live ; une fois le rallye fini, tu envoies ses résultats depuis le Live,
   pour ce rallye, puis ARTimes l'arrête.
-- **Capturer en témoin** (participant) : la même capture, sans rien écrire dans ta sauvegarde ;
-  le site s'en sert pour vérifier les résultats de l'hôte.
 - **Arrêt, plantage, reprise** : Arrêter termine le rallye avant la fin. Après un plantage,
   ARTimes propose de le reprendre au démarrage suivant et renvoie les résultats qui n'ont pas pu
   partir. Si un envoi ne passe jamais une fois le rallye fini, **Abandonner l'envoi…** sur sa
@@ -50,18 +91,10 @@ Pour un rallye du site, tout se fait depuis l'accueil.
 - **Envoyé** : un rallye envoyé jusqu'au bout reste dans la liste jusqu'à 12 heures après son
   départ prévu, avec la mention **Envoyé**. Le relancer demande confirmation : les nouveaux
   résultats d'un hôte remplacent ceux du site.
-- **M'entraîner** : écrit le rallye, avec sa voiture, dans le week-end de rallye hors ligne de ta
-  sauvegarde (jeu fermé), pour le rouler seul avant l'épreuve.
-- **Copier dans ma bibliothèque** : garde un rallye du site dans Rallyes, pour le modifier ou le
-  garder pour plus tard.
-- **Brouillons** : les rallyes pas encore publiés sur le site sont listés aussi, avec la mention
-  **Brouillon**. Tu peux t'entraîner dessus ou les copier dans ta bibliothèque ; publie-les sur le
-  site pour les lancer.
-
-Lance ou capture **avant** de créer ou de rejoindre le salon multijoueur : le jeu n'envoie le
-SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.
 
 ### Live : le classement en direct
+
+![Écran Live : l'état de la capture, les spéciales, puis les panneaux du classement, de la page web, de Discord et des overlays](docs/screenshots/live.png)
 
 Le Live lit le trafic réseau du jeu (droits administrateur, rien à installer pour la capture) et
 marche sans compte.
@@ -85,6 +118,8 @@ marche sans compte.
 - **Avancé** : serveurs de résultats (clés `acrlt1:`), fichiers de capture et journal d'activité.
 
 ### Rallyes : des week-ends de rallye écrits dans le jeu
+
+![Écran Rallyes : à gauche les week-ends de rallye de la sauvegarde et la bibliothèque ; dans l'éditeur, le rallye choisi, son calendrier et ses règles](docs/screenshots/rallies.png)
 
 Marche sans compte.
 
@@ -237,6 +272,18 @@ clé de test :
 ```bat
 dotnet run --project tools\FakeSite
 dotnet build src\ARTimes\ARTimes.csproj -p:SiteUrl=http://localhost:5199
+```
+
+### Captures d'écran
+
+Les captures du README (`docs/screenshots/`) se font sous Windows, sur des données inventées
+seulement : `tools/FakeSite --demo` sert des rallyes inventés, un test à activer écrit un dossier de
+démonstration (réglages, clé du site de démo, sauvegarde, bibliothèque), et `tools/shoot-window.ps1`
+enregistre la fenêtre à une taille fixe. Une seule commande fait tout, du dossier de démonstration
+aux quatre captures (elle demande les droits d'administrateur, dont Live a besoin) :
+
+```bat
+powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1
 ```
 
 ### Notes de version

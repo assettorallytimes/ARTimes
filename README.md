@@ -11,18 +11,59 @@ Windows companion of [Assetto Rally Times](https://assettorallytimes.com) for **
 
 ### Home: the rallies of assettorallytimes.com
 
-For a rally of the site, everything is done from Home.
+For a rally of the site, everything is done from Home. It needs the key of your account: generate
+it on the site (**My account › Companion**) and paste it in **Settings**.
 
-- **Two tabs**: the rallies you host, and the ones you take part in. For each: date and start
-  time, stages and distance, car or class, lobby password (one click to copy), and the program
-  stage by stage with weather and service park. The list refreshes every 5 minutes.
-- **Launch** (host): ARTimes writes the rally into the online Rally Weekend of your save (after a
-  backup), with its car or a car of its class if the one selected does not fit, restarts as
-  administrator if needed and starts Live's capture. Each stage's results go to the site as soon
-  as they are known, with the drivers' SteamIDs so the site recognises them. The live page takes
-  the rally's name and starts by itself; the site shows it, or ARTimes publishes it. ARTimes also
-  tells the site when you open the lobby. On top of Home, the rally's card shows each stage: sent
-  ✓, over and on its way ↑, running ▶, to come ○.
+![Home, To host tab: the rallies of the account, a Ranked round and a draft among them; on the right, the rally picked, its start, stages, distance, class and lobby password, then its program stage by stage, with Launch, Practice offline and Copy to my library](docs/screenshots/home.png)
+
+<sub>Demo data: made-up rallies and championship; stage, car and calendar names are the game's
+own.</sub>
+
+#### The list
+
+- **Two tabs**: **To host**, the rallies you organise, and **I'm taking part**, the ones you
+  entered. A rally shows **Ranked** with its championship round, **Draft** if it is not published
+  yet, **Sent** once its results are on the site. The list refreshes every 5 minutes, or with
+  **Refresh**.
+- **The rally picked**: start in your time, stages and days, distance, car or class, lobby
+  password (**Copy**), then the program stage by stage: day, start time, stage, length, weather
+  and the service park before it. **View on site** opens its page.
+
+#### Hosting a rally, step by step
+
+1. **Before** creating the lobby, game closed: pick the rally and click **Launch**. ARTimes writes
+   the rally into the online Rally Weekend of your save (after a backup), with its car or a car of
+   its class if the one selected does not fit, restarts as administrator if needed and starts
+   Live's capture.
+2. Start the game and create the multiplayer lobby with the password shown: its Rally Weekend is
+   already the rally. ARTimes tells the site when you open the lobby.
+3. Each stage's results go to the site as soon as they are known, with the drivers' SteamIDs so
+   the site recognises them. On top of Home, the rally's card shows each stage: sent ✓, over and
+   on its way ↑, running ▶, to come ○.
+4. The live page takes the rally's name and starts by itself; the site shows it, or ARTimes
+   publishes it.
+5. After the last stage, ARTimes tells the site the rally is over.
+
+Launch or capture **before** creating or joining the lobby: the game sends each driver's SteamID,
+nationality and car only when they join.
+
+#### Taking part
+
+![Home, I'm taking part tab: a rally of another host picked, with its class, lobby password and program, and the Capture as witness button](docs/screenshots/home-join.png)
+
+- **Capture as witness**: the same capture as the host's, with nothing written to your save; the
+  site uses it to check the host's results. Click it before joining the lobby.
+
+#### Before the event
+
+- **Practice offline**: writes the rally, with its car, into the offline Rally Weekend of your save
+  (game closed), to drive it alone before the event. Host or participant.
+- **Copy to my library**: keeps a rally of the site in Rallies, to change it or keep it for later.
+- **Drafts**: the rallies you have not published yet on the site are listed too, marked **Draft**.
+  You can practice them or copy them to your library; publish them on the site to launch them.
+
+#### When the evening does not go as planned
+
 - **Another weekend in the lobby**: ARTimes follows only the rally's stages, in order. If the lobby
   runs other stages, Home says so and offers **Send this weekend…**: after you confirm, that
   weekend goes as the rally's results. The site compares a Ranked with the program and puts it in
@@ -34,8 +75,6 @@ For a rally of the site, everything is done from Home.
   Ranked): Launch writes nothing to your save, you set up the weekend in the game. ARTimes starts
   the capture and opens Live; once the rally is over, you send its results from Live, for this
   rally, and ARTimes then ends it.
-- **Capture as witness** (participant): the same capture, with nothing written to your save; the
-  site uses it to check the host's results.
 - **Stop, crash, resume**: stopping ends the rally early. After a crash, ARTimes offers to resume
   it at the next start and sends again the results that could not go. If a send never goes
   through once the rally is over, **Give up the send…** on its card lets you launch another one.
@@ -45,16 +84,10 @@ For a rally of the site, everything is done from Home.
   stages already over.
 - **Sent**: a rally sent to its end stays listed up to 12 hours after its planned start, marked
   **Sent**. Launching it again asks first: a host's new results replace the ones on the site.
-- **Practice offline**: writes the rally, with its car, into the offline Rally Weekend of your save
-  (game closed), to drive it alone before the event.
-- **Copy to my library**: keeps a rally of the site in Rallies, to change it or keep it for later.
-- **Drafts**: the rallies you have not published yet on the site are listed too, marked **Draft**.
-  You can practice them or copy them to your library; publish them on the site to launch them.
-
-Launch or capture **before** creating or joining the lobby: the game sends each driver's SteamID,
-nationality and car only when they join.
 
 ### Live: the live classification
+
+![Live screen: the state of the capture, the stages, then the panels of the classification, the web page, Discord and the overlays](docs/screenshots/live.png)
 
 Live reads the game's network traffic (administrator rights, no capture driver to install) and
 works without an account.
@@ -77,6 +110,8 @@ works without an account.
 - **Advanced**: results servers (`acrlt1:` keys), capture files and the activity log.
 
 ### Rallies: rally weekends written into the game
+
+![Rallies screen: the save's Rally Weekends and the library on the left; in the editor, the rally picked, its calendar and its rules](docs/screenshots/rallies.png)
 
 Works without an account.
 
@@ -223,6 +258,18 @@ To try Home without the real site, `tools/FakeSite` is a local fake site that pr
 ```bat
 dotnet run --project tools\FakeSite
 dotnet build src\ARTimes\ARTimes.csproj -p:SiteUrl=http://localhost:5199
+```
+
+### Screenshots
+
+The README screenshots (`docs/screenshots/`) are taken on Windows on made-up data only:
+`tools/FakeSite --demo` serves made-up rallies, an opt-in test writes a demo folder (settings, key
+of the demo site, save, library), and `tools/shoot-window.ps1` saves the window at a set size.
+One command does it all, from the demo folder to the four shots (it asks for administrator rights,
+which Live needs):
+
+```bat
+powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1
 ```
 
 ### Release notes

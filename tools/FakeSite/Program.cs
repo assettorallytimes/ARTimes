@@ -22,6 +22,8 @@
 //   --outdated             answer every API request with 426 client_outdated
 //   --closed <id>          the rally answers 409 rally_closed (repeatable)
 //   --start-in <minutes>   start of the first rally to host, from now (10)
+//   --demo                 the rallies of the README screenshots in place of the test ones,
+//                          made up, and the demo key (Samples.DemoKey) unless --key is given
 //
 // The account hosts three rallies (r_FAKEHOST1, r_FAKERANK2, and r_FAKEFREE4, a
 // classic rally published without a program), has a draft (r_FAKEDRAFT5, listed with
@@ -105,10 +107,12 @@ internal sealed class Options
     public bool Outdated { get; private set; }
     public HashSet<string> Closed { get; } = [];
     public int StartIn { get; private set; } = 10;
+    public bool Demo { get; private set; }
 
     public static Options Parse(string[] args)
     {
         var options = new Options();
+        bool keyGiven = false;
         for (int i = 0; i < args.Length; i++)
         {
             string name = args[i];
@@ -123,6 +127,7 @@ internal sealed class Options
             {
                 case "--port": options.Port = Number(1, 65535); break;
                 case "--key":
+                    keyGiven = true;
                     options.Key = Next();
                     if (!options.Key.StartsWith("acr_", StringComparison.Ordinal) || options.Key.Length < 20)
                         throw new ArgumentException("--key: a key starts with acr_ and has at least 16 characters after it.");
@@ -137,9 +142,11 @@ internal sealed class Options
                 case "--outdated": options.Outdated = true; break;
                 case "--closed": options.Closed.Add(Next()); break;
                 case "--start-in": options.StartIn = Number(0, 100_000); break;
+                case "--demo": options.Demo = true; break;
                 default: throw new ArgumentException($"Unknown option {name}.");
             }
         }
+        if (options.Demo && !keyGiven) options.Key = Samples.DemoKey;
         return options;
     }
 }
@@ -168,7 +175,7 @@ internal sealed class Site
     {
         _options = options;
         _origin = $"http://localhost:{options.Port}";
-        _rallies = Samples.Rallies(now, options.StartIn);
+        _rallies = options.Demo ? Samples.Demo(now) : Samples.Rallies(now, options.StartIn);
     }
 
     public IEnumerable<string> Describe()
@@ -244,7 +251,7 @@ internal sealed class Site
 
         return (method, parts) switch
         {
-            ("GET", [_, _, "ping"]) => (Ping(), Agent(request)),
+            ("GET", [_, _, "ping"]) => (Ping(_options.Demo), Agent(request)),
             ("GET", [_, _, "rallies"]) => Fail("rallies", _options.FailRallies) is { } failed
                 ? (failed, "failure asked for")
                 : (Json(200, RallyList(request.QueryString["drafts"] == "1")), $"{_rallies.Count} rallies, {request.Headers["Accept-Language"]}"),
@@ -268,10 +275,12 @@ internal sealed class Site
             : Error(401, "key_invalid", "This key is not valid.");
     }
 
-    private static Answer Ping() => Json(200, new JsonObject
+    private static Answer Ping(bool demo) => Json(200, new JsonObject
     {
         ["ok"] = true,
-        ["user"] = new JsonObject { ["username"] = "fakehost", ["displayName"] = "Fake Host" },
+        ["user"] = demo
+            ? new JsonObject { ["username"] = "hairpin_hero", ["displayName"] = "Hairpin_Hero" }
+            : new JsonObject { ["username"] = "fakehost", ["displayName"] = "Fake Host" },
         ["companion"] = new JsonObject { ["latestVersion"] = "0.0.0" },
     });
 
@@ -628,6 +637,55 @@ internal static class Samples
         ];
     }
 
+    /// <summary>The key --demo accepts, the one the README demo folder stores: no account's.</summary>
+    public const string DemoKey = "acr_demoReadmeScreenshotsOnly";
+
+    /// <summary>
+    /// The rallies of the README screenshots: made-up names, a fictional championship;
+    /// stages, cars and calendars are the game's own. Three to host (a classic rally
+    /// soon, a Ranked round, a draft) and two to take part in.
+    /// </summary>
+    public static List<FakeRally> Demo(DateTimeOffset now)
+    {
+        // the first one starts on a quarter hour, 30 to 45 minutes away
+        var soon = new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, now.Minute / 15 * 15, 0, TimeSpan.Zero)
+            .AddMinutes(45);
+        DateTimeOffset Evening(int days, int hour, int minute = 0) =>
+            new DateTimeOffset(now.Year, now.Month, now.Day, hour, minute, 0, TimeSpan.Zero).AddDays(days);
+        // a rally named after its day falls on that day, tomorrow at the soonest
+        DateTimeOffset Next(DayOfWeek day, int hour, int minute = 0) =>
+            Evening(((int)day - (int)now.DayOfWeek + 6) % 7 + 1, hour, minute);
+        return
+        [
+            new("r_DEMOHOST01", "host", "Alsace by Night", soon, false, null,
+                new JsonObject { ["kind"] = "class", ["id"] = "rally4" }, "nightowls", now, Alsace("Alsace by Night")),
+            new("r_DEMORANK02", "host", "Winter Cup · Round 2", Evening(1, 20), true,
+                new JsonObject { ["id"] = "c_demo", ["name"] = "Winter Cup", ["round"] = 2 },
+                new JsonObject { ["kind"] = "car", ["id"] = "peugeot208rally4" }, "wintercup", now, Sweden("Winter Cup · Round 2")),
+            new("r_DEMODRAFT3", "host", "Acropolis Gravel", Evening(6, 19, 30), false, null,
+                new JsonObject { ["kind"] = "car", ["id"] = "skodafabiarsrally2" }, null, now, Greece("Acropolis Gravel"),
+                Draft: true),
+            new("r_DEMOJOIN04", "participant", "Monte-Carlo Thursday", Next(DayOfWeek.Thursday, 19, 30), false, null,
+                new JsonObject { ["kind"] = "class", ["id"] = "rally2" }, "sisteron", now, MonteCarlo("Monte-Carlo Thursday")),
+            new("r_DEMOJOIN05", "participant", "Historic Sunday", Next(DayOfWeek.Sunday, 18), false, null,
+                new JsonObject { ["kind"] = "car", ["id"] = "lanciadeltaintegraleevo" }, "integrale", now, Sweden("Historic Sunday")),
+        ];
+    }
+
+    private static JsonObject Greece(string name) => Build(name, "GreeceWeekendShort", 12, "SameCar",
+    [
+        [Stage("greeces4loutrakifullforward", "08:00", "ServiceParkDefault"),
+         Stage("greeces3elatiafullreverse", "15:00", weather: "WT_LIGHT_CLOUDS"),
+         Stage("greeces4loutrakicut2reverse", "18:00", "ServiceParkDefault")],
+    ]);
+
+    private static JsonObject MonteCarlo(string name) => Build(name, "MontecarloWeekendShort", 16, "SameClass",
+    [
+        [Stage("montecarlos1bollenecut1forward", "08:00", "ServiceParkDefault", "WT_HEAVY_CLOUDS"),
+         Stage("montecarlos2sisteroncut1reverse", "15:00", weather: "WT_LIGHT_RAIN"),
+         Stage("montecarlos1bollenefullforward", "18:00", "ServiceParkDefault", "WT_LIGHT_RAIN")],
+    ]);
+
     private static JsonObject Alsace(string name) => Build(name, "AlsaceWeekendMedium", 16, "SameClass",
     [
         [Stage("alsaces2munstershort2forward", "07:00", "ServiceParkDefault"), Stage("alsaces4saverneshort1forward", "15:00"),
@@ -682,7 +740,7 @@ internal static class Samples
             ["persistency"] = "Standard",
             ["timeSpeed"] = "WT_SPEEDFIX",
             ["grip"] = "Optimal",
-            ["wetness"] = 0,
+            ["wetness"] = weather.Contains("RAIN", StringComparison.Ordinal) ? 0.4 : 0,
             ["snow"] = weather.Contains("SNOW", StringComparison.Ordinal) ? 0.3 : 0,
         };
         return stage;
