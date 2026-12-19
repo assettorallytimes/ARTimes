@@ -320,6 +320,9 @@ public static class RallyProgram
             if (have.Day != need.Day) diff.Add($"{ss}day: {have.Day + 1} in the save, {need.Day + 1} on the site.");
             if (StageKey(have.Stage, catalog) != StageKey(need.Stage, catalog))
                 diff.Add($"{ss}stage: {StageName(have.Stage, catalog)} in the save, {StageName(need.Stage, catalog)} on the site.");
+            else if (catalog.IsStageAlias(have.Stage))
+                // the right stage under a name the game cannot run (an older write): written again
+                diff.Add($"{ss}stage: {StageName(have.Stage, catalog)} stored as {have.Stage}, a name the game does not run.");
             if (!string.Equals(have.Zone, need.Zone, StringComparison.OrdinalIgnoreCase))
                 diff.Add($"{ss}service park: {ZoneName(have.Zone)} in the save, {ZoneName(need.Zone)} on the site.");
             var (a, b) = (have.Weather, need.Weather);

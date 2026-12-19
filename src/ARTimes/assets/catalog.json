@@ -579,7 +579,7 @@
       "lengthKm": 7.2
     },
     {
-      "id": "swedens3fredriksbergcut1reverse",
+      "id": "swedens3fredriksbergcu1reverse",
       "track": "swedens3fredriksberg",
       "name": "Gravendal West",
       "labels": {
@@ -587,7 +587,7 @@
       },
       "lengthKm": 7.2,
       "aliases": [
-        "swedens3fredriksbergcu1reverse"
+        "swedens3fredriksbergcut1reverse"
       ]
     },
     {

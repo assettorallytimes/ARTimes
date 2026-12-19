@@ -326,6 +326,37 @@ public sealed class SaveInstallerTests : SiteTest
         Assert.Equal(before, File.ReadAllBytes(save));
     }
 
+    [Theory]
+    [InlineData(RallyProgram.OnlineEvent)]
+    [InlineData(RallyProgram.OfflineEvent)]
+    public void Fredriksbergs_short_reverse_is_written_as_the_game_stores_it(string weekend)
+    {
+        // a program with the spelling an older catalog had: the game crashes on it when the stage comes
+        var (folder, save) = PlayerSave();
+        using var _ = folder;
+        var installer = new SaveInstaller(Catalog, new FakeGame())
+        {
+            Random = new Random(42),
+            DiscardBackup = _ => { },
+            Weekend = weekend,
+        };
+        string rally = Sweden(r => r["days"]![0]!["stages"]![2]!["stage"] = "swedens3fredriksbergcut1reverse");
+
+        Assert.Equal(SaveOutcomeKind.Written, installer.Install(save, rally).Kind);
+
+        Assert.Equal("swedens3fredriksbergcu1reverse", Weekend(save, weekend).Stages[2].Stage);
+        Assert.Equal(SaveOutcomeKind.Matched, installer.Install(save, rally).Kind);
+
+        // a weekend an older ARTimes wrote with the catalog's id is no match: it is written again
+        var written = Weekend(save, weekend);
+        var stages = written.Stages.ToList();
+        stages[2] = stages[2] with { Stage = "swedens3fredriksbergcut1reverse" };
+        File.WriteAllBytes(save, RallyWeekendEdit.Replace(File.ReadAllBytes(save), weekend, written with { Stages = stages }).Data);
+        Assert.Equal(SaveOutcomeKind.Differs, installer.Check(save, rally).Kind);
+        Assert.Equal(SaveOutcomeKind.Written, installer.Install(save, rally).Kind);
+        Assert.Equal("swedens3fredriksbergcu1reverse", Weekend(save, weekend).Stages[2].Stage);
+    }
+
     private static string SelectedCar(string save) => EventList.Find(File.ReadAllBytes(save)).Selection!.Car;
 
     [Fact]
