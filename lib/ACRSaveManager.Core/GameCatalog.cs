@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -9,14 +10,18 @@ namespace ACRSaveManager.Services;
 /// The names the game shows, from the community catalog the application
 /// provides (<see cref="CatalogSource"/>, CC BY 4.0): locations, stages, Rally Weekend
 /// calendars, service parks and the values of the race options. English, as
-/// the rest of the app. A look-up the catalog cannot answer comes back as
-/// null, and the caller shows the game's own id instead.
+/// the rest of the app; <see cref="In"/> gives them in another language of the
+/// catalog. A look-up the catalog cannot answer comes back as null, and the
+/// caller shows the game's own id instead.
 /// </summary>
 public sealed class GameCatalog
 {
-    // PublicationOnly: a failure is not kept, so the catalog still loads once provided.
-    private static readonly Lazy<GameCatalog> Provided =
-        new(() => Load(CatalogSource.Open), LazyThreadSafetyMode.PublicationOnly);
+    /// <summary>The language of <see cref="Default"/>, and of every name the catalog gives in no other.</summary>
+    public const string English = "en";
+
+    // One catalog per language, read on first use. A failure is not kept, so the
+    // catalog still loads once provided.
+    private static readonly ConcurrentDictionary<string, GameCatalog> Provided = new(StringComparer.Ordinal);
 
     /// <summary>A stage as the catalog describes it. <paramref name="Id"/> is the catalog's, lowercase.</summary>
     public sealed record StageInfo(string Id, string Name, string? ShortName, double? LengthKm, string? Location);
@@ -54,14 +59,44 @@ public sealed class GameCatalog
 
     /// <summary>The catalog the application provides (<see cref="CatalogSource.Open"/>), read once.</summary>
     /// <exception cref="InvalidOperationException">The application provided none.</exception>
-    public static GameCatalog Default => Provided.Value;
+    public static GameCatalog Default => In(English);
+
+    /// <summary>
+    /// The catalog the application provides, its names in <paramref name="language"/>
+    /// ("fr", or a culture name such as "fr-FR") where it has them, in English
+    /// elsewhere; read once per language. The ids are the same whatever the
+    /// language: only the names change.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The application provided none.</exception>
+    public static GameCatalog In(string language) =>
+        Provided.GetOrAdd(LanguageOf(language), l => Load(CatalogSource.Open, l));
+
+    /// <summary>
+    /// The language as the catalog's labels are keyed: "FR", "fr-FR" and "fr_FR"
+    /// give "fr"; nothing gives English.
+    /// </summary>
+    public static string LanguageOf(string? language)
+    {
+        string code = language?.Trim() ?? "";
+        int region = code.IndexOfAny(['-', '_']);
+        if (region >= 0) code = code[..region];
+        return code.Length > 0 ? code.ToLowerInvariant() : English;
+    }
+
+    /// <summary>The language of the names: "en", "fr".</summary>
+    public string Language { get; private set; } = English;
 
     /// <summary>The game version the catalog matches, e.g. "0.7.0".</summary>
     public string GameVersion { get; private set; } = "";
 
-    public static GameCatalog Parse(string json)
+    public static GameCatalog Parse(string json) => Parse(json, English);
+
+    /// <summary>The catalog <paramref name="json"/> holds, its names in <paramref name="language"/> where it has them.</summary>
+    public static GameCatalog Parse(string json, string language)
     {
-        var catalog = new GameCatalog();
+        language = LanguageOf(language);
+        var catalog = new GameCatalog { Language = language };
+        string Label(JsonElement item) => LabelIn(item, language);
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
         catalog.GameVersion = Text(root, "gameVersion") ?? "";
@@ -132,7 +167,10 @@ public sealed class GameCatalog
 
     /// <summary>The catalog <paramref name="open"/> gives, its stream closed once read.</summary>
     /// <exception cref="InvalidOperationException"><paramref name="open"/> is null: no catalog was provided.</exception>
-    internal static GameCatalog Load(Func<Stream>? open)
+    internal static GameCatalog Load(Func<Stream>? open) => Load(open, English);
+
+    /// <inheritdoc cref="Load(Func{Stream})"/>
+    internal static GameCatalog Load(Func<Stream>? open, string language)
     {
         if (open is null)
         {
@@ -141,7 +179,7 @@ public sealed class GameCatalog
         }
         using var stream = open();
         using var reader = new StreamReader(stream, Encoding.UTF8);
-        return Parse(reader.ReadToEnd());
+        return Parse(reader.ReadToEnd(), language);
     }
 
     // ── Look-ups ──────────────────────────────────────────────────────────────
@@ -238,11 +276,19 @@ public sealed class GameCatalog
     private static string? Text(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
-    /// <summary>The English label, or the name when the catalog gives none.</summary>
-    private static string Label(JsonElement item) =>
-        item.TryGetProperty("labels", out var labels) && Text(labels, "en") is { } english
-            ? english
-            : Text(item, "name") ?? "";
+    /// <summary>
+    /// The label in <paramref name="language"/>, else the English one, else the
+    /// name (English) when the catalog gives none.
+    /// </summary>
+    private static string LabelIn(JsonElement item, string language)
+    {
+        if (item.TryGetProperty("labels", out var labels) && labels.ValueKind == JsonValueKind.Object)
+        {
+            if (Text(labels, language) is { Length: > 0 } label) return label;
+            if (Text(labels, English) is { Length: > 0 } english) return english;
+        }
+        return Text(item, "name") ?? "";
+    }
 
     /// <summary>"08:30" -> 30600.</summary>
     private static int Seconds(string? clock) =>

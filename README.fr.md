@@ -137,7 +137,9 @@ Marche sans compte.
 ### Réglages et aide
 
 - **Réglages** : la clé de ton compte assettorallytimes, le thème (clair, sombre ou comme
-  Windows), la langue (français ou anglais), la version et le dossier de données.
+  Windows), la langue (français ou anglais), la version et le dossier de données. En français, les
+  noms du jeu (spéciales, météos, parcs d'assistance, lieux, calendriers, options) sont aussi en
+  français, quand le catalogue communautaire les a.
 - **Aide** : une page, avec une section par écran ; le **?** à côté du titre de chaque écran ouvre
   sa section. En bas, des liens vers les guides du site et le Discord d'Assetto Rally Times.
 

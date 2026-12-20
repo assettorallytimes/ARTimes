@@ -61,7 +61,7 @@
   <sys:String x:Key="Home.Col.Weather">Weather</sys:String>
   <sys:String x:Key="Home.Col.Before">Before</sys:String>
   <sys:String x:Key="Home.Ss">SS{0}</sys:String>
-  <sys:String x:Key="Home.Zone">{0} ({1} min)</sys:String>
+  <sys:String x:Key="Home.Zone">{0} ({1}&#160;min)</sys:String>
   <sys:String x:Key="Home.Weather.Random">Random</sys:String>
 
   <sys:String x:Key="Home.Launch">Launch</sys:String>

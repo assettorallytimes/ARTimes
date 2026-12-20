@@ -356,7 +356,9 @@
                     <ColumnDefinition SharedSizeGroup="Stage"/>
                     <ColumnDefinition SharedSizeGroup="Km"/>
                     <ColumnDefinition SharedSizeGroup="Weather"/>
-                    <ColumnDefinition SharedSizeGroup="Before"/>
+                    <!-- the rest of the width, on two lines if need be: a service park's
+                         name (Parc d'assistance) can be longer than the room left -->
+                    <ColumnDefinition Width="*" MinWidth="90"/>
                   </Grid.ColumnDefinitions>
                   <TextBlock Grid.Column="0" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Ss}"/>
                   <TextBlock Grid.Column="1" Style="{StaticResource HeadCell}" Text="{DynamicResource Home.Col.Day}"/>
@@ -378,7 +380,7 @@
                           <ColumnDefinition SharedSizeGroup="Stage"/>
                           <ColumnDefinition SharedSizeGroup="Km"/>
                           <ColumnDefinition SharedSizeGroup="Weather"/>
-                          <ColumnDefinition SharedSizeGroup="Before"/>
+                          <ColumnDefinition Width="*" MinWidth="90"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Style="{StaticResource Cell}" Text="{Binding Ss}" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="1" Style="{StaticResource Cell}" Text="{Binding Day}"/>
@@ -387,7 +389,7 @@
                         <TextBlock Grid.Column="4" Style="{StaticResource Cell}" Text="{Binding Km}"/>
                         <TextBlock Grid.Column="5" Style="{StaticResource Cell}" Text="{Binding Weather}"/>
                         <TextBlock Grid.Column="6" Style="{StaticResource Cell}" Text="{Binding Before}"
-                                   Foreground="{DynamicResource Brush.Muted}" MaxWidth="200"/>
+                                   Foreground="{DynamicResource Brush.Muted}" TextWrapping="Wrap"/>
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

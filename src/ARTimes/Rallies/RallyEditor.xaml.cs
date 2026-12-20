@@ -98,11 +98,14 @@ public partial class RallyEditor : UserControl
 
     // ── Filling the controls ──────────────────────────────────────────────────
 
-    private List<Choice> Choices(string property) =>
-        [.. _catalog.OptionValues(property).Select(v => new Choice(v.Value, v.Name))];
+    // The lists and labels show the catalog's names in the language picked
+    // (Texts.Catalog); what the rally holds are its ids, those of _catalog.
+
+    private static List<Choice> Choices(string property) =>
+        [.. Texts.Catalog.OptionValues(property).Select(v => new Choice(v.Value, v.Name))];
 
     /// <summary>The catalog's name of an option, else ours.</summary>
-    private string Label(string property, string fallbackKey) => _catalog.OptionName(property) ?? Texts.Get(fallbackKey);
+    private static string Label(string property, string fallbackKey) => Texts.Catalog.OptionName(property) ?? Texts.Get(fallbackKey);
 
     private void FillLists()
     {
@@ -124,7 +127,7 @@ public partial class RallyEditor : UserControl
         FillWordedLists();
         FillLabels();
 
-        CmbLocation.ItemsSource = _catalog.RallyLocations;
+        CmbLocation.ItemsSource = Texts.Catalog.RallyLocations;
     }
 
     /// <summary>The lists with an entry of ours in them: "Random" weather, no service park.</summary>
@@ -136,7 +139,7 @@ public partial class RallyEditor : UserControl
         CmbZone.ItemsSource = new List<Named>
         {
             new(RallyWeekendEdit.NoZone, Texts.Get("Rallies.Editor.NoZone")),
-        }.Concat(_catalog.Zones.Select(z => new Named(z.Id, $"{z.Name}, {z.Minutes} min"))).ToList();
+        }.Concat(Texts.Catalog.Zones.Select(z => new Named(z.Id, $"{z.Name}, {z.Minutes} min"))).ToList();
     }
 
     private void FillLabels()
@@ -164,20 +167,29 @@ public partial class RallyEditor : UserControl
     }
 
     /// <summary>
-    /// The texts this code wrote, again in the language just picked. The
-    /// controls keep what they hold: a list filled again gets its pick back.
+    /// The texts this code wrote and the catalog's names, again in the language
+    /// just picked. The controls keep what they hold: a list filled again gets
+    /// its pick back.
     /// </summary>
     private void ShowLanguage()
     {
         bool wasLoading = _loading;
         _loading = true;
-        object weather = CmbWeather.SelectedValue, target = CmbTarget.SelectedValue, zone = CmbZone.SelectedValue;
-        FillWordedLists();
-        CmbWeather.SelectedValue = weather;
-        CmbTarget.SelectedValue = target;
-        CmbZone.SelectedValue = zone;
-        FillLabels();
-        ShowCalendarTitle();
+        ComboBox[] lists = [CmbConsistency, CmbSpread, CmbAiCars, CmbOrder, CmbLobbyCars, CmbPenalty, CmbRespawn,
+                            CmbCollisions, CmbWear, CmbFailures, CmbProbability, CmbPersistency, CmbSpeed, CmbGrip,
+                            CmbWeather, CmbTarget, CmbZone];
+        object[] picked = [.. lists.Select(l => l.SelectedValue)];
+        object stage = CmbStage.SelectedValue;
+        string? location = (CmbLocation.SelectedItem as GameCatalog.LocationInfo)?.Id;
+        string? preset = (CmbPreset.SelectedItem as GameCatalog.CalendarInfo)?.Id;
+        FillLists();
+        for (int i = 0; i < lists.Length; i++) lists[i].SelectedValue = picked[i];
+        ShowCalendar();   // the title, the rally's location and its stages
+        CmbStage.SelectedValue = stage;
+        // the location and calendar picked, maybe others than the rally's
+        if (location is not null) CmbLocation.SelectedItem = Texts.Catalog.RallyLocations.FirstOrDefault(l => l.Id == location);
+        if ((CmbPreset.ItemsSource as IReadOnlyList<GameCatalog.CalendarInfo>)?.FirstOrDefault(c => c.Id == preset) is { } calendar)
+            CmbPreset.SelectedItem = calendar;
         int selected = Selected;
         ListStages.ItemsSource = StageLines();
         ListStages.SelectedIndex = selected;
@@ -232,15 +244,15 @@ public partial class RallyEditor : UserControl
     {
         ShowCalendarTitle();
         string? location = Location();
-        CmbLocation.SelectedItem = _catalog.RallyLocations.FirstOrDefault(l => l.Id == location);
+        CmbLocation.SelectedItem = Texts.Catalog.RallyLocations.FirstOrDefault(l => l.Id == location);
         SelectPreset();   // the location may not have changed, and its list with it
-        List<Named> stages = location is null ? [] : [.. _catalog.StagesIn(location).Select(s => new Named(s.Id, StageLabel(s)))];
+        List<Named> stages = location is null ? [] : [.. Texts.Catalog.StagesIn(location).Select(s => new Named(s.Id, StageLabel(s)))];
         CmbStage.ItemsSource = stages;
     }
 
     private void ShowCalendarTitle()
     {
-        string calendar = _catalog.Calendar(_weekend.Calendar) ?? _weekend.Calendar;
+        string calendar = Texts.Catalog.Calendar(_weekend.Calendar) ?? _weekend.Calendar;
         int days = _stages.Count == 0 ? 0 : _stages.Max(s => s.Day) + 1;
         TxtCalendar.Text = Texts.Get("Rallies.Editor.StartedFrom", calendar,
                                      Plural("Rallies.Stages", _stages.Count), Plural("Rallies.Days", days));
@@ -268,7 +280,7 @@ public partial class RallyEditor : UserControl
     private void CmbLocation_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var calendars = CmbLocation.SelectedItem is GameCatalog.LocationInfo location
-            ? _catalog.CalendarsIn(location.Id)
+            ? Texts.Catalog.CalendarsIn(location.Id)
             : [];
         CmbPreset.ItemsSource = calendars;
         SelectPreset();
@@ -362,7 +374,7 @@ public partial class RallyEditor : UserControl
     /// <summary>The stages as the list shows them: day, start time, number, name, service park.</summary>
     private List<string> StageLines() => [.. _stages.Select((s, i) =>
     {
-        string name = _catalog.Stage(s.Stage)?.Name ?? s.Stage;
+        string name = Texts.Catalog.Stage(s.Stage)?.Name ?? s.Stage;
         bool service = !string.Equals(s.Zone, RallyWeekendEdit.NoZone, StringComparison.OrdinalIgnoreCase);
         return Texts.Get(service ? "Rallies.Editor.StageLineService" : "Rallies.Editor.StageLine",
                          s.Day + 1, RallyFields.Clock(s.Weather.StartTime), i + 1, name);

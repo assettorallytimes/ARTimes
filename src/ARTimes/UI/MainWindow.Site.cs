@@ -456,7 +456,7 @@ public partial class MainWindow
     {
         if (_run is not { Active: true } run || run.Status.OtherCalendar is null) return;
         var other = run.OtherStages;
-        var catalog = GameCatalog.Default;
+        var catalog = Texts.Catalog;
         string Line(int index, int day, string stage)
             => Texts.Get("Adopt.Stage", index + 1, day + 1, catalog.Stage(stage)?.Name ?? stage);
         string? answer = AppDialog.Ask(this, Texts.Get("Adopt.Title", run.Record.Name),
@@ -499,7 +499,7 @@ public partial class MainWindow
     {
         if (_run is not { Active: true, IsHost: true } run || run.Status.ResumeFrom is not int from
             || run.Record.Rally is null || RallyProgram.Remaining(run.Record.Rally, from) is not { } program) return;
-        var catalog = GameCatalog.Default;
+        var catalog = Texts.Catalog;
         var left = run.Stages.Where(s => s.Index >= from)
             .Select(s => Texts.Get("Adopt.Stage", s.Index + 1, s.Day + 1, catalog.Stage(s.Stage)?.Name ?? s.Stage)).ToList();
         string? answer = AppDialog.Ask(this, Texts.Get("Relaunch.Title", run.Record.Name),

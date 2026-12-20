@@ -2,6 +2,19 @@
   "schema": "artimes-news/1",
   "versions": [
     {
+      "version": "0.2.1",
+      "items": {
+        "en": [
+          "ARTimes in French shows the game's names in French too, where the community catalog has them: weathers, service parks, locations, calendars, rally options and part of the stages.",
+          "Home: a stage's service park is no longer cut off at the end of the program."
+        ],
+        "fr": [
+          "ARTimes en français affiche aussi les noms du jeu en français, quand le catalogue communautaire les a : météos, parcs d'assistance, lieux, calendriers, options de rallye et une partie des spéciales.",
+          "Accueil : le parc d'assistance d'une spéciale n'est plus coupé au bout du programme."
+        ]
+      }
+    },
+    {
       "version": "0.2.0",
       "items": {
         "en": [

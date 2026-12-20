@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using ACRSaveManager.Services;
 
 namespace ARTimes;
 
@@ -33,6 +34,13 @@ public static class Texts
         else merged.Add(next);
         Changed?.Invoke();
     }
+
+    /// <summary>
+    /// The game's catalog, its names (stages, weathers, service parks, calendars,
+    /// options) in the language shown where it has them, in English elsewhere.
+    /// For what is shown only: the ids are those of <see cref="GameCatalog.Default"/>.
+    /// </summary>
+    public static GameCatalog Catalog => GameCatalog.In(Current);
 
     /// <summary>The text of a key, its {0}… filled with <paramref name="args"/>.</summary>
     public static string Get(string key, params object?[] args)

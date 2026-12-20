@@ -456,9 +456,9 @@ public partial class RalliesView : UserControl
     private string Describe(string calendar, bool changed, IReadOnlyList<RallyWeekendStage> stages)
     {
         int days = stages.Count == 0 ? 0 : stages.Max(s => s.Day) + 1;
-        string name = _catalog.Calendar(calendar) ?? calendar;
+        string name = Texts.Catalog.Calendar(calendar) ?? calendar;
         string lasts = RallyEditor.Plural("Rallies.Days", days);
-        // the catalog's names are in English, whatever the language shown
+        // a calendar the catalog names in English only
         string lastsInCatalog = $"{days} day{(days == 1 ? "" : "s")}";
         bool told = name.EndsWith(lasts, StringComparison.OrdinalIgnoreCase)
                     || name.EndsWith(lastsInCatalog, StringComparison.OrdinalIgnoreCase);
@@ -666,7 +666,7 @@ public partial class RalliesView : UserControl
 
         string? other = item.EventName == OfflineEvent ? OnlineEvent : OfflineEvent;
         var otherWeekend = ((IEnumerable<RallyItem>)ListSave.ItemsSource).FirstOrDefault(i => i.EventName == other)?.Weekend;
-        string name = _catalog.Calendar(item.Weekend.Calendar) ?? item.Weekend.Calendar;
+        string name = Texts.Catalog.Calendar(item.Weekend.Calendar) ?? item.Weekend.Calendar;
         Show(Rally.From(item.Weekend.IsCustom ? Texts.Get("Rallies.Changed", name) : name, item.Weekend, otherWeekend),
              Source.Save, item.EventName);
 
@@ -737,7 +737,7 @@ public partial class RalliesView : UserControl
         Editor.IsEnabled = false;
         TxtName.IsEnabled = false;
         ShowSource();
-        TxtProblems.Text = "";
+        ShowProblems([]);
     }
 
     private void ShowSource()
@@ -786,7 +786,14 @@ public partial class RalliesView : UserControl
         if (_source == Source.None) return;
         Editor.Read(TxtName.Text.Trim(), out var problems);
         if (TxtName.Text.Trim().Length == 0) problems.Insert(0, Texts.Get("Rallies.Problem.NoName"));
+        ShowProblems(problems);
+    }
+
+    /// <summary>What the game would not take, on a line of its own above the buttons; none, no line.</summary>
+    private void ShowProblems(IReadOnlyList<string> problems)
+    {
         TxtProblems.Text = string.Join("  ", problems.Distinct());
+        TxtProblems.Visibility = problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ══════════════════════════════════════════════════════════════════════════
@@ -844,7 +851,7 @@ public partial class RalliesView : UserControl
             }
             if (stages is not null)
             {
-                string stage = _catalog.Stage(rally.Weekend.Stages[0].Stage)?.Name ?? rally.Weekend.Stages[0].Stage;
+                string stage = Texts.Catalog.Stage(rally.Weekend.Stages[0].Stage)?.Name ?? rally.Weekend.Stages[0].Stage;
                 into.Add(stages.Events.Count == 0
                     ? Texts.Get("Rallies.Write.IntoStage", stage)
                     : Texts.Get("Rallies.Write.IntoModesStage", string.Join(", ", stages.Events.Select(ModeName)), stage));

@@ -129,7 +129,9 @@ Works without an account.
 ### Settings and Help
 
 - **Settings**: the key of your assettorallytimes account, the theme (light, dark or as Windows),
-  the language (English or French), the version and the data folder.
+  the language (English or French), the version and the data folder. In French, the game's names
+  (stages, weathers, service parks, locations, calendars, options) are in French too, where the
+  community catalog has them.
 - **Help**: one page, with a section per screen; the **?** next to each screen's title opens its
   section. At the bottom, links to the site's guides and to the Assetto Rally Times Discord.
 

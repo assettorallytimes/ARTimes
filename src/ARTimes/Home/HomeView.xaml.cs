@@ -323,7 +323,7 @@ public partial class HomeView : UserControl
 
     private static List<StageRow> ProgramRows(RallyWeekend weekend)
     {
-        var catalog = GameCatalog.Default;
+        var catalog = Texts.Catalog;
         var rows = new List<StageRow>();
         for (int i = 0; i < weekend.Stages.Count; i++)
         {
@@ -405,7 +405,7 @@ public partial class HomeView : UserControl
             : "Brush.Faint");
         BeatRunDot(running && !SiteTexts.IsProblem(status));
 
-        var catalog = GameCatalog.Default;
+        var catalog = Texts.Catalog;
         var stages = run.Stages;
         int current = running && status.Progress == RunProgress.Running
             ? stages.FirstOrDefault(s => !s.Ended)?.Index ?? -1

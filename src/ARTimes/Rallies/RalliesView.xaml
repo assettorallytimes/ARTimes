@@ -136,24 +136,28 @@
 
     <!-- 4. What the game would not take, and where the rally goes -->
     <Border Grid.Row="3" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
-            BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,12,0,0">
+            BorderThickness="1" CornerRadius="8" Padding="12,6" Margin="0,12,0,0">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <!-- a line of its own: the controls can take the whole width, the French ones above all -->
+        <TextBlock x:Name="TxtProblems" DockPanel.Dock="Top" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap"
+                   Margin="0,2,0,4" Visibility="Collapsed"/>
+        <!-- on two lines rather than past the bar: saving to the library, then writing to the save -->
+        <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
           <Button x:Name="BtnSaveLibrary" Content="{DynamicResource Rallies.Library.SaveTo}" Style="{DynamicResource RowButton}"
-                  Margin="0,0,24,0" Click="BtnSaveLibrary_Click"/>
-          <TextBlock Text="{DynamicResource Rallies.WriteTo}" VerticalAlignment="Center" Margin="0,0,10,0"
-                     Foreground="{DynamicResource Brush.Muted}"/>
-          <CheckBox x:Name="ChkOffline" Content="{DynamicResource Rallies.Offline}" VerticalAlignment="Center" Margin="0,0,14,0"
-                    ToolTipService.ShowOnDisabled="True"/>
-          <CheckBox x:Name="ChkOnline" Content="{DynamicResource Rallies.Online}" VerticalAlignment="Center" Margin="0,0,14,0"
-                    ToolTipService.ShowOnDisabled="True"/>
-          <CheckBox x:Name="ChkSingle" Content="{DynamicResource Rallies.SingleStage}" VerticalAlignment="Center" Margin="0,0,14,0"
-                    ToolTipService.ShowOnDisabled="True"/>
-          <Button x:Name="BtnWrite" Content="{DynamicResource Rallies.WriteSav}" Style="{DynamicResource WriteButton}" Margin="0"
-                  Click="BtnWrite_Click"/>
-        </StackPanel>
-        <TextBlock x:Name="TxtProblems" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap"
-                   VerticalAlignment="Center" Margin="0,0,12,0"/>
+                  Margin="0,2,24,2" Click="BtnSaveLibrary_Click"/>
+          <WrapPanel VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource Rallies.WriteTo}" VerticalAlignment="Center" Margin="0,2,10,2"
+                       Foreground="{DynamicResource Brush.Muted}"/>
+            <CheckBox x:Name="ChkOffline" Content="{DynamicResource Rallies.Offline}" VerticalAlignment="Center" Margin="0,2,14,2"
+                      ToolTipService.ShowOnDisabled="True"/>
+            <CheckBox x:Name="ChkOnline" Content="{DynamicResource Rallies.Online}" VerticalAlignment="Center" Margin="0,2,14,2"
+                      ToolTipService.ShowOnDisabled="True"/>
+            <CheckBox x:Name="ChkSingle" Content="{DynamicResource Rallies.SingleStage}" VerticalAlignment="Center" Margin="0,2,14,2"
+                      ToolTipService.ShowOnDisabled="True"/>
+            <Button x:Name="BtnWrite" Content="{DynamicResource Rallies.WriteSav}" Style="{DynamicResource WriteButton}" Margin="0,2"
+                    Click="BtnWrite_Click"/>
+          </WrapPanel>
+        </WrapPanel>
       </DockPanel>
     </Border>
 
