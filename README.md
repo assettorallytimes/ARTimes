@@ -81,7 +81,8 @@ nationality and car only when they join.
 - **Server down**: if the multiplayer lobby is left before the end (closed, or server lost),
   **Relaunch…** writes into your save a weekend of the stages left only (or you set it by hand
   while the game runs). Run in a new lobby, it goes to the site as the rest of the rally, with the
-  stages already over.
+  stages already over. A lobby closed before the end of SS1 needs nothing: make it again with the
+  same weekend, ARTimes follows it as the rally.
 - **Sent**: a rally sent to its end stays listed up to 12 hours after its planned start, marked
   **Sent**. Launching it again asks first: a host's new results replace the ones on the site.
 

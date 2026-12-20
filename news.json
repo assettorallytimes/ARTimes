@@ -5,10 +5,12 @@
       "version": "0.2.2",
       "items": {
         "en": [
-          "Live: an overlay opened again after the others were closed no longer fails to start its browser."
+          "Live: an overlay opened again after the others were closed no longer fails to start its browser.",
+          "A lobby closed before the end of SS1 no longer stops the rally: make it again with the same weekend, ARTimes follows it and sends its results."
         ],
         "fr": [
-          "Live : un overlay rouvert après la fermeture des autres ne bute plus sur le démarrage de son navigateur."
+          "Live : un overlay rouvert après la fermeture des autres ne bute plus sur le démarrage de son navigateur.",
+          "Un salon fermé avant la fin de l'ES1 n'arrête plus le rallye : refais-le avec le même week-end, ARTimes le suit et envoie ses résultats."
         ]
       }
     },

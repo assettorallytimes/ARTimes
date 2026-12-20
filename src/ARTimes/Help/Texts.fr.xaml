@@ -45,7 +45,7 @@
   <sys:String x:Key="Help.Hosting.Crash.Lead">Après un plantage :</sys:String>
   <sys:String x:Key="Help.Hosting.Crash">au démarrage suivant, ARTimes propose de reprendre le rallye ou de l'arrêter. Les résultats qui n'ont pas pu partir sont renvoyés.</sys:String>
   <sys:String x:Key="Help.Hosting.ServerDown.Lead">Serveur planté :</sys:String>
-  <sys:String x:Key="Help.Hosting.ServerDown">si le salon multijoueur est quitté avant la fin (fermé, ou serveur perdu), Relancer… écrit dans ta sauvegarde un week-end des seules spéciales qui restent, ou tu le règles à la main si le jeu tourne. Couru dans un nouveau salon, il part au site comme la suite du rallye.</sys:String>
+  <sys:String x:Key="Help.Hosting.ServerDown">si le salon multijoueur est quitté avant la fin (fermé, ou serveur perdu), Relancer… écrit dans ta sauvegarde un week-end des seules spéciales qui restent, ou tu le règles à la main si le jeu tourne. Couru dans un nouveau salon, il part au site comme la suite du rallye. Un salon fermé avant la fin de l'ES1 ne demande rien : refais-le avec le même week-end, ARTimes le suit comme le rallye.</sys:String>
 
   <sys:String x:Key="Help.Witness">Participer en témoin</sys:String>
   <sys:String x:Key="Help.Witness.Capture.Lead">Capturer en témoin :</sys:String>

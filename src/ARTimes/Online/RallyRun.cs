@@ -185,5 +185,7 @@ public sealed class RallyRun
         public CaptureView Read() => new("", [], []);
 
         public ResultsSnapshot Results(int group) => new() { Group = group };
+
+        public void Reset() { }
     }
 }

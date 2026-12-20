@@ -133,6 +133,9 @@ public sealed class RunReporter
     private readonly List<PendingSend> _queue;
     private readonly HashSet<string> _ended = [];
     private int? _group;                      // the rally group of the launched weekend
+    // weekends of the launched calendar the host started again in the same lobby before any
+    // stage was over: the next one is followed instead
+    private readonly HashSet<int> _droppedGroups = [];
     // the launched weekend, then each one that took it up after a cut (the server went
     // down): its rally group and the calendar place of its first stage
     private List<(int Group, int From)> _segments = [];
@@ -553,7 +556,7 @@ public sealed class RunReporter
             _otherCalendar = null;
             _otherGroup = null;
             _otherPlanned = [];
-            foreach (int group in view.Stages.Where(s => s.Group > 0).Select(s => s.Group).Distinct())
+            foreach (int group in view.Stages.Where(s => s.Group > 0 && !_droppedGroups.Contains(s.Group)).Select(s => s.Group).Distinct())
             {
                 if (view.Calendars.FirstOrDefault(c => c.Group == group) is not { Stages.Count: > 0 } calendar) continue;
                 if (IsLaunched(calendar))
@@ -585,6 +588,7 @@ public sealed class RunReporter
         var ended = new List<string>();
         bool lastStageEnded = false;
         bool newWeekend = false;
+        int? nextGroup = null;   // the rally group of the weekend after the last one followed
         string? cut = null;      // the last stage of the last weekend followed, while not over
         int? lastHad = null;     // its place, when the site has it: it was over when it went
         var over = new HashSet<int>();   // the calendar places over, in the weekends read so far
@@ -655,6 +659,7 @@ public sealed class RunReporter
                 continue;
             }
             newWeekend = next is not null;
+            nextGroup = next;
             break;
         }
         _segments = segments;
@@ -664,6 +669,46 @@ public sealed class RunReporter
         int firstOpen = FirstOpen(over);
         if (lastHad == firstOpen) firstOpen = FirstOpen([.. over, firstOpen]);
         bool anyOver = over.Count > 0 || lastHad is not null;
+        // before any stage is over, nothing went to the site: the rally is not over
+        if (_quietSince is null && !anyOver && !lastStageEnded && _record.Adopted is null)
+        {
+            // the lobby closed (made again, as at a start that went wrong): the board starts
+            // anew, as at the launch, and the weekend is awaited again. The stage cut would
+            // else stay in the way: while its column is empty, the capture runs the next
+            // first stage in it, and the column keeps its rally group
+            if (closed && _record.StagesSent == 0)
+            {
+                Log($"The lobby closed before the first stage was over (rally group {_group}): nothing went to the site, "
+                    + "the board starts anew and the weekend is awaited again", LogLevel.Warn);
+                _capture.Reset();
+                _group = null;
+                _segments = [];
+                _leftWith = null;
+                _lostSince = null;
+                // the board numbers its columns and its rally groups again
+                _droppedGroups.Clear();
+                _resumesLogged.Clear();
+                _atResults.Clear();
+                _ended.Clear();
+                _endedStages.Clear();
+                return;
+            }
+            // the host started the launched calendar again in the same lobby: the new
+            // weekend is followed, at once
+            if (!closed && nextGroup is int again && view.Calendars.FirstOrDefault(c => c.Group == again) is { } calendarAgain
+                && IsLaunched(calendarAgain))
+            {
+                Log($"The launched calendar started again before the first stage was over (rally group {_group}, then {again}): "
+                    + "the new one is followed", LogLevel.Warn);
+                _droppedGroups.Add(_group.Value);
+                _group = null;
+                _segments = [];
+                _leftWith = null;
+                _lostSince = null;
+                Follow(view);
+                return;
+            }
+        }
         _resumeFrom = !lastStageEnded && !_byHand && _record.Adopted is null && firstOpen > 0 && firstOpen < _planned.Count
             ? firstOpen : null;
         if (_quietSince is null && !lastStageEnded && (newWeekend || (closed && !anyOver)))

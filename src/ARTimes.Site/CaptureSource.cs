@@ -28,6 +28,10 @@ public interface ICaptureSource
 
     /// <summary>Every stage of a rally group, as Live Timing would send them.</summary>
     ResultsSnapshot Results(int group);
+
+    /// <summary>A new board, as at a launch: its stages, their rally groups and their
+    /// calendars go. The drivers known stay.</summary>
+    void Reset();
 }
 
 /// <summary>
@@ -51,4 +55,7 @@ public sealed class EngineCaptureSource(Engine engine) : ICaptureSource
     }
 
     public ResultsSnapshot Results(int group) => engine.Matrix.BuildSubmission(group);
+
+    // as New session does: the session so far stays on disk, a new one goes on
+    public void Reset() => engine.ManualReset(keepIdentity: true);
 }

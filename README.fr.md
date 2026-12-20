@@ -87,7 +87,8 @@ SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.
 - **Serveur planté** : si le salon multijoueur est quitté avant la fin (fermé, ou serveur perdu),
   **Relancer…** écrit dans ta sauvegarde un week-end des seules spéciales qui restent (ou tu le
   règles à la main si le jeu tourne). Couru dans un nouveau salon multijoueur, il part au site
-  comme la suite du rallye, avec les spéciales déjà finies.
+  comme la suite du rallye, avec les spéciales déjà finies. Un salon fermé avant la fin de l'ES1
+  ne demande rien : refais-le avec le même week-end, ARTimes le suit comme le rallye.
 - **Envoyé** : un rallye envoyé jusqu'au bout reste dans la liste jusqu'à 12 heures après son
   départ prévu, avec la mention **Envoyé**. Le relancer demande confirmation : les nouveaux
   résultats d'un hôte remplacent ceux du site.

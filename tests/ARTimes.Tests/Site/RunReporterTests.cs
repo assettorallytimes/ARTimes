@@ -433,19 +433,94 @@ public sealed class RunReporterTests : SiteTest, IDisposable
         Assert.Equal(3, StageCount(Results()[^1]));
     }
 
-    [Fact]
-    public async Task A_lobby_closed_in_the_first_stage_stops_the_run()
+    [Theory]
+    [InlineData(RunRole.Host)]
+    [InlineData(RunRole.Witness)]
+    public async Task A_lobby_closed_in_the_first_stage_starts_the_board_anew_and_waits(RunRole role)
     {
-        var reporter = Reporter();
+        var reporter = Reporter(role);
         reporter.Start();
-        _lobby.Stage("ss1", 1, 0);
+        _lobby.Stage("run1", 1, 0);
         await Step(reporter);
         Assert.Null(reporter.Status.ResumeFrom);
         _lobby.Phase = "Closed";
         await Step(reporter);
 
-        Assert.Equal(["started", "stopped"], States().Select(s => (string?)s["state"]));
+        // nothing went: a new board, as at the launch, and the rally waits for its weekend again
+        Assert.Empty(_lobby.Read().Stages);
+        await Step(reporter, TimeSpan.FromMinutes(30));
+        Assert.Equal(["started"], States().Select(s => (string?)s["state"]));
+        Assert.Equal(RunProgress.Waiting, reporter.Status.Progress);
         Assert.False(reporter.Status.Interrupted);
+        Assert.DoesNotContain(reporter.Stages, s => s.Ended);
+
+        // the lobby made again: the board numbers its columns and its rally groups from 1,
+        // and the weekend of the launched calendar is the rally
+        _lobby.Calendar(1, "SwedenWeekendShort", [.. Samples.SwedenStages.Select(s => (s, 0))]);
+        _lobby.Stage("run1", 1, 0, "Results");
+        await Step(reporter);
+        Assert.Equal(RunProgress.Running, reporter.Status.Progress);
+        _lobby.Stage("run2", 1, 1, "Results");
+        _lobby.Stage("run3", 1, 2, "Results");
+        await Step(reporter);
+        await Step(reporter, RunReporter.QuietBeforeFinished);
+
+        Assert.Equal(["started", "finished"], States().Select(s => (string?)s["state"]));
+        var body = JsonNode.Parse(Results()[^1].Body)!.AsObject();
+        Assert.Equal(["run1", "run2", "run3"], body["stages"]!.AsArray().Select(s => (string?)s!["name"]));
+        Assert.Null(body["resumedFrom"]);
+    }
+
+    [Fact]
+    public async Task A_lobby_closed_after_its_first_stage_keeps_the_board()
+    {
+        var reporter = Reporter();
+        reporter.Start();
+        _lobby.Stage("ss1", 1, 0, "Results");
+        await Step(reporter);
+        _lobby.Stage("ss2", 1, 1);
+        await Step(reporter);
+        _lobby.Phase = "Closed";
+        await Step(reporter);
+
+        // a stage went to the site: the board is the rally's results, Relaunch takes it up
+        Assert.Equal(2, _lobby.Read().Stages.Count);
+        Assert.True(reporter.Status.Interrupted);
+        Assert.Equal(["started"], States().Select(s => (string?)s["state"]));
+    }
+
+    [Fact]
+    public async Task The_launched_calendar_started_again_before_any_stage_is_over_is_followed()
+    {
+        var reporter = Reporter();
+        reporter.Start();
+        _lobby.Stage("ss1", 1, 0);
+        await Step(reporter);
+
+        // the host starts the weekend again in the same lobby, SS1 not over
+        _lobby.Calendar(2, "SwedenWeekendShort", [.. Samples.SwedenStages.Select(s => (s, 0))]);
+        _lobby.Stage("ss1-restart", 2, 0, "Results");
+        await Step(reporter);
+
+        Assert.Equal(["started"], States().Select(s => (string?)s["state"]));
+        Assert.Equal(RunProgress.Running, reporter.Status.Progress);
+        var body = JsonNode.Parse(Assert.Single(Results()).Body)!.AsObject();
+        Assert.Equal(["ss1-restart"], body["stages"]!.AsArray().Select(s => (string?)s!["name"]));
+    }
+
+    [Fact]
+    public async Task Another_weekend_before_any_stage_is_over_still_stops_the_run()
+    {
+        var reporter = Reporter();
+        reporter.Start();
+        _lobby.Stage("ss1", 1, 0);
+        await Step(reporter);
+
+        _lobby.Calendar(2, "SwedenWeekendShort", (Samples.SwedenStages[2], 0));
+        _lobby.Stage("other", 2, 0, "Results");
+        await Step(reporter);
+
+        Assert.Equal(["started", "stopped"], States().Select(s => (string?)s["state"]));
     }
 
     [Fact]
@@ -1281,7 +1356,7 @@ public sealed class RunReporterTests : SiteTest, IDisposable
     }
 
     [Fact]
-    public async Task A_weekend_started_again_during_its_first_stage_sends_nothing()
+    public async Task A_weekend_started_again_during_its_first_stage_sends_nothing_and_goes_on()
     {
         var reporter = Reporter();
         reporter.Start();
@@ -1293,7 +1368,8 @@ public sealed class RunReporterTests : SiteTest, IDisposable
         await Step(reporter);
 
         Assert.Empty(Results());
-        Assert.Equal(["started", "stopped"], States().Select(s => (string?)s["state"]));
+        Assert.Equal(["started"], States().Select(s => (string?)s["state"]));
+        Assert.Equal(RunProgress.Running, reporter.Status.Progress);
     }
 
     [Fact]
