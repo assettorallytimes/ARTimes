@@ -21,7 +21,7 @@
   <sys:String x:Key="Help.Start.Settings.Lead">Réglages :</sys:String>
   <sys:String x:Key="Help.Start.Settings">dans Compte assettorallytimes, colle ta clé ; elle reste chiffrée sur ce PC et ne s'affiche jamais. C'est la même clé que celle du compagnon Assetto Rally Times : si le compagnon en a une sur ce PC, ARTimes la reprend d'un clic sur L'utiliser. Apparence règle le thème et la langue ; À propos donne la version et le dossier de données.</sys:String>
   <sys:String x:Key="Help.Start.StatusBar.Lead">Barre du bas :</sys:String>
-  <sys:String x:Key="Help.Start.StatusBar">le compte, le jeu lancé ou non, et l'état de la capture.</sys:String>
+  <sys:String x:Key="Help.Start.StatusBar">le compte, le jeu lancé ou non, et l'état de la capture. Une nouvelle version d'ARTimes s'y affiche en vert, et dans un bandeau au-dessus des écrans.</sys:String>
 
   <sys:String x:Key="Help.Hosting">Héberger un rallye</sys:String>
   <sys:String x:Key="Help.Hosting.Create.Lead">Créer :</sys:String>

@@ -61,7 +61,25 @@
 
       <!-- the screen shown; each screen is created once and kept, so the capture
            goes on while another one is shown -->
-      <ContentControl x:Name="Screen" Grid.Column="1" Grid.Row="1" Focusable="False"/>
+      <DockPanel Grid.Column="1" Grid.Row="1">
+        <!-- a newer release, above every screen: until Later for that version, and
+             for good when the site refuses this one -->
+        <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Background="{DynamicResource Brush.AccentSoft}"
+                CornerRadius="8" Padding="14,7,10,7" Margin="24,0,24,10" Visibility="Collapsed">
+          <DockPanel>
+            <Button x:Name="UpdateLaterBtn" DockPanel.Dock="Right" Style="{StaticResource StatusLink}"
+                    Content="{DynamicResource Update.Later}" Margin="14,0,4,0" Click="UpdateLater_Click"/>
+            <Button x:Name="UpdateOpenBtn" DockPanel.Dock="Right" Style="{StaticResource AccentButton}"
+                    Content="{DynamicResource Update.Banner.Open}" Margin="14,0,0,0" Click="UpdateButton_Click"/>
+            <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Fill="{DynamicResource Brush.Accent}"
+                     Margin="0,0,10,0" VerticalAlignment="Center"/>
+            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Accent}">
+              <Run x:Name="UpdateBannerTitle" FontWeight="SemiBold"/><Run x:Name="UpdateBannerText"/>
+            </TextBlock>
+          </DockPanel>
+        </Border>
+        <ContentControl x:Name="Screen" Focusable="False"/>
+      </DockPanel>
 
       <!-- status bar: always the account, the game, the capture; the rally launched -->
       <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Card}"
@@ -69,8 +87,8 @@
         <DockPanel>
           <TextBlock x:Name="VersionText" DockPanel.Dock="Right" Foreground="{DynamicResource Brush.Faint}"
                      FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
-          <!-- a newer release: offered, then its download's progress -->
-          <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource StatusLink}"
+          <!-- a newer release: offered, then its download's progress; stays after Later -->
+          <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource StatusPill}"
                   Margin="0,0,16,0" Visibility="Collapsed" Click="UpdateButton_Click"/>
           <TextBlock x:Name="AdminText" DockPanel.Dock="Right" Text="{DynamicResource Status.Administrator}"
                      Foreground="{DynamicResource Brush.Muted}" Margin="0,0,16,0" VerticalAlignment="Center"

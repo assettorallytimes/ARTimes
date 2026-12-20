@@ -168,13 +168,15 @@ gh attestation verify ARTimes-win-x64.exe --repo assettorallytimes/ARTimes
 ### Mises à jour
 
 Une fois par jour, ARTimes regarde sur GitHub si une nouvelle version est publiée ; elle s'affiche
-dans la barre du bas. Clique dessus pour lire les nouveautés, puis **Mettre à jour et
-redémarrer** : ARTimes télécharge le nouvel exe, le vérifie (la taille et le SHA-256 que GitHub
-donne pour lui, puis un démarrage d'essai), le met à la place de l'ancien et se rouvre dessus. Rien
-ne s'installe sans ton accord, ni pendant un rallye lancé, une capture ou quand la page du Live
-tourne : termine d'abord, puis clique de nouveau. Dans un dossier qu'ARTimes ne peut pas écrire,
-ou si tu préfères, remplace l'exe à la main. **Réglages → À propos → Rechercher les mises à
-jour** coupe la vérification.
+dans un bandeau vert au-dessus des écrans, et en **Mettre à jour** dans la barre du bas. **Plus
+tard** cache le bandeau jusqu'à la version suivante (pas quand le site n'accepte plus la tienne) ;
+la barre du bas la garde. **Voir les nouveautés** ou **Mettre à jour** affiche les notes, puis
+**Mettre à jour et redémarrer** : ARTimes télécharge le nouvel exe, le vérifie (la taille et le
+SHA-256 que GitHub donne pour lui, puis un démarrage d'essai), le met à la place de l'ancien et se
+rouvre dessus. Rien ne s'installe sans ton accord, ni pendant un rallye lancé, une capture ou quand
+la page du Live tourne : termine d'abord, puis clique de nouveau. Dans un dossier qu'ARTimes ne peut
+pas écrire, ou si tu préfères, remplace l'exe à la main. **Réglages → À propos → Rechercher les
+mises à jour** coupe la vérification.
 
 ### 2. Premier lancement : le runtime .NET 10
 

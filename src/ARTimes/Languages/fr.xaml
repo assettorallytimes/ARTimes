@@ -31,7 +31,11 @@
   <sys:String x:Key="Status.Rally">Rallye : {0} · {1}</sys:String>
   <sys:String x:Key="Status.Closing">Envoi des derniers résultats du rallye…</sys:String>
 
-  <sys:String x:Key="Update.Available">ARTimes {0} est disponible</sys:String>
+  <sys:String x:Key="Update.Available">↑ Mettre à jour ({0})</sys:String>
+  <sys:String x:Key="Update.Banner.Title">ARTimes {0} est disponible.</sys:String>
+  <sys:String x:Key="Update.Banner.Text">La mise à jour se fait en un clic ; tes réglages, ta clé et tes données restent.</sys:String>
+  <sys:String x:Key="Update.Banner.Outdated">Le site n'accepte plus cette version : mets ARTimes à jour pour envoyer tes résultats.</sys:String>
+  <sys:String x:Key="Update.Banner.Open">Voir les nouveautés</sys:String>
   <sys:String x:Key="Update.Downloading">Téléchargement d'ARTimes {0}… {1} %</sys:String>
   <sys:String x:Key="Update.Checking">Vérification d'ARTimes {0}…</sys:String>
   <sys:String x:Key="Update.Title">ARTimes {0} est disponible</sys:String>
@@ -40,7 +44,7 @@
   <sys:String x:Key="Update.Version">Version {0}</sys:String>
   <sys:String x:Key="Update.Install">Mettre à jour et redémarrer</sys:String>
   <sys:String x:Key="Update.Later">Plus tard</sys:String>
-  <sys:String x:Key="Update.Blocked">Un rallye, une capture ou la page du Live est en cours : la mise à jour ferme ARTimes et couperait tout. Termine ou arrête ce qui tourne, puis clique de nouveau sur « ARTimes {0} est disponible » dans la barre du bas.</sys:String>
+  <sys:String x:Key="Update.Blocked">Un rallye, une capture ou la page du Live est en cours : la mise à jour ferme ARTimes et couperait tout. Termine ou arrête ce qui tourne, puis clique de nouveau sur Mettre à jour, dans la barre du bas.</sys:String>
   <sys:String x:Key="Update.BlockedSince">Un rallye, une capture ou la page du Live a démarré pendant le téléchargement : ARTimes {0} n'a pas été installé et rien n'a changé. Quand ce sera fini, clique de nouveau sur la mise à jour dans la barre du bas.</sys:String>
   <sys:String x:Key="Update.Failed.Title">Mise à jour non installée</sys:String>
   <sys:String x:Key="Update.Failed.Folder">ARTimes ne peut pas écrire dans son propre dossier : la mise à jour ne peut pas s'y installer.</sys:String>

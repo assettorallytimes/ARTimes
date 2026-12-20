@@ -26,6 +26,8 @@ public sealed class AppSettings
     public bool WinMaximized { get; set; }
     /// <summary>Looks for a newer release on GitHub, at the start and once a day.</summary>
     public bool CheckUpdates { get; set; } = true;
+    /// <summary>The release whose banner Later hid; the next one shows it again.</summary>
+    public string UpdateLater { get; set; } = "";
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 

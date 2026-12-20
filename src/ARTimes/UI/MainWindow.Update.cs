@@ -9,8 +9,8 @@ using ARTimes.Site;
 namespace ARTimes.UI;
 
 /// <summary>
-/// Updates of ARTimes from its GitHub releases: a newer release shows in the status bar;
-/// once the player accepts, its exe is downloaded beside this one, checked (size,
+/// Updates of ARTimes from its GitHub releases: a newer release shows in the status bar
+/// and above the screens; once the player accepts, its exe is downloaded beside this one, checked (size,
 /// SHA-256, self-test), put in its place, and ARTimes starts again in it at once. Refused
 /// during a rally launched or a capture, before the download and after it: ARTimes never
 /// goes on once its exe is replaced, as what it has not loaded yet is read from that file.
@@ -100,18 +100,48 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>A newer release: the pill of the status bar, and the banner above the
+    /// screens until Later for that version; the site refusing this one keeps it.</summary>
     private void ShowUpdate()
     {
         if (_release is null || _updatedExe is not null)
         {
             UpdateButton.Visibility = Visibility.Collapsed;
+            UpdateBanner.Visibility = Visibility.Collapsed;
             return;
         }
+        bool siteNeedsIt = _site.State == AccountState.Outdated;
         UpdateButton.Visibility = Visibility.Visible;
-        UpdateButton.IsEnabled = !_installingUpdate;
+        UpdateButton.IsEnabled = UpdateOpenBtn.IsEnabled = UpdateLaterBtn.IsEnabled = !_installingUpdate;
+        UpdateBanner.Visibility = siteNeedsIt || _settings.UpdateLater != _release.Version
+            ? Visibility.Visible : Visibility.Collapsed;
+        UpdateLaterBtn.Visibility = siteNeedsIt ? Visibility.Collapsed : Visibility.Visible;
+        UpdateBannerTitle.Text = Texts.Get("Update.Banner.Title", _release.Version);
         if (!_installingUpdate)
+        {
             UpdateButton.Content = Texts.Get("Update.Available", _release.Version);
+            UpdateBannerText.Text = " " + Texts.Get(siteNeedsIt ? "Update.Banner.Outdated" : "Update.Banner.Text");
+        }
     }
+
+    /// <summary>The download's progress, in the pill and in the banner.</summary>
+    private void ShowUpdateProgress(string text)
+    {
+        UpdateButton.Content = text;
+        UpdateBannerText.Text = " " + text;
+    }
+
+    /// <summary>Later, in the banner or the dialog: the banner goes until the next version.</summary>
+    private void PutUpdateOff()
+    {
+        if (_release is null || _settings.UpdateLater == _release.Version) return;
+        AppLog.Info("app", $"Update: {_release.Version} put off");
+        _settings.UpdateLater = _release.Version;
+        _settings.Save();
+        ShowUpdate();
+    }
+
+    private void UpdateLater_Click(object sender, RoutedEventArgs e) => PutUpdateOff();
 
     private async void UpdateButton_Click(object sender, RoutedEventArgs e)
     {
@@ -122,7 +152,7 @@ public partial class MainWindow
             return;
         }
 
-        UpdateButton.IsEnabled = false;
+        UpdateButton.IsEnabled = UpdateOpenBtn.IsEnabled = false;
         IReadOnlyList<VersionNotes> notes;
         try { notes = await _updates.NotesAsync(release, Product.Version, Texts.Current); }
         catch (Exception ex)
@@ -130,7 +160,7 @@ public partial class MainWindow
             AppLog.Error("update", "Reading the notes", ex);   // the update is offered without them
             notes = [];
         }
-        finally { UpdateButton.IsEnabled = true; }
+        finally { UpdateButton.IsEnabled = UpdateOpenBtn.IsEnabled = true; }
         List<string> paragraphs = [Texts.Get("Update.Text", Product.Version, release.Version)];
         if (notes.Count > 0) paragraphs.Add(Texts.Get("Update.Notes"));
         string? answer = AppDialog.Ask(this, Texts.Get("Update.Title", release.Version), paragraphs,
@@ -142,6 +172,7 @@ public partial class MainWindow
             [.. notes.Select(version => new AppDialog.ListGroup(
                 notes.Count > 1 ? Texts.Get("Update.Version", version.Version) : null, version.Items))]);
         if (answer == "install") await InstallUpdateAsync(release);
+        else if (answer == "later") PutUpdateOff();
     }
 
     private async Task InstallUpdateAsync(ReleaseInfo release)
@@ -173,12 +204,12 @@ public partial class MainWindow
                 int percent = (int)(Math.Clamp(part, 0, 1) * 100);
                 if (!downloading || percent == shown) return;
                 shown = percent;
-                UpdateButton.Content = Texts.Get("Update.Downloading", release.Version, percent);
+                ShowUpdateProgress(Texts.Get("Update.Downloading", release.Version, percent));
             });
-            UpdateButton.Content = Texts.Get("Update.Downloading", release.Version, 0);
+            ShowUpdateProgress(Texts.Get("Update.Downloading", release.Version, 0));
             await _updates.DownloadAsync(release, downloaded, progress);
             downloading = false;
-            UpdateButton.Content = Texts.Get("Update.Checking", release.Version);
+            ShowUpdateProgress(Texts.Get("Update.Checking", release.Version));
             await UpdateInstaller.SelfTestAsync(downloaded, release.Version);
             // ARTimes is closing, or a rally or a capture began during the download
             if (!_closingForRelaunch && !_closeConfirmed && !UpdateBlocked)

@@ -47,6 +47,7 @@ public partial class MainWindow : Window, IRallyHost
         Texts.Changed += ShowRun;
         Texts.Changed += ShowUpdate;
         _site.Changed += CheckUpdateForTheSite;
+        _site.Changed += ShowUpdate;       // the site refusing this version keeps the banner
 
         _gameTimer.Tick += async (_, _) => await RefreshGameAsync();
         Loaded += async (_, _) =>

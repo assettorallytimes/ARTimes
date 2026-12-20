@@ -159,8 +159,10 @@ gh attestation verify ARTimes-win-x64.exe --repo assettorallytimes/ARTimes
 
 ### Updates
 
-Once a day, ARTimes looks on GitHub for a newer release; one shows in the bottom bar. Click it to
-read what's new, then **Update and restart**: ARTimes downloads the new exe, checks it (the size
+Once a day, ARTimes looks on GitHub for a newer release; one shows in a green banner above the
+screens, and as **Update** in the bottom bar. **Later** hides the banner until the next version (not
+when the site no longer accepts yours); the bottom bar keeps it. **See what's new** or **Update**
+shows the notes, then **Update and restart**: ARTimes downloads the new exe, checks it (the size
 and SHA-256 GitHub gives for it, then a test start), puts it in place of the old one and opens
 again in it. Nothing installs without your consent, nor during a launched rally, a capture or
 while the Live page runs: finish first, then click again. In a folder ARTimes cannot write, or if

@@ -36,6 +36,7 @@
   <SolidColorBrush x:Key="Brush.Faint"         Color="#8C959F"/>
   <SolidColorBrush x:Key="Brush.Accent"        Color="#1E7B3A"/>
   <SolidColorBrush x:Key="Brush.AccentSoft"    Color="#E3F4E8"/>
+  <SolidColorBrush x:Key="Brush.OnAccent"      Color="#FFFFFF"/>
   <SolidColorBrush x:Key="Brush.Warn"          Color="#8A5A00"/>
   <SolidColorBrush x:Key="Brush.WarnSoft"      Color="#FFF3D6"/>
   <SolidColorBrush x:Key="Brush.Danger"        Color="#B42318"/>
@@ -690,7 +691,7 @@
     </Setter>
   </Style>
 
-  <!-- ARTimes: a link in the status bar (the update available) -->
+  <!-- ARTimes: a link, green: Later in the update banner -->
   <Style x:Key="StatusLink" TargetType="Button">
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
@@ -707,6 +708,42 @@
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Cursor" Value="Arrow"/>
               <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ARTimes: the main button of the update banner, green as what went well -->
+  <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    <Setter Property="Padding" Value="14,5"/>
+  </Style>
+
+  <!-- ARTimes: the update in the status bar, a green pill -->
+  <Style x:Key="StatusPill" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="10,2"
+                  VerticalAlignment="Center" SnapsToDevicePixels="True">
+            <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="bd" Property="Opacity" Value="0.9"/>
+            </Trigger>
+            <!-- downloading: the progress stays readable -->
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Cursor" Value="Arrow"/>
+              <Setter TargetName="bd" Property="Opacity" Value="0.8"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

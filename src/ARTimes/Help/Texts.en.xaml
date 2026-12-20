@@ -21,7 +21,7 @@
   <sys:String x:Key="Help.Start.Settings.Lead">Settings:</sys:String>
   <sys:String x:Key="Help.Start.Settings">in assettorallytimes account, paste your key; it stays encrypted on this PC and is never shown. It is the same key as the Assetto Rally Times companion's: when the companion has one on this PC, ARTimes takes it with a click on Use it. Appearance sets the theme and the language; About gives the version and the data folder.</sys:String>
   <sys:String x:Key="Help.Start.StatusBar.Lead">Bottom bar:</sys:String>
-  <sys:String x:Key="Help.Start.StatusBar">the account, whether the game is running, and the state of the capture.</sys:String>
+  <sys:String x:Key="Help.Start.StatusBar">the account, whether the game is running, and the state of the capture. A new version of ARTimes shows there in green, and in a banner above the screens.</sys:String>
 
   <sys:String x:Key="Help.Hosting">Hosting a rally</sys:String>
   <sys:String x:Key="Help.Hosting.Create.Lead">Create:</sys:String>

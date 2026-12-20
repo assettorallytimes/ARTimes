@@ -83,6 +83,7 @@ public static class Theme
         ["Brush.Faint"] = C(0x8C959F),
         ["Brush.Accent"] = C(0x1E7B3A),      // what went well: connected, sent, update available
         ["Brush.AccentSoft"] = C(0xE3F4E8),
+        ["Brush.OnAccent"] = C(0xFFFFFF),
         ["Brush.Warn"] = C(0x8A5A00),
         ["Brush.WarnSoft"] = C(0xFFF3D6),
         ["Brush.Danger"] = C(0xB42318),
@@ -126,6 +127,7 @@ public static class Theme
         ["Brush.Faint"] = C(0x737B87),
         ["Brush.Accent"] = C(0x5BD07F),
         ["Brush.AccentSoft"] = C(0x15301F),
+        ["Brush.OnAccent"] = C(0x0F1A13),
         ["Brush.Warn"] = C(0xEFB75F),
         ["Brush.WarnSoft"] = C(0x33290F),
         ["Brush.Danger"] = C(0xF85149),

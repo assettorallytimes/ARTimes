@@ -32,7 +32,11 @@
   <sys:String x:Key="Status.Rally">Rally: {0} · {1}</sys:String>
   <sys:String x:Key="Status.Closing">Sending the rally's last results…</sys:String>
 
-  <sys:String x:Key="Update.Available">ARTimes {0} is available</sys:String>
+  <sys:String x:Key="Update.Available">↑ Update ({0})</sys:String>
+  <sys:String x:Key="Update.Banner.Title">ARTimes {0} is available.</sys:String>
+  <sys:String x:Key="Update.Banner.Text">Updating takes one click; your settings, your key and your data stay.</sys:String>
+  <sys:String x:Key="Update.Banner.Outdated">The site no longer accepts this version: update ARTimes to send your results.</sys:String>
+  <sys:String x:Key="Update.Banner.Open">See what's new</sys:String>
   <sys:String x:Key="Update.Downloading">Downloading ARTimes {0}… {1} %</sys:String>
   <sys:String x:Key="Update.Checking">Checking ARTimes {0}…</sys:String>
   <sys:String x:Key="Update.Title">ARTimes {0} is available</sys:String>
@@ -41,7 +45,7 @@
   <sys:String x:Key="Update.Version">Version {0}</sys:String>
   <sys:String x:Key="Update.Install">Update and restart</sys:String>
   <sys:String x:Key="Update.Later">Later</sys:String>
-  <sys:String x:Key="Update.Blocked">A rally, a capture or the Live page is running: the update closes ARTimes and would cut it all. Finish or stop what runs, then click “ARTimes {0} is available” in the bottom bar again.</sys:String>
+  <sys:String x:Key="Update.Blocked">A rally, a capture or the Live page is running: the update closes ARTimes and would cut it all. Finish or stop what runs, then click Update in the bottom bar again.</sys:String>
   <sys:String x:Key="Update.BlockedSince">A rally, a capture or the Live page started during the download: ARTimes {0} was not installed and nothing changed. Once it is over, click the update in the bottom bar again.</sys:String>
   <sys:String x:Key="Update.Failed.Title">Update not installed</sys:String>
   <sys:String x:Key="Update.Failed.Folder">ARTimes cannot write in its own folder: the update cannot be installed there.</sys:String>
