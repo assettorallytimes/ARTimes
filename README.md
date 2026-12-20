@@ -272,6 +272,10 @@ which Live needs):
 powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1
 ```
 
+`-Language fr -Output <folder>` takes them in French, elsewhere, so that the README's stay English;
+`-Guide` adds the views of a players' guide (Settings, Practice offline, Capture as witness), each
+with a `.json` beside it of where its controls are.
+
 ### Release notes
 
 `news.json` holds the players' notes of each version, newest first, in English and in French

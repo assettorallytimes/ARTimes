@@ -25,6 +25,10 @@ public class DemoFolderTests : SiteTest
     private static readonly string? Dir =
         Environment.GetEnvironmentVariable("ARTIMES_DEMO") is { Length: > 0 } d ? Path.GetFullPath(d) : null;
 
+    /// <summary>The language ARTimes shows: ARTIMES_DEMO_LANGUAGE, English by default.</summary>
+    private static readonly string Language =
+        Environment.GetEnvironmentVariable("ARTIMES_DEMO_LANGUAGE") is { Length: > 0 } l ? l : "en";
+
     private sealed class DemoFactAttribute : FactAttribute
     {
         public DemoFactAttribute()
@@ -40,6 +44,7 @@ public class DemoFolderTests : SiteTest
     public void Writes_the_demo_folder()
     {
         if (!OperatingSystem.IsWindows()) return;
+        Assert.Contains(Language, new[] { "en", "fr" });
         string dir = Dir!;
         // Never over a folder of anything else, ARTimes' own data folder above all.
         if (Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir).Any()
@@ -67,12 +72,12 @@ public class DemoFolderTests : SiteTest
         save = CarSelection.Replace(save, "Peugeot208Rally4").Data;
         File.WriteAllBytes(playerPath, save);
 
-        // ARTimes keeps its files beside its exe: light theme, English, the window at
+        // ARTimes keeps its files beside its exe: light theme, English unless asked, the window at
         // the size of the Home screenshot, no look for updates.
         File.WriteAllText(Path.Combine(dir, "ARTimes.json"), JsonSerializer.Serialize(new
         {
             Theme = "Light",
-            Language = "en",
+            Language,
             WinLeft = 80.0,
             WinTop = 60.0,
             WinWidth = 1200.0,

@@ -286,6 +286,10 @@ aux quatre captures (elle demande les droits d'administrateur, dont Live a besoi
 powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1
 ```
 
+`-Language fr -Output <dossier>` les prend en français, ailleurs, pour que celles du README restent
+en anglais ; `-Guide` y ajoute les vues d'un guide du joueur (Réglages, M'entraîner, Capturer en
+témoin), chacune avec un `.json` à côté qui dit où sont ses contrôles.
+
 ### Notes de version
 
 `news.json` garde les notes de chaque version pour les joueurs, de la plus récente à la plus

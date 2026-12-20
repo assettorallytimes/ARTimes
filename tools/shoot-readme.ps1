@@ -24,22 +24,47 @@ player sees them (ARTimes started through Explorer); Live with them. In order, i
        docs\screenshots\home-join.png  Home, I'm taking part, "Monte-Carlo Thursday"
        docs\screenshots\rallies.png    Rallies, "Alsace tarmac" of the library picked
        docs\screenshots\live.png       Live, as it opens
+     and with -Guide, the views of the players' guide, each with a .json beside it
+     that gives where its marked controls are, in pixels of the shot:
+       settings.png   Settings, the key of the account
+       practice.png   Home, I'm taking part, "Monte-Carlo Thursday" written into the
+                      offline Rally Weekend of the demo save (Practice offline)
+       witness.png    Home, the same rally captured as witness (as administrator)
+     home.png and home-join.png then get their .json too;
   5. closes ARTimes, stops the demo site and deletes the demo folder (-Keep
      leaves it).
 
-Should Windows ask whether ARTimes may use the network (firewall) when Live
-opens, answer, then run the script again: the prompt may cover the shot.
+With -Guide, close the game first: Practice offline writes nothing while it runs
+(it writes into the demo save only, never the game's own). Should Windows ask
+whether ARTimes may use the network (firewall) when Live opens, answer, then run
+the script again: the prompt may cover the shot.
 Nothing comes from a real account or save. Close any other ARTimes first: a second
 one hands over to the open one, which would show its own account; the script stops
 if one is open. Leave the mouse alone while it runs: the window must stay in front.
 To shoot one view by hand instead, see tools\shoot-window.ps1.
 
+The README shots are in English. In French, and for the guide, give a folder of
+their own, outside docs\screenshots:
+
+  powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1 -Language fr -Guide -Output ..\guide\fr
+
 .PARAMETER Folder
-The demo folder: empty, missing, or one this script wrote before. A short path
-outside the user profile, which would show the Windows account name.
+The demo folder: empty, missing, or one this script wrote before (written anew).
+A short path outside the user profile, which would show the Windows account name.
 
 .PARAMETER Size
 Width and height of the window, in the app's units.
+
+.PARAMETER Language
+The language of ARTimes in the shots: en (the README's) or fr.
+
+.PARAMETER Output
+The folder the shots go to: docs\screenshots by default, needed for another
+language or with -Guide.
+
+.PARAMETER Guide
+Also shoot the views of the players' guide (Settings, Practice offline, Capture as
+witness).
 
 .PARAMETER Keep
 Leave the demo folder, ARTimes and the demo site as they are at the end, to look
@@ -49,16 +74,29 @@ at a view again.
 param(
     [string] $Folder = 'C:\artimes-demo',
     [int[]] $Size = @(1200, 800),
+    [ValidateSet('en', 'fr')] [string] $Language = 'en',
+    [string] $Output = '',
+    [switch] $Guide,
     [switch] $Keep
 )
 $ErrorActionPreference = 'Stop'
+
+# the README shots stay English, and hold the README's views only
+if (-not $Output) {
+    if ($Language -ne 'en' -or $Guide) { throw 'With -Language fr or -Guide, give -Output: a folder outside docs\screenshots.' }
+    $Output = Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\screenshots'
+}
+# from here on, not relative: the elevated window starts in another folder
+$Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 
 # Live captures as administrator only: once, the same script again, elevated.
 $identity = [System.Security.Principal.WindowsPrincipal][System.Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $identity.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)) {
     # -Command, not -File: -File would hand -Size over as one string, not two numbers
     function Quote([string] $text) { "'" + $text.Replace("'", "''") + "'" }
-    $call = "& $(Quote $PSCommandPath) -Folder $(Quote $Folder) -Size $($Size -join ',')"
+    $call = "& $(Quote $PSCommandPath) -Folder $(Quote $Folder) -Size $($Size -join ',')" `
+        + " -Language $Language -Output $(Quote $Output)"
+    if ($Guide) { $call += ' -Guide' }
     if ($Keep) { $call += ' -Keep' }
     Start-Process (Get-Process -Id $PID).Path -Verb RunAs `
         -ArgumentList '-NoExit', '-ExecutionPolicy', 'Bypass', '-Command', "`"$call`""
@@ -68,7 +106,7 @@ if (-not $identity.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Admi
 
 $repo = Split-Path -Parent $PSScriptRoot
 $port = 5199
-$shots = Join-Path $repo 'docs\screenshots'
+$shots = $Output
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -TypeDefinition @'
@@ -128,12 +166,17 @@ function Select-ListItem($root, [string] $listId, [string] $text, [int] $seconds
             if ($item.Current.Name -like "*$text*" -or $item.FindFirst($tree, $textCondition)) {
                 try { $item.SetFocus() } catch { }
                 Select-Element $item
-                return
+                return $item
             }
         }
         Start-Sleep -Milliseconds 500
     } while ((Get-Date) -lt $until)
     throw "No '$text' in $listId after $seconds s."
+}
+
+function Invoke-Element($element) {
+    $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Start-Sleep -Milliseconds 400
 }
 
 # ARTimes from the demo folder, and its window. -Elevated: as this script, administrator;
@@ -152,17 +195,49 @@ function Start-ARTimes([switch] $Elevated) {
     throw 'The ARTimes window did not open.'
 }
 
+# The demo folder, its marker last: a file still held (the exe of an ARTimes just
+# ended, which Windows lets go of a little later) leaves it a demo folder, to delete
+# on the next try or run, never one this script would refuse.
+function Remove-DemoFolder {
+    $marker = Join-Path $Folder '.artimes-demo'
+    for ($try = 1; ; $try++) {
+        try {
+            Get-ChildItem -Force $Folder | Where-Object { $_.FullName -ne $marker } |
+                Remove-Item -Recurse -Force
+            Remove-Item -Recurse -Force $Folder
+            return
+        }
+        catch { if ($try -ge 10) { throw }; Start-Sleep -Milliseconds 500 }
+    }
+}
+
 function Stop-ARTimes($process) {
     if (-not $process -or $process.HasExited) { return }
     $process.CloseMainWindow() | Out-Null
-    if (-not $process.WaitForExit(10000)) { Stop-Process -Id $process.Id -Force }
+    # a rally under way (the guide's witness) asks first: then it is ended by force
+    if (-not $process.WaitForExit(10000)) {
+        Stop-Process -Id $process.Id -Force
+        $process.WaitForExit(10000) | Out-Null
+    }
 }
 
-function Save-Shot([string] $name) {
+# $marks: name -> control, whose place in the shot goes into a .json beside it.
+function Save-Shot([string] $name, [System.Collections.IDictionary] $marks = $null) {
     # the pointer off the window: no hover, no tooltip in the shot
     [ShotCursor]::SetCursorPos(0, 0) | Out-Null
     Start-Sleep -Milliseconds 600
     & (Join-Path $PSScriptRoot 'shoot-window.ps1') (Join-Path $shots $name) -Size $Size
+    if (-not $marks) { return }
+    # shoot-window.ps1 left this process in physical pixels, as the shot: the
+    # controls from the window's visible top-left corner
+    $bounds = [ShotWindow]::Bounds($app.MainWindowHandle)
+    $places = [ordered]@{}
+    foreach ($key in $marks.Keys) {
+        $r = $marks[$key].Current.BoundingRectangle
+        $places[$key] = @([int]($r.X - $bounds.Left), [int]($r.Y - $bounds.Top), [int]$r.Width, [int]$r.Height)
+    }
+    $json = [ordered]@{ width = $bounds.Right - $bounds.Left; height = $bounds.Bottom - $bounds.Top; marks = $places }
+    $json | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $shots ([IO.Path]::ChangeExtension($name, '.json')))
 }
 
 # -- 0. Nothing in the way -----------------------------------------------------
@@ -183,14 +258,17 @@ $done = $false
 try {
     # -- 1. The demo folder ---------------------------------------------------
     Step "Demo folder $Folder"
+    # one left by an earlier run starts over: a rally it launched would come back
+    if (Test-Path (Join-Path $Folder '.artimes-demo')) { Remove-DemoFolder }
     New-Item -ItemType Directory -Force $Folder | Out-Null
     $env:ARTIMES_DEMO = $Folder
+    $env:ARTIMES_DEMO_LANGUAGE = $Language
     try {
         Invoke-Checked 'The demo folder test' {
             dotnet test (Join-Path $repo 'tests\ARTimes.Tests') -c Release --filter DemoFolderTests -nologo
         }
     }
-    finally { Remove-Item Env:ARTIMES_DEMO -ErrorAction SilentlyContinue }
+    finally { Remove-Item Env:ARTIMES_DEMO, Env:ARTIMES_DEMO_LANGUAGE -ErrorAction SilentlyContinue }
     if (-not (Test-Path (Join-Path $Folder 'account.key'))) {
         throw 'The demo folder test was skipped: no account.key written.'
     }
@@ -223,18 +301,42 @@ try {
 
     Step 'Home, To host'
     Select-Element (Find-Element $window 'NavHome')
-    Select-Element (Find-Element $window 'HostTab')
-    Select-ListItem $window 'HostList' 'Alsace by Night'
-    Save-Shot 'home.png'
+    $hostTab = Find-Element $window 'HostTab'
+    Select-Element $hostTab
+    $hostItem = Select-ListItem $window 'HostList' 'Alsace by Night'
+    if ($Guide) {
+        Save-Shot 'home.png' ([ordered]@{
+            home = Find-Element $window 'NavHome'; tab = $hostTab; rally = $hostItem
+            launch = Find-Element $window 'MainActionBtn' })
+    }
+    else { Save-Shot 'home.png' }
 
     Step "Home, I'm taking part"
-    Select-Element (Find-Element $window 'JoinTab')
-    Select-ListItem $window 'JoinList' 'Monte-Carlo Thursday'
-    Save-Shot 'home-join.png'
+    $joinTab = Find-Element $window 'JoinTab'
+    Select-Element $joinTab
+    $joinItem = Select-ListItem $window 'JoinList' 'Monte-Carlo Thursday'
+    if ($Guide) {
+        Save-Shot 'home-join.png' ([ordered]@{
+            home = Find-Element $window 'NavHome'; tab = $joinTab; rally = $joinItem
+            witness = Find-Element $window 'MainActionBtn'; practice = Find-Element $window 'PracticeBtn' })
+
+        Step 'Guide: Practice offline'
+        Invoke-Element (Find-Element $window 'PracticeBtn')
+        # its message once written; a dialog instead (the game running...) stops here
+        $message = Find-Element $window 'ActionMessage' 20
+        Save-Shot 'practice.png' ([ordered]@{ practice = Find-Element $window 'PracticeBtn'; message = $message })
+
+        Step 'Guide: Settings'
+        Select-Element (Find-Element $window 'NavSettings')
+        Save-Shot 'settings.png' ([ordered]@{
+            settings = Find-Element $window 'NavSettings'; key = Find-Element $window 'KeyBox'
+            verify = Find-Element $window 'VerifyKeyBtn' })
+    }
+    else { Save-Shot 'home-join.png' }
 
     Step 'Rallies'
     Select-Element (Find-Element $window 'NavRallies')
-    Select-ListItem $window 'ListLibrary' 'Alsace tarmac'
+    Select-ListItem $window 'ListLibrary' 'Alsace tarmac' | Out-Null
     Save-Shot 'rallies.png'
 
     Step 'Live (ARTimes as administrator)'
@@ -246,6 +348,20 @@ try {
     Start-Sleep -Seconds 1
     Save-Shot 'live.png'
 
+    if ($Guide) {
+        Step 'Guide: Capture as witness (ARTimes as administrator)'
+        Select-Element (Find-Element $window 'NavHome')
+        Select-Element (Find-Element $window 'JoinTab')
+        Select-ListItem $window 'JoinList' 'Monte-Carlo Thursday' | Out-Null
+        Invoke-Element (Find-Element $window 'MainActionBtn')
+        # the card of the run, at the top of Home, once the capture runs
+        $stop = Find-Element $window 'RunStopBtn' 60
+        Start-Sleep -Seconds 2
+        Save-Shot 'witness.png' ([ordered]@{
+            witness = Find-Element $window 'MainActionBtn'; label = Find-Element $window 'RunLabel'
+            name = Find-Element $window 'RunName'; state = Find-Element $window 'RunState'; stop = $stop })
+    }
+
     $done = $true
     Write-Host "Screenshots in $shots" -ForegroundColor Green
 }
@@ -255,7 +371,7 @@ finally {
         Stop-ARTimes $app
         if ($site -and -not $site.HasExited) { Stop-Process -Id $site.Id -Force }
         if ($done -and (Test-Path (Join-Path $Folder '.artimes-demo'))) {
-            Remove-Item -Recurse -Force $Folder
+            Remove-DemoFolder
         }
     }
     elseif ($site) {
