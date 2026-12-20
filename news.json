@@ -2,6 +2,17 @@
   "schema": "artimes-news/1",
   "versions": [
     {
+      "version": "0.2.2",
+      "items": {
+        "en": [
+          "Live: an overlay opened again after the others were closed no longer fails to start its browser."
+        ],
+        "fr": [
+          "Live : un overlay rouvert après la fermeture des autres ne bute plus sur le démarrage de son navigateur."
+        ]
+      }
+    },
+    {
       "version": "0.2.1",
       "items": {
         "en": [

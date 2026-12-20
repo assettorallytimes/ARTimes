@@ -22,10 +22,10 @@ public class DpiTests
     [Fact]
     public void EveryWebViewIsOnTheOverlaysThread()
     {
-        // the window is made by Overlay alone, the environment is asked for by the two that host a WebView2
+        // the window is made by Overlay alone, the WebView2 started by the two that host one
         Assert.Equal(["Overlay.cs"], FilesWith("new OverlayWindow("));
         Assert.Equal(["DiscordPngRenderer.cs"], FilesWith("new WebView2("));
-        Assert.Equal(["DiscordPngRenderer.cs", "OverlayWindow.xaml.cs"], FilesWith("WebViewData.EnvironmentAsync()"));
+        Assert.Equal(["DiscordPngRenderer.cs", "OverlayWindow.xaml.cs"], FilesWith("WebViewData.StartAsync("));
         Assert.Equal(2, File.ReadAllText(Path.Combine(Sources.App, "Live", "DiscordPngRenderer.cs"))
             .Split("OverlayThread.RunAsync(() => RenderAsync(").Length - 1);
     }

@@ -33,7 +33,7 @@ public static class DiscordPngRenderer
         try
         {
             window.Show(); // WebView2 needs a real HWND even though it stays off-screen.
-            await web.EnsureCoreWebView2Async(await WebViewData.EnvironmentAsync());
+            await WebViewData.StartAsync(web, $"the Discord {label} image");
             WebViewData.Lock(web.CoreWebView2, url);
             var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             web.CoreWebView2.NavigationCompleted += (_, e) =>

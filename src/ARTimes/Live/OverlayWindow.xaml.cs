@@ -61,7 +61,7 @@ public partial class OverlayWindow : Window
             if (_placed.IsEmpty) RememberPlacement();   // first open: where Windows showed it
             try
             {
-                await Web.EnsureCoreWebView2Async(await WebViewData.EnvironmentAsync());
+                await WebViewData.StartAsync(Web, $"the overlay {title}");
                 if (!IsLoaded) return;   // closed meanwhile: nothing to show, nothing missing
                 Web.DefaultBackgroundColor = System.Drawing.Color.Transparent;
                 WebViewData.Lock(Web.CoreWebView2, url);
