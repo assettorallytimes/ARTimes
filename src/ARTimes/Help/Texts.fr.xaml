@@ -112,6 +112,8 @@
   <sys:String x:Key="Help.More.Site">les guides d'assettorallytimes.com expliquent ce qui s'y passe : créer un rallye, répondre Je viens, lier Steam pour la Ranked, le Rally Rating, la vérification des résultats.</sys:String>
   <sys:String x:Key="Help.More.Ask.Lead">Une question, un souci :</sys:String>
   <sys:String x:Key="Help.More.Ask">pose-la dans le salon aide du Discord d'Assetto Rally Times. Dis ce qui ne marche pas, à quelle heure, et joins ARTimes.log (Ouvrir le journal, dans Tes fichiers). Il contient les pseudos des pilotes, mais jamais ta clé, un webhook ni un SteamID.</sys:String>
+  <sys:String x:Key="Help.More.GuideARTimes">Guide d'ARTimes</sys:String>
+  <sys:String x:Key="Help.More.GuideARTimes.Path">/aide/artimes</sys:String>
   <sys:String x:Key="Help.More.GuideRallies">Guide des rallyes</sys:String>
   <sys:String x:Key="Help.More.GuideRallies.Path">/aide/rallyes</sys:String>
   <sys:String x:Key="Help.More.GuideRanked">Guide de la Ranked</sys:String>

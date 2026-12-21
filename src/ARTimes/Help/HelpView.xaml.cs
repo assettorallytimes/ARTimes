@@ -110,7 +110,7 @@ public partial class HelpView : UserControl
     private static WrapPanel LinksRow()
     {
         var row = new WrapPanel { Margin = new Thickness(16, 6, 0, 0) };
-        foreach (string guide in (string[])["GuideRallies", "GuideRanked", "Guides"])
+        foreach (string guide in (string[])["GuideARTimes", "GuideRallies", "GuideRanked", "Guides"])
             row.Children.Add(LinkButton($"Help.More.{guide}",
                 () => SiteAddress.On(SiteAddress.Configured, Texts.Get($"Help.More.{guide}.Path")).AbsoluteUri));
         row.Children.Add(LinkButton("Help.More.Discord", () => Discord));

@@ -7,6 +7,21 @@ Compagnon Windows d'[Assetto Rally Times](https://assettorallytimes.com) pour **
 > **En développement.** La première version envoie les résultats des rallyes multijoueur sur
 > assettorallytimes.com.
 
+## Bien débuter
+
+Cinq images, de la clé de ton compte à ton premier rallye :
+
+<details>
+<summary>Afficher le guide</summary>
+
+![1. Relie ARTimes à ton compte : génère la clé sur le site, ouvre les Réglages, colle-la](docs/guide/fr/artimes-bien-debuter-1-cle.png)
+![2. Trouve ton rallye sur l'accueil](docs/guide/fr/artimes-bien-debuter-2-rallye.png)
+![3. Entraîne-toi hors ligne avant l'épreuve](docs/guide/fr/artimes-bien-debuter-3-entrainement.png)
+![4. Le jour J, capture en témoin avant de rejoindre le salon multijoueur](docs/guide/fr/artimes-bien-debuter-4-temoin.png)
+![5. Organise tes propres rallyes](docs/guide/fr/artimes-bien-debuter-5-heberger.png)
+
+</details>
+
 ## Ce qu'il fait
 
 ### Accueil : les rallyes d'assettorallytimes.com
@@ -101,6 +116,13 @@ SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.
 
 Le Live lit le trafic réseau du jeu (droits administrateur, rien à installer pour la capture) et
 marche sans compte.
+
+En images : la capture libre, sans rallye du site
+([1. capturer](docs/guide/fr/artimes-capture-libre-1-capture.png),
+[2. partager le direct](docs/guide/fr/artimes-capture-libre-2-direct.png),
+[3. envoyer les résultats](docs/guide/fr/artimes-capture-libre-3-envoi.png),
+[4. les ajouter à un championnat](docs/guide/fr/artimes-capture-libre-4-championnat.png)),
+et les [overlays en jeu et dans OBS](docs/guide/fr/artimes-overlays.png).
 
 - Classement par spéciale et général, avec les temps intermédiaires, les pénalités, les abandons
   (pénalité d'abandon et règle *DNF – No Rejoin*) et la météo de chaque spéciale.
@@ -295,7 +317,9 @@ powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1
 
 `-Language fr -Output <dossier>` les prend en français, ailleurs, pour que celles du README restent
 en anglais ; `-Guide` y ajoute les vues d'un guide du joueur (Réglages, M'entraîner, Capturer en
-témoin), chacune avec un `.json` à côté qui dit où sont ses contrôles.
+témoin), chacune avec un `.json` à côté qui dit où sont ses contrôles. Les cartes
+« Bien débuter » (`docs/guide/`, en français et en anglais) en sont tirées ; celles de la capture
+libre et des overlays sont redessinées d'après l'écran Live.
 
 ### Notes de version
 

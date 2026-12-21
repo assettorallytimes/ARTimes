@@ -7,6 +7,21 @@ Windows companion of [Assetto Rally Times](https://assettorallytimes.com) for **
 > **In development.** The first version sends the results of multiplayer rallies to
 > assettorallytimes.com.
 
+## Getting started
+
+Five pictures, from the key of your account to your first rally:
+
+<details>
+<summary>Show the guide</summary>
+
+![1. Link ARTimes to your account: generate the key on the site, open Settings, paste it](docs/guide/en/artimes-getting-started-1-key.png)
+![2. Find your rally on Home](docs/guide/en/artimes-getting-started-2-rally.png)
+![3. Practice the rally offline before the event](docs/guide/en/artimes-getting-started-3-practice.png)
+![4. On the day, capture as witness before joining the lobby](docs/guide/en/artimes-getting-started-4-witness.png)
+![5. Host your own rallies](docs/guide/en/artimes-getting-started-5-host.png)
+
+</details>
+
 ## What it does
 
 ### Home: the rallies of assettorallytimes.com
@@ -93,6 +108,13 @@ nationality and car only when they join.
 
 Live reads the game's network traffic (administrator rights, no capture driver to install) and
 works without an account.
+
+In pictures: the free capture, without a rally of the site
+([1. capture](docs/guide/en/artimes-free-capture-1-capture.png),
+[2. share it live](docs/guide/en/artimes-free-capture-2-live.png),
+[3. send the results](docs/guide/en/artimes-free-capture-3-send.png),
+[4. add them to a championship](docs/guide/en/artimes-free-capture-4-championship.png)),
+and the [overlays in game and in OBS](docs/guide/en/artimes-overlays.png).
 
 - Classification stage by stage and overall, with splits, penalties, retirements (DNF penalty
   and *DNF – No Rejoin* rule) and each stage's weather.
@@ -280,7 +302,9 @@ powershell -ExecutionPolicy Bypass -File tools\shoot-readme.ps1
 
 `-Language fr -Output <folder>` takes them in French, elsewhere, so that the README's stay English;
 `-Guide` adds the views of a players' guide (Settings, Practice offline, Capture as witness), each
-with a `.json` beside it of where its controls are.
+with a `.json` beside it of where its controls are. The "Getting started" cards (`docs/guide/`,
+in English and in French) are made from them; those of the free capture and the overlays are
+redrawn from the Live screen.
 
 ### Release notes
 

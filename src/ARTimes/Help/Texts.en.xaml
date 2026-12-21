@@ -112,6 +112,8 @@
   <sys:String x:Key="Help.More.Site">the guides of assettorallytimes.com explain what happens there: creating a rally, answering I'm in, linking Steam for the Ranked, the Rally Rating, the check of the results.</sys:String>
   <sys:String x:Key="Help.More.Ask.Lead">A question, a problem:</sys:String>
   <sys:String x:Key="Help.More.Ask">ask in the help channel of the Assetto Rally Times Discord. Say what does not work, at what time, and attach ARTimes.log (Open the log, in Your files). It holds the drivers' names, but never your key, a webhook or a SteamID.</sys:String>
+  <sys:String x:Key="Help.More.GuideARTimes">ARTimes guide</sys:String>
+  <sys:String x:Key="Help.More.GuideARTimes.Path">/en/help/artimes</sys:String>
   <sys:String x:Key="Help.More.GuideRallies">Rallies guide</sys:String>
   <sys:String x:Key="Help.More.GuideRallies.Path">/en/help/rallies</sys:String>
   <sys:String x:Key="Help.More.GuideRanked">Ranked guide</sys:String>
