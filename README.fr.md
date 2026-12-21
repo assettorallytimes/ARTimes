@@ -59,7 +59,9 @@ SteamID, la nationalité et la voiture d'un pilote qu'à son arrivée.
 #### Avant l'épreuve
 
 - **M'entraîner** : écrit le rallye, avec sa voiture, dans le week-end de rallye hors ligne de ta
-  sauvegarde (jeu fermé), pour le rouler seul avant l'épreuve. Hôte ou participant.
+  sauvegarde (jeu fermé), pour le rouler seul avant l'épreuve. Hôte ou participant. Le site ne
+  fixe pas d'adversaires : tu pars premier, face à 10 pilotes au niveau 100 % ; change-les dans
+  le jeu.
 - **Copier dans ma bibliothèque** : garde un rallye du site dans Rallyes, pour le modifier ou le
   garder pour plus tard.
 - **Brouillons** : les rallyes pas encore publiés sur le site sont listés aussi, avec la mention

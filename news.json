@@ -2,6 +2,17 @@
   "schema": "artimes-news/1",
   "versions": [
     {
+      "version": "0.2.3",
+      "items": {
+        "en": [
+          "A rally of the site practiced offline or copied to your library now has you first on the road, against opponents at 100% skill."
+        ],
+        "fr": [
+          "Un rallye du site écrit avec M'entraîner ou copié dans ta bibliothèque te fait maintenant partir premier, face à des adversaires au niveau 100 %."
+        ]
+      }
+    },
+    {
       "version": "0.2.2",
       "items": {
         "en": [

@@ -78,8 +78,8 @@ public static class RallyProgram
     /// <summary>
     /// Reads the program of a rally of the site. Its ids and values are first
     /// checked against the catalog (an unknown one means ARTimes is older than the
-    /// site's catalog); the opponents the site does not send are the library's
-    /// defaults; then the library reads it and lists what the game would refuse.
+    /// site's catalog); the opponents and the running order the site does not
+    /// send are ARTimes' own defaults; then the library reads it and lists what the game would refuse.
     /// </summary>
     public static ProgramRead Read(string rallyJson, GameCatalog catalog)
     {
@@ -232,11 +232,12 @@ public static class RallyProgram
         }
     }
 
-    /// <summary>The opponents and running order of a rally made without them: the library's defaults.</summary>
+    /// <summary>The opponents and running order of a rally of the site, which sends none: the
+    /// library's defaults, but opponents at 100 and the player first on the road.</summary>
     private static JsonObject DefaultOffline()
     {
-        var ai = Rally.DefaultAi;
-        var order = Rally.DefaultRunningOrder;
+        var ai = Rally.DefaultAi with { Skill = 1f };
+        var order = Rally.DefaultRunningOrder with { Type = 1, Position = 1 };   // 1: custom
         return new JsonObject
         {
             ["opponents"] = ai.Opponents,

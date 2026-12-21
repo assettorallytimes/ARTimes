@@ -21,6 +21,10 @@ public sealed class RallyProgramTests : SiteTest
         Assert.Equal(5, rally.Weekend.Stages.Count(s => s.Day == 0));
         Assert.Equal(12, rally.Lobby.MaxPlayers);
         Assert.Equal(Rally.DefaultAi.Opponents, rally.Weekend.Ai!.Opponents);
+        Assert.Equal(1f, rally.Weekend.Ai.Skill);
+        // the player starts first: a custom running order, at position 1
+        Assert.Equal(1, rally.Weekend.RunningOrder!.Type);
+        Assert.Equal(1, rally.Weekend.RunningOrder.Position);
     }
 
     [Fact]

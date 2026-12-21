@@ -57,7 +57,8 @@ nationality and car only when they join.
 #### Before the event
 
 - **Practice offline**: writes the rally, with its car, into the offline Rally Weekend of your save
-  (game closed), to drive it alone before the event. Host or participant.
+  (game closed), to drive it alone before the event. Host or participant. The site sets no
+  opponents: you start first, against 10 of them at 100% skill; change them in the game.
 - **Copy to my library**: keeps a rally of the site in Rallies, to change it or keep it for later.
 - **Drafts**: the rallies you have not published yet on the site are listed too, marked **Draft**.
   You can practice them or copy them to your library; publish them on the site to launch them.
