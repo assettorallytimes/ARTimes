@@ -92,6 +92,10 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
     /// application sends it to the Recycle Bin.</summary>
     public Action<string> DiscardBackup { get; init; } = File.Delete;
 
+    /// <summary>Told each save written, its path and its bytes: the application keeps a
+    /// copy (<see cref="WrittenSaves"/>). Never throws.</summary>
+    public Action<string, byte[]> Written { get; init; } = (_, _) => { };
+
     public Random Random { get; init; } = new();
 
     /// <summary>The weekend written: <see cref="RallyProgram.OnlineEvent"/> (a launch) or
@@ -162,6 +166,7 @@ public sealed class SaveInstaller(GameCatalog catalog, IGameEnvironment game)
 
             var backup = BackupStore.Write(savePath, original!, BackupsKept, DiscardBackup);
             AtomicFile.Write(savePath, data);
+            Written(savePath, data);
 
             byte[] back = File.ReadAllBytes(savePath);
             var again = WeekendOf(back, out var backList);

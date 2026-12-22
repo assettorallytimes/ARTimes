@@ -413,6 +413,7 @@ public partial class RalliesView : UserControl
 
             Status("Rallies.Write.BackupCreated", Path.GetFileName(Backups.Write(_savePath, original)));
             AtomicFile.Write(_savePath, write.Data);
+            Backups.KeepWritten(_savePath, write.Data);
             RefreshSave();
             Status("Rallies.Car.Written", car.Name);
         }
@@ -874,6 +875,7 @@ public partial class RalliesView : UserControl
 
             Status("Rallies.Write.BackupCreated", Path.GetFileName(Backups.Write(_savePath, original)));
             AtomicFile.Write(_savePath, result);
+            Backups.KeepWritten(_savePath, result);
             if (_source == Source.Save && targets.Contains(_sourceEvent!)) _cleanJson = CurrentJson();
             RefreshSave();
             Status("Rallies.Write.Done", result.Length);

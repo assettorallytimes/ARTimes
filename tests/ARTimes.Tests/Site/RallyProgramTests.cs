@@ -379,6 +379,27 @@ public sealed class SaveInstallerTests : SiteTest
     }
 
     [Fact]
+    public void Each_save_written_is_told()
+    {
+        var (folder, save) = PlayerSave();
+        using var _ = folder;
+        var told = new List<(string Path, byte[] Bytes)>();
+        var installer = new SaveInstaller(Catalog, new FakeGame())
+        {
+            DiscardBackup = _ => { },
+            Written = (path, bytes) => told.Add((path, bytes)),
+        };
+
+        Assert.Equal(SaveOutcomeKind.Written, installer.Install(save, Sweden()).Kind);
+        var one = Assert.Single(told);
+        Assert.Equal(save, one.Path);
+        Assert.Equal(File.ReadAllBytes(save), one.Bytes);
+        // the save holds the rally already: nothing more is written
+        installer.Install(save, Sweden());
+        Assert.Single(told);
+    }
+
+    [Fact]
     public void A_class_takes_one_of_its_cars_and_keeps_a_car_that_fits()
     {
         var (folder, save) = PlayerSave();

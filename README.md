@@ -158,6 +158,11 @@ Works without an account.
   community catalog has them.
 - **Help**: one page, with a section per screen; the **?** next to each screen's title opens its
   section. At the bottom, links to the site's guides and to the Assetto Rally Times Discord.
+- **Bug report** (Help, *If something goes wrong*): a `.zip` with the log and a summary, to send
+  on the Assetto Rally Times Discord (a ticket or the help channel), or in a private message to an
+  admin. If that is not enough, the admin can ask for the full report, with the Live sessions and
+  the saves you tick. It goes in private only: a session holds the other drivers' SteamIDs, and IP
+  addresses. ARTimes sends nothing itself.
 
 ## Install
 
@@ -167,8 +172,9 @@ ARTimes is a single exe, with no installer.
 
 Download `ARTimes-win-x64.exe` from the [latest release](../../releases/latest), and put it in a
 folder of your own, for instance `Documents\ARTimes`. ARTimes keeps its files beside it
-(settings, rally library, Live sessions, and `ARTimes.log`, the log to attach to a bug report,
-which also keeps its four previous files of 1 MB).
+(settings, rally library, Live sessions, copies of the last saves written, and `ARTimes.log`, the
+log, which also keeps its four previous files of 1 MB). The five last Live sessions stay, and all
+those of the last three days, up to ten; each takes tens of MB.
 In a folder it cannot write, such as `Program Files`, they go to `%LocalAppData%\ARTimes`
 instead; Settings → About shows which. One ARTimes is open at a time: starting it again brings
 the open window forward.

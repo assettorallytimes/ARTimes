@@ -29,10 +29,7 @@ internal static partial class WorkAreaMaximize
         const int WmGetMinMaxInfo = 0x0024;
         if (message != WmGetMinMaxInfo) return IntPtr.Zero;
 
-        nint monitor = MonitorFromWindow(hwnd, 2);
-        if (monitor == IntPtr.Zero) return IntPtr.Zero;
-        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (!GetMonitorInfo(monitor, ref info)) return IntPtr.Zero;
+        if (MonitorOf(hwnd) is not { } info) return IntPtr.Zero;
 
         var minMax = Marshal.PtrToStructure<MinMaxInfo>(lParam);
         minMax.MaxPosition.X = info.WorkArea.Left - info.MonitorArea.Left;
@@ -41,6 +38,19 @@ internal static partial class WorkAreaMaximize
         minMax.MaxSize.Y = info.WorkArea.Bottom - info.WorkArea.Top;
         Marshal.StructureToPtr(minMax, lParam, true);
         return IntPtr.Zero;
+    }
+
+    /// <summary>The screen <paramref name="hwnd"/> is on, less its taskbar, in pixels; null when Windows does not say.</summary>
+    public static Int32Rect? WorkAreaOf(IntPtr hwnd)
+        => MonitorOf(hwnd) is { WorkArea: var area }
+            ? new Int32Rect(area.Left, area.Top, area.Right - area.Left, area.Bottom - area.Top) : null;
+
+    private static MonitorInfo? MonitorOf(IntPtr hwnd)
+    {
+        nint monitor = MonitorFromWindow(hwnd, 2);
+        if (monitor == IntPtr.Zero) return null;
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        return GetMonitorInfo(monitor, ref info) ? info : null;
     }
 
     // Source-generated P/Invoke (SYSLIB1054): the marshalling stub is written at

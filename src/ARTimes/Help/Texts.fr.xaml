@@ -93,7 +93,7 @@
 
   <sys:String x:Key="Help.Files">Tes fichiers</sys:String>
   <sys:String x:Key="Help.Files.Folder.Lead">Dossier de données :</sys:String>
-  <sys:String x:Key="Help.Files.Folder">réglages, bibliothèque de rallyes, sessions du Live, copie des résultats envoyés, et ARTimes.log, le journal de ce qu'ARTimes fait, à joindre à un signalement ; au-delà de 1 Mo, il passe dans ARTimes.1.log, et les quatre plus anciens sont gardés. Il est à côté de l'exe d'ARTimes, ou dans %LocalAppData%\ARTimes si ce dossier n'est pas modifiable (Program Files).</sys:String>
+  <sys:String x:Key="Help.Files.Folder">réglages, bibliothèque de rallyes, sessions du Live, copie des résultats envoyés, copie des dernières sauvegardes écrites, et ARTimes.log, le journal de ce qu'ARTimes fait ; au-delà de 1 Mo, il passe dans ARTimes.1.log, et les quatre plus anciens sont gardés. Il est à côté de l'exe d'ARTimes, ou dans %LocalAppData%\ARTimes si ce dossier n'est pas modifiable (Program Files).</sys:String>
 
   <sys:String x:Key="Help.Troubles">En cas de problème</sys:String>
   <sys:String x:Key="Help.Troubles.KeyRefused.Lead">Clé refusée :</sys:String>
@@ -106,12 +106,41 @@
   <sys:String x:Key="Help.Troubles.Refused">ferme le jeu, ou termine ou abandonne le rallye en cours. Avec EasyAntiCheat ou BattlEye à côté du jeu, ARTimes n'écrit rien dans ses sauvegardes.</sys:String>
   <sys:String x:Key="Help.Troubles.Account.Lead">Autre compte Windows :</sys:String>
   <sys:String x:Key="Help.Troubles.Account">si Windows a demandé le mot de passe d'un autre compte, ARTimes garde tes réglages et ton dossier de données, mais ne peut lire ni ta clé, ni le rallye lancé, ni le webhook Discord, chiffrés pour ton compte. Lance-le depuis ton compte, en administrateur.</sys:String>
+  <sys:String x:Key="Help.Troubles.Report.Lead">Rapport de bug :</sys:String>
+  <sys:String x:Key="Help.Troubles.Report">un .zip avec le journal. Envoie-le sur le Discord d'Assetto Rally Times (ticket ou salon aide), ou en message privé à un admin. Si le journal ne suffit pas, l'admin peut te demander le rapport complet, avec les sessions du Live et les sauvegardes du jeu. Rien ne part tout seul.</sys:String>
+
+  <!-- The bug report (ReportDialog) -->
+  <sys:String x:Key="Help.Report.Open">Créer un rapport de bug…</sys:String>
+  <sys:String x:Key="Help.Report.Title">Rapport de bug</sys:String>
+  <sys:String x:Key="Help.Report.Intro">ARTimes crée un .zip sur ce PC. Rien ne part tout seul : c'est toi qui l'envoies, en disant ce qui ne marche pas et à quelle heure.</sys:String>
+  <sys:String x:Key="Help.Report.Log">Le journal d'ARTimes et un résumé (version, Windows, rallye lancé)</sys:String>
+  <sys:String x:Key="Help.Report.Log.Hint">Envoie d'abord ceci seul, sur le Discord d'Assetto Rally Times (ticket ou salon aide) ou en message privé à un admin. Il contient ton pseudo et ceux des pilotes, mais jamais ta clé, un webhook ni un SteamID.</sys:String>
+  <sys:String x:Key="Help.Report.More">Rapport complet : ajouter des sessions et des sauvegardes, seulement si un admin te les demande</sys:String>
+  <sys:String x:Key="Help.Report.Private">Envoie le rapport complet en message privé à l'admin qui l'a demandé, jamais dans un salon public : une session contient les SteamID des autres pilotes et des adresses IP. Ce qui a moins de 24 heures est coché.</sys:String>
+  <sys:String x:Key="Help.Report.Sessions">Sessions du Live</sys:String>
+  <sys:String x:Key="Help.Report.Saves">Sauvegarde du jeu</sys:String>
+  <sys:String x:Key="Help.Report.None">Aucune sur ce PC.</sys:String>
+  <sys:String x:Key="Help.Report.Save">Sauvegarde actuelle, {0}</sys:String>
+  <sys:String x:Key="Help.Report.Backup">Copie de secours, {0}</sys:String>
+  <sys:String x:Key="Help.Report.Written">Écrite par ARTimes, {0}</sys:String>
+  <sys:String x:Key="Help.Report.KB">{0} Ko</sys:String>
+  <sys:String x:Key="Help.Report.MB">{0} Mo</sys:String>
+  <sys:String x:Key="Help.Report.Estimate">Taille du .zip : environ {0}.</sys:String>
+  <sys:String x:Key="Help.Report.TooBig">Trop gros pour Discord : passe par un service de partage, avec un lien privé.</sys:String>
+  <sys:String x:Key="Help.Report.Making">Création du rapport…</sys:String>
+  <sys:String x:Key="Help.Report.Made">Rapport créé : {0} ({1}).</sys:String>
+  <sys:String x:Key="Help.Report.Made.Log">Envoie-le sur le Discord, ou en message privé à un admin.</sys:String>
+  <sys:String x:Key="Help.Report.Made.Full">Envoie-le en message privé à l'admin qui l'a demandé.</sys:String>
+  <sys:String x:Key="Help.Report.Missing">Laissé de côté, illisible : {0}.</sys:String>
+  <sys:String x:Key="Help.Report.NotMade">Rapport non créé : {0}</sys:String>
+  <sys:String x:Key="Help.Report.Create">Créer le .zip…</sys:String>
+  <sys:String x:Key="Help.Report.Close">Fermer</sys:String>
 
   <sys:String x:Key="Help.More">Plus d'aide</sys:String>
   <sys:String x:Key="Help.More.Site.Lead">Sur le site :</sys:String>
   <sys:String x:Key="Help.More.Site">les guides d'assettorallytimes.com expliquent ce qui s'y passe : créer un rallye, répondre Je viens, lier Steam pour la Ranked, le Rally Rating, la vérification des résultats.</sys:String>
   <sys:String x:Key="Help.More.Ask.Lead">Une question, un souci :</sys:String>
-  <sys:String x:Key="Help.More.Ask">pose-la dans le salon aide du Discord d'Assetto Rally Times. Dis ce qui ne marche pas, à quelle heure, et joins ARTimes.log (Ouvrir le journal, dans Tes fichiers). Il contient les pseudos des pilotes, mais jamais ta clé, un webhook ni un SteamID.</sys:String>
+  <sys:String x:Key="Help.More.Ask">pose-la dans le salon aide du Discord d'Assetto Rally Times. Dis ce qui ne marche pas, à quelle heure, et joins un rapport de bug (Créer un rapport de bug, dans En cas de problème). Tu peux aussi l'envoyer en message privé à un admin, qui te demandera peut-être ensuite le rapport complet.</sys:String>
   <sys:String x:Key="Help.More.GuideARTimes">Guide d'ARTimes</sys:String>
   <sys:String x:Key="Help.More.GuideARTimes.Path">/aide/artimes</sys:String>
   <sys:String x:Key="Help.More.GuideRallies">Guide des rallyes</sys:String>

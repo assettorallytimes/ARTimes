@@ -1,5 +1,6 @@
 using System.IO;
 using ACRSaveManager.Services;
+using ARTimes.Site;
 using Microsoft.Win32;
 
 namespace ARTimes.Rallies;
@@ -23,6 +24,10 @@ internal static class Backups
     /// <summary>As <see cref="Write"/>, saying whether a new file was written.</summary>
     public static BackupWritten Take(string savePath, byte[] contents, string? spare = null) =>
         BackupStore.Write(savePath, contents, Keep, RecycleBin.Send, spare);
+
+    /// <summary>A copy of a save just written, for a bug report.</summary>
+    public static void KeepWritten(string savePath, byte[] contents) =>
+        WrittenSaves.Keep(DataFolder.Path, savePath, contents, DateTime.Now);
 
     /// <summary>Status line of a Backup button.</summary>
     public static Func<string> Made(BackupWritten bak)
@@ -100,6 +105,7 @@ internal static class Backups
         // read of the .bak by File.Copy — which would also hand the save the
         // backup's old timestamp, unlike every other write this tool makes.
         AtomicFile.Write(savePath, backup);
+        KeepWritten(savePath, backup);
 
         string from = Path.GetFileName(bakPath);
         return taken is null

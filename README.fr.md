@@ -167,6 +167,11 @@ Marche sans compte.
   français, quand le catalogue communautaire les a.
 - **Aide** : une page, avec une section par écran ; le **?** à côté du titre de chaque écran ouvre
   sa section. En bas, des liens vers les guides du site et le Discord d'Assetto Rally Times.
+- **Rapport de bug** (Aide, *En cas de problème*) : un `.zip` avec le journal et un résumé, à envoyer
+  sur le Discord d'Assetto Rally Times (ticket ou salon aide), ou en message privé à un admin. Si ça
+  ne suffit pas, l'admin peut demander le rapport complet, avec les sessions du Live et les
+  sauvegardes que tu coches. Celui-là s'envoie en privé seulement : une session contient les SteamID
+  des autres pilotes et des adresses IP. ARTimes n'envoie rien lui-même.
 
 ## Installation
 
@@ -176,8 +181,10 @@ ARTimes est un seul exe, sans installateur.
 
 Télécharge `ARTimes-win-x64.exe` dans la [dernière release](../../releases/latest), et range-le
 dans un dossier à toi, par exemple `Documents\ARTimes`. ARTimes garde ses fichiers à côté
-(réglages, bibliothèque de rallyes, sessions du Live, et `ARTimes.log`, le journal à joindre à un
-signalement, qui garde aussi ses quatre fichiers précédents de 1 Mo). Dans un dossier où il ne peut
+(réglages, bibliothèque de rallyes, sessions du Live, copies des dernières sauvegardes écrites, et
+`ARTimes.log`, le journal, qui garde aussi ses quatre fichiers précédents de 1 Mo). Les cinq
+dernières sessions du Live restent, et toutes celles des trois derniers jours, jusqu'à dix ;
+chacune prend des dizaines de Mo. Dans un dossier où il ne peut
 pas écrire, comme `Program Files`, ils vont dans `%LocalAppData%\ARTimes` ; Réglages → À propos
 montre lequel. Un seul ARTimes est ouvert à la fois : le relancer ramène la fenêtre ouverte au
 premier plan.

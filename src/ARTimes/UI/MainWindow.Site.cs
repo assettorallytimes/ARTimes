@@ -179,12 +179,12 @@ public partial class MainWindow
         bool practice = purpose == InstallFor.Practice;
         var settings = RalliesSettings.Load();
         string path = _rallies?.SavePath is { Length: > 0 } shown ? shown
-            : settings.SavePath.Length > 0 && File.Exists(settings.SavePath) ? settings.SavePath
-            : SaveInstaller.DefaultSavePath();
+            : settings.SaveInUse();
         var installer = new SaveInstaller(GameCatalog.Default, new GameEnvironment())
         {
             BackupsKept = settings.BackupsKept,
             DiscardBackup = RecycleBin.Send,
+            Written = Backups.KeepWritten,
             Weekend = practice ? RallyProgram.OfflineEvent : RallyProgram.OnlineEvent,
         };
 

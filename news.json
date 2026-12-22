@@ -5,10 +5,14 @@
       "version": "0.2.3",
       "items": {
         "en": [
-          "A rally of the site practiced offline or copied to your library now has you first on the road, against opponents at 100% skill."
+          "A rally of the site practiced offline or copied to your library now has you first on the road, against opponents at 100% skill.",
+          "Help: Create a bug report makes a .zip of the log, to send on the Discord or in a private message to an admin, who can then ask for the full report, with Live sessions and game saves. Nothing is sent by itself.",
+          "Live keeps every session of the last three days, up to ten, instead of the last five only."
         ],
         "fr": [
-          "Un rallye du site écrit avec M'entraîner ou copié dans ta bibliothèque te fait maintenant partir premier, face à des adversaires au niveau 100 %."
+          "Un rallye du site écrit avec M'entraîner ou copié dans ta bibliothèque te fait maintenant partir premier, face à des adversaires au niveau 100 %.",
+          "Aide : Créer un rapport de bug fait un .zip du journal, à envoyer sur le Discord ou en message privé à un admin, qui peut ensuite te demander le rapport complet, avec des sessions du Live et des sauvegardes du jeu. Rien ne part tout seul.",
+          "Live garde toutes les sessions des trois derniers jours, jusqu'à dix, au lieu des cinq dernières seulement."
         ]
       }
     },

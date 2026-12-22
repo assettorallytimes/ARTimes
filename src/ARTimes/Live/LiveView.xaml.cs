@@ -73,7 +73,7 @@ public partial class LiveView : UserControl
         _site.Changed += RefreshSitePanel;
         _web = new WebServer(BuildStateJson,
             () => (_engine.Matrix.PageTitle, _engine.Matrix.PageDescription));
-        _journal = new SessionJournal(SessionsFolder, () => _settings.SessionsKept,
+        _journal = new SessionJournal(SessionsFolder, () => KeptSessions.Count(SessionsFolder, _settings.SessionsKept, DateTime.UtcNow),
             _engine.Matrix.ExportSettings, msg => Dispatcher.BeginInvoke(() => AppendLog(msg)));
         Loaded += OnLoaded;
         Texts.Changed += OnLanguageChanged;
@@ -624,7 +624,7 @@ public partial class LiveView : UserControl
 
     // ---- sessions ----------------------------------------------------------
 
-    private static string SessionsFolder => DataFolder.File("sessions");
+    internal static string SessionsFolder => DataFolder.File("sessions");
 
     private async void LoadSessionBtn_Click(object sender, RoutedEventArgs e)
     {

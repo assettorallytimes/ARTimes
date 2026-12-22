@@ -27,7 +27,7 @@ public partial class HelpView : UserControl
         (Rallies, ["Rally", "Write", "Backups"]),
         (Sent, ["Results", "Page", "Key", "Yours"]),
         (Files, ["Folder"]),
-        (Troubles, ["KeyRefused", "Unreachable", "NoServer", "Refused", "Account"]),
+        (Troubles, ["KeyRefused", "Unreachable", "NoServer", "Refused", "Account", "Report"]),
         (More, ["Site", "Ask"]),
     ];
 
@@ -50,6 +50,7 @@ public partial class HelpView : UserControl
         var list = new StackPanel();
         foreach (string point in points) list.Children.Add(PointRow($"Help.{name}.{point}"));
         if (name == Files) list.Children.Add(FolderRow());
+        if (name == Troubles) list.Children.Add(ReportRow());
         if (name == More) list.Children.Add(LinksRow());
 
         var box = new GroupBox { Content = list, Padding = new Thickness(14, 8, 14, 10) };
@@ -104,6 +105,14 @@ public partial class HelpView : UserControl
             VerticalContentAlignment = VerticalAlignment.Center,
         });
         return row;
+    }
+
+    private Button ReportRow()
+    {
+        var button = new Button { Margin = new Thickness(16, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        button.SetResourceReference(ContentProperty, "Help.Report.Open");
+        button.Click += (_, _) => ReportDialog.Open(Window.GetWindow(this));
+        return button;
     }
 
     // The site's guides, in the language of ARTimes (Help.More.*.Path), and its Discord.

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using ARTimes.Site;
 
 namespace ARTimes.Rallies;
 
@@ -18,6 +19,9 @@ public sealed class RalliesSettings
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public static string Path => DataFolder.File("Rallies.json");
+
+    /// <summary>The player save opened last, or the game's own when there is none.</summary>
+    public string SaveInUse() => SavePath.Length > 0 && File.Exists(SavePath) ? SavePath : SaveInstaller.DefaultSavePath();
 
     public static RalliesSettings Load()
     {

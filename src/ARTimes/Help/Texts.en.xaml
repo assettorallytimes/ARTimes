@@ -93,7 +93,7 @@
 
   <sys:String x:Key="Help.Files">Your files</sys:String>
   <sys:String x:Key="Help.Files.Folder.Lead">Data folder:</sys:String>
-  <sys:String x:Key="Help.Files.Folder">settings, rally library, Live sessions, a copy of the results sent, and ARTimes.log, the log of what ARTimes does, to attach to a report; past 1 MB it moves to ARTimes.1.log, and the four oldest are kept. It is beside the ARTimes exe, or in %LocalAppData%\ARTimes when that folder cannot be written (Program Files).</sys:String>
+  <sys:String x:Key="Help.Files.Folder">settings, rally library, Live sessions, a copy of the results sent, a copy of the last saves written, and ARTimes.log, the log of what ARTimes does; past 1 MB it moves to ARTimes.1.log, and the four oldest are kept. It is beside the ARTimes exe, or in %LocalAppData%\ARTimes when that folder cannot be written (Program Files).</sys:String>
 
   <sys:String x:Key="Help.Troubles">If something goes wrong</sys:String>
   <sys:String x:Key="Help.Troubles.KeyRefused.Lead">Key refused:</sys:String>
@@ -106,12 +106,41 @@
   <sys:String x:Key="Help.Troubles.Refused">close the game, or finish or retire from the rally under way. With EasyAntiCheat or BattlEye beside the game, ARTimes writes nothing to its saves.</sys:String>
   <sys:String x:Key="Help.Troubles.Account.Lead">Another Windows account:</sys:String>
   <sys:String x:Key="Help.Troubles.Account">if Windows asked for another account's password, ARTimes keeps your settings and data folder, but can read neither your key, nor the rally launched, nor the Discord webhook, encrypted for your account. Start it from your own account, as an administrator.</sys:String>
+  <sys:String x:Key="Help.Troubles.Report.Lead">Bug report:</sys:String>
+  <sys:String x:Key="Help.Troubles.Report">a .zip with the log. Send it on the Assetto Rally Times Discord (a ticket or the help channel), or in a private message to an admin. If the log is not enough, the admin can ask you for the full report, with the Live sessions and the game's saves. Nothing is sent by itself.</sys:String>
+
+  <!-- The bug report (ReportDialog) -->
+  <sys:String x:Key="Help.Report.Open">Create a bug report…</sys:String>
+  <sys:String x:Key="Help.Report.Title">Bug report</sys:String>
+  <sys:String x:Key="Help.Report.Intro">ARTimes makes a .zip on this PC. Nothing is sent by itself: you send it, saying what does not work and at what time.</sys:String>
+  <sys:String x:Key="Help.Report.Log">The ARTimes log and a summary (version, Windows, rally launched)</sys:String>
+  <sys:String x:Key="Help.Report.Log.Hint">First, send this alone on the Assetto Rally Times Discord (a ticket or the help channel), or in a private message to an admin. It holds your username and the drivers' names, but never your key, a webhook or a SteamID.</sys:String>
+  <sys:String x:Key="Help.Report.More">Full report: add sessions and saves, only if an admin asks you for them</sys:String>
+  <sys:String x:Key="Help.Report.Private">Send the full report in a private message to the admin who asked for it, never in a public channel: a session holds the other drivers' SteamIDs, and IP addresses. What is less than 24 hours old is ticked.</sys:String>
+  <sys:String x:Key="Help.Report.Sessions">Live sessions</sys:String>
+  <sys:String x:Key="Help.Report.Saves">Game save</sys:String>
+  <sys:String x:Key="Help.Report.None">None on this PC.</sys:String>
+  <sys:String x:Key="Help.Report.Save">Current save, {0}</sys:String>
+  <sys:String x:Key="Help.Report.Backup">Backup, {0}</sys:String>
+  <sys:String x:Key="Help.Report.Written">Written by ARTimes, {0}</sys:String>
+  <sys:String x:Key="Help.Report.KB">{0} KB</sys:String>
+  <sys:String x:Key="Help.Report.MB">{0} MB</sys:String>
+  <sys:String x:Key="Help.Report.Estimate">Size of the .zip: about {0}.</sys:String>
+  <sys:String x:Key="Help.Report.TooBig">Too big for Discord: use a file-sharing service, with a private link.</sys:String>
+  <sys:String x:Key="Help.Report.Making">Creating the report…</sys:String>
+  <sys:String x:Key="Help.Report.Made">Report created: {0} ({1}).</sys:String>
+  <sys:String x:Key="Help.Report.Made.Log">Send it on the Discord, or in a private message to an admin.</sys:String>
+  <sys:String x:Key="Help.Report.Made.Full">Send it in a private message to the admin who asked for it.</sys:String>
+  <sys:String x:Key="Help.Report.Missing">Left out, not readable: {0}.</sys:String>
+  <sys:String x:Key="Help.Report.NotMade">Report not created: {0}</sys:String>
+  <sys:String x:Key="Help.Report.Create">Create the .zip…</sys:String>
+  <sys:String x:Key="Help.Report.Close">Close</sys:String>
 
   <sys:String x:Key="Help.More">More help</sys:String>
   <sys:String x:Key="Help.More.Site.Lead">On the site:</sys:String>
   <sys:String x:Key="Help.More.Site">the guides of assettorallytimes.com explain what happens there: creating a rally, answering I'm in, linking Steam for the Ranked, the Rally Rating, the check of the results.</sys:String>
   <sys:String x:Key="Help.More.Ask.Lead">A question, a problem:</sys:String>
-  <sys:String x:Key="Help.More.Ask">ask in the help channel of the Assetto Rally Times Discord. Say what does not work, at what time, and attach ARTimes.log (Open the log, in Your files). It holds the drivers' names, but never your key, a webhook or a SteamID.</sys:String>
+  <sys:String x:Key="Help.More.Ask">ask in the help channel of the Assetto Rally Times Discord. Say what does not work, at what time, and attach a bug report (Create a bug report, in If something goes wrong). You can also send it in a private message to an admin, who may then ask you for the full report.</sys:String>
   <sys:String x:Key="Help.More.GuideARTimes">ARTimes guide</sys:String>
   <sys:String x:Key="Help.More.GuideARTimes.Path">/en/help/artimes</sys:String>
   <sys:String x:Key="Help.More.GuideRallies">Rallies guide</sys:String>

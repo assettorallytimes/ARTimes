@@ -99,6 +99,11 @@ public partial class App : Application
 
     // What a bug report needs first: which ARTimes, on what, with which folder and game.
     private static void LogStart(AppSettings settings, Elevation.Launch launch)
+        => AppLog.Info("app", $"Started {(launch.ResumeLaunch ? "to carry on a launch" : launch.OpenLive ? "for Live" : "by the player")}\n"
+                              + Describe(settings));
+
+    /// <summary>ARTimes, the PC, the folders and the game, for the journal and a bug report.</summary>
+    internal static string Describe(AppSettings settings)
     {
         static string Safe(Func<string> read)
         {
@@ -106,15 +111,15 @@ public partial class App : Application
             catch (Exception ex) when (ex is not OutOfMemoryException) { return "unknown (" + ex.GetType().Name + ")"; }
         }
         string save = SaveInstaller.DefaultSavePath();
-        AppLog.Info("app", string.Join("\n",
-            $"ARTimes {Product.Version} started ({RuntimeInformation.ProcessArchitecture}, {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription})",
+        return string.Join("\n",
+            $"ARTimes {Product.Version} ({RuntimeInformation.ProcessArchitecture}, {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription})",
             $"Language {Texts.Current} (setting \"{settings.Language}\", Windows {System.Globalization.CultureInfo.CurrentUICulture.Name}), theme {settings.Theme}",
-            $"Administrator: {(Elevation.IsAdministrator ? "yes" : "no")}; started {(launch.ResumeLaunch ? "to carry on a launch" : launch.OpenLive ? "for Live" : "by the player")}",
+            $"Administrator: {(Elevation.IsAdministrator ? "yes" : "no")}",
             $"Exe folder: {AppContext.BaseDirectory}",
             $"Data folder: {DataFolder.Path}",
             $"Site: {Safe(() => SiteAddress.Configured.AbsoluteUri)}",
             $"Game: {Safe(() => GameInstall.IsRunning() ? "running" : "not running")}; anti-cheat: {Safe(() => AntiCheat.Found() ?? "none")}",
-            $"Save: {save} ({(File.Exists(save) ? "found" : "not found")})"));
+            $"Save: {save} ({(File.Exists(save) ? "found" : "not found")})");
     }
 
     private void ShowUnexpected(Exception ex)
